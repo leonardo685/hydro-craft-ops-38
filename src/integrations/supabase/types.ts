@@ -3010,7 +3010,10 @@ export type Database = {
       limpar_itens_duplicados: { Args: never; Returns: number }
       ordem_publica_equipamento: { Args: never; Returns: string }
       ordem_publica_numero: { Args: never; Returns: string }
-      publicar_follow_up: { Args: { p_update_id: string }; Returns: string }
+      publicar_follow_up: {
+        Args: { p_update_id: string; p_user_id: string }
+        Returns: string
+      }
       registrar_acesso_publico: {
         Args: {
           p_empresa?: string
