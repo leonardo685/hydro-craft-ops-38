@@ -1,3 +1,6 @@
+import { FollowUpDialog } from "@/components/followup/FollowUpDialog";
+import { MessageSquareText } from "lucide-react";
+import { supportsFollowUp } from "@/lib/company-features";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -51,6 +54,7 @@ export default function Recebimentos() {
   const [avisoNovaNotaFiscal, setAvisoNovaNotaFiscal] = useState(false);
   const [ordensFinalizadas, setOrdensFinalizadas] = useState<any[]>([]);
   const [previewDanfe, setPreviewDanfe] = useState<DadosNFe | null>(null);
+  const [followUp, setFollowUp] = useState<{ recebimentoId: number; numeroOrdem: string; cliente: string } | null>(null);
   const [vincularNFeModal, setVincularNFeModal] = useState<{ recebimentoId: number; numeroOrdem: string } | null>(null);
   // Estados para filtros
   const [dataInicio, setDataInicio] = useState<Date>();
@@ -565,6 +569,17 @@ export default function Recebimentos() {
                                 className="h-8"
                               >
                                 <Play className="h-4 w-4" />
+                              </Button>
+                            )}
+                            {supportsFollowUp(empresaAtual?.nome) && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setFollowUp({ recebimentoId: item.id, numeroOrdem: item.numero_ordem, cliente: item.clientes?.nome || item.cliente_nome || '' })}
+                                className="h-8"
+                                title="Follow Up"
+                              >
+                                <MessageSquareText className="h-4 w-4 mr-1" />Follow Up
                               </Button>
                             )}
                             {fiscalBilling && !item.chave_acesso_nfe && (
@@ -1168,6 +1183,10 @@ export default function Recebimentos() {
           dados={previewDanfe}
         />
 
+        {followUp && empresaAtual?.id && (
+          <FollowUpDialog open onOpenChange={(o) => !o && setFollowUp(null)} empresaId={empresaAtual.id}
+            recebimentoId={followUp.recebimentoId} numeroOrdem={followUp.numeroOrdem} clienteNome={followUp.cliente} />
+        )}
         {/* Modal Vincular NFe */}
         {fiscalBilling && vincularNFeModal && (
           <VincularNFeModal

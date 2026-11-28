@@ -1,3 +1,6 @@
+import { FollowUpDialog } from "@/components/followup/FollowUpDialog";
+import { MessageSquareText } from "lucide-react";
+import { supportsFollowUp } from "@/lib/company-features";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,6 +50,7 @@ export default function Aprovados() {
   const [erroLaudo, setErroLaudo] = useState<string | null>(null);
   const [historicoBuscas, setHistoricoBuscas] = useState<HistoricoBuscaLaudo[]>([]);
   const [etiquetaOrdem, setEtiquetaOrdem] = useState<any>(null);
+  const [followUp, setFollowUp] = useState<any>(null);
   const [vincularNFeModal, setVincularNFeModal] = useState<{ recebimentoId: number; numeroOrdem: string } | null>(null);
   const {
     toast
@@ -554,6 +558,12 @@ export default function Aprovados() {
                           Etiqueta
                         </Button>
 
+                        {supportsFollowUp(empresaAtual?.nome) && (
+                          <Button variant="outline" size="sm" onClick={() => setFollowUp(ordem)}>
+                            <MessageSquareText className="h-4 w-4 mr-2" />
+                            Follow Up
+                          </Button>
+                        )}
                         {hasFiscalBilling(empresaAtual?.nome) && ordem.recebimento_id && !ordem.recebimentos?.chave_acesso_nfe && (
                           <Button variant="outline" size="sm" onClick={() => setVincularNFeModal({
                             recebimentoId: ordem.recebimento_id,
@@ -753,6 +763,11 @@ export default function Aprovados() {
         </DialogContent>
       </Dialog>
       
+      {followUp && empresaAtual?.id && (
+        <FollowUpDialog open onOpenChange={(o) => !o && setFollowUp(null)} empresaId={empresaAtual.id}
+          ordemId={followUp.id} recebimentoId={followUp.recebimento_id}
+          numeroOrdem={followUp.recebimentos?.numero_ordem || followUp.numero_ordem} clienteNome={followUp.cliente_nome} />
+      )}
       {/* Modal Vincular NFe */}
       {hasFiscalBilling(empresaAtual?.nome) && vincularNFeModal && (
         <VincularNFeModal

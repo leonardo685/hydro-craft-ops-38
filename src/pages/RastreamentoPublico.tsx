@@ -1,3 +1,4 @@
+import { ServiceUpdates } from "@/components/followup/ServiceUpdates";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { supabasePublico as supabase, setOrdemPublica } from "@/integrations/supabase/ordemPublicaClient";
@@ -297,6 +298,8 @@ export default function RastreamentoPublico() {
             </div>
           </CardContent>
         </Card>
+
+        <ServiceUpdates numeroOrdem={numeroOrdem} empresaId={empresaIdParam} />
 
         <Card className="shadow-lg">
           <CardContent className="p-6">

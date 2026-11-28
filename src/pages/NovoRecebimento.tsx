@@ -1,3 +1,6 @@
+import { FollowUpActivationDialog } from "@/components/followup/FollowUpActivationDialog";
+import { supportsFollowUp } from "@/lib/company-features";
+import { useEmpresa as useEmpresaFU } from "@/contexts/EmpresaContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +18,8 @@ import { useEmpresa } from "@/contexts/EmpresaContext";
 import { hasFiscalBilling, usesShippingOrder } from "@/lib/company-features";
 
 export default function NovoRecebimento() {
+  const { empresaAtual: empresaFU } = useEmpresaFU();
+  const [followUpNovo, setFollowUpNovo] = useState<{ id: number; numero: string; clienteId: string | null; cliente: string } | null>(null);
   const navigate = useNavigate();
   const { empresaAtual } = useEmpresa();
   const fiscalBilling = hasFiscalBilling(empresaAtual?.nome);
@@ -209,7 +214,11 @@ export default function NovoRecebimento() {
           }
         }
       }
-      
+
+      if (recebimentoCriado && empresaFU?.id && supportsFollowUp(empresaFU.nome)) {
+        setFollowUpNovo({ id: recebimentoCriado.id, numero: recebimentoCriado.numero_ordem, clienteId: formData.cliente || null, cliente: clienteSelecionado?.nome || '' });
+        return;
+      }
       navigate("/recebimentos");
     } catch (error) {
       console.error("Erro ao salvar recebimento:", error);
@@ -634,6 +643,11 @@ export default function NovoRecebimento() {
           </div>
         </form>
       </div>
+      {followUpNovo && empresaFU?.id && (
+        <FollowUpActivationDialog open empresaId={empresaFU.id} recebimentoId={followUpNovo.id} numeroOrdem={followUpNovo.numero}
+          clienteId={followUpNovo.clienteId} clienteNome={followUpNovo.cliente}
+          onDone={() => { setFollowUpNovo(null); navigate("/recebimentos"); }} />
+      )}
     </AppLayout>
   );
 }

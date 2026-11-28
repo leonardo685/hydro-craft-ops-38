@@ -40,3 +40,8 @@ export function parsePaymentTerms(value: string | null | undefined): { days: num
 export function formatPaymentTerms(days: number, type: PaymentTermType): string {
   return `${Math.max(0, days)} ${type}`;
 }
+
+/** Customer Follow Up (service updates by QR/email) is exclusive to MEC HYDRO (US). */
+export function supportsFollowUp(companyName: string | null | undefined): boolean {
+  return !hasFiscalBilling(companyName);
+}

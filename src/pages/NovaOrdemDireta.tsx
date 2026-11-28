@@ -18,7 +18,8 @@ import { useClientes } from "@/hooks/use-clientes";
 import { useEmpresa } from "@/contexts/EmpresaContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
-import { hasFiscalBilling } from "@/lib/company-features";
+import { hasFiscalBilling, supportsFollowUp } from "@/lib/company-features";
+import { FollowUpActivationDialog } from "@/components/followup/FollowUpActivationDialog";
 
 const NovaOrdemDireta = () => {
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ const NovaOrdemDireta = () => {
   const { clientes } = useClientes();
   const { empresaAtual } = useEmpresa();
   const { t, language } = useLanguage();
+  const [followUpNovo, setFollowUpNovo] = useState<{ id: string; numero: string; cliente: string } | null>(null);
   
   const [formData, setFormData] = useState({
     cliente: "",
@@ -826,6 +828,10 @@ const NovaOrdemDireta = () => {
         description: "Ordem de serviço criada com sucesso"
       });
 
+      if (empresaAtual?.id && supportsFollowUp(empresaAtual.nome)) {
+        setFollowUpNovo({ id: data.id, numero: data.numero_ordem, cliente: data.cliente_nome });
+        return;
+      }
       navigate('/analise');
     } catch (error) {
       console.error('Erro ao salvar:', error);
@@ -2269,6 +2275,10 @@ const NovaOrdemDireta = () => {
           </CardContent>
         </Card>
       </div>
+      {followUpNovo && empresaAtual?.id && (
+        <FollowUpActivationDialog open empresaId={empresaAtual.id} ordemId={followUpNovo.id} numeroOrdem={followUpNovo.numero}
+          clienteNome={followUpNovo.cliente} onDone={() => { setFollowUpNovo(null); navigate('/analise'); }} />
+      )}
     </AppLayout>
   );
 };

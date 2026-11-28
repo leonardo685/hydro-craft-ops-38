@@ -1,0 +1,47 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export type FollowUpAction =
+  | { action: "activate"; empresaId: string; ordemId?: string; recebimentoId?: number; emails: string[] }
+  | { action: "settings"; followUpId: string; emails: string[]; ativo: boolean }
+  | { action: "publish"; updateId: string }
+  | { action: "resend"; notificationId: string };
+
+export async function callFollowUp<T = any>(body: FollowUpAction): Promise<T> {
+  const { data, error } = await supabase.functions.invoke("follow-up", {
+    body: { ...body, origin: window.location.origin },
+  });
+  if (error) {
+    let msg = error.message;
+    try { msg = (await (error as any).context?.json())?.error || msg; } catch { /* keep */ }
+    throw new Error(msg);
+  }
+  if ((data as any)?.error) throw new Error((data as any).error);
+  return data as T;
+}
+
+/** Notification state shown to staff; "sending" for over 10 minutes means delivery is unknown. */
+export function notificationState(n: { status: string; sending_started_at?: string | null }, now = Date.now()) {
+  if (n.status === "sending" && n.sending_started_at && now - Date.parse(n.sending_started_at) > 600_000) return "uncertain";
+  return n.status as "pending" | "sending" | "sent" | "failed";
+}
+
+export const canRetryNotification = (n: { status: string; sending_started_at?: string | null }, now = Date.now()) =>
+  ["failed", "uncertain"].includes(notificationState(n, now));
+
+export const mediaKind = (file: File): "photo" | "video" | null =>
+  file.type.startsWith("image/") ? "photo" : file.type.startsWith("video/") ? "video" : null;
+
+/** Downscale photos for mobile loading (max 1600px, JPEG). Videos are uploaded as-is. */
+export async function compressPhoto(file: File, max = 1600): Promise<Blob> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    return await new Promise((res) => canvas.toBlob((b) => res(b || file), "image/jpeg", 0.82));
+  } catch {
+    return file;
+  }
+}

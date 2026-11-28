@@ -1,3 +1,4 @@
+import { ServiceUpdates } from "@/components/followup/ServiceUpdates";
 import { useEffect, useState, useRef } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { supabasePublico as supabase, setOrdemPublica } from "@/integrations/supabase/ordemPublicaClient";
@@ -465,6 +466,8 @@ export default function LaudoPublico() {
             </div>
           </CardContent>
         </Card>
+
+        <ServiceUpdates numeroOrdem={numeroOrdem} empresaId={empresaIdParam || ordemServico?.empresa_id} />
 
         {/* Card de Motivo da Falha */}
         {ordemServico.motivo_falha && (

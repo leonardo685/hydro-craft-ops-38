@@ -7,10 +7,10 @@
 ## Follow Up — MEC HYDRO USA
 
 - [x] Analyze existing order creation, public QR tracking, Technical Reports, recipient selection and email delivery.
-- [ ] Approve the implementation plan before structural changes.
-- [ ] Confirm which existing button should be renamed Follow Up.
-- [ ] Add per-order activation, recipients and initial equipment-received notification without changing Brazil.
-- [ ] Add reviewed English updates, voice/text AI, photos/videos, drafts and publication.
-- [ ] Add published Service Updates to the existing QR page with private drafts and company isolation.
-- [ ] Add notification history, duplicate prevention and failed-notification retry.
-- [ ] Validate creation, activation, publication, public tracking, emails and service completion end to end.
+- [x] Approve the implementation plan before structural changes.
+- [x] Confirm which existing button should be renamed Follow Up.
+- [x] Add per-order activation, recipients and initial equipment-received notification without changing Brazil.
+- [x] Add reviewed English updates, voice/text AI, photos/videos, drafts and publication.
+- [x] Add published Service Updates to the existing QR page with private drafts and company isolation.
+- [x] Add notification history, duplicate prevention and failed-notification retry.
+- [ ] (blocked: no signed-in test session on this Supabase) Validate creation, activation, publication, public tracking, emails and service completion end to end.

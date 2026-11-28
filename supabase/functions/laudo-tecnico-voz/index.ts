@@ -36,6 +36,25 @@ Regras:
 - Se a fala não trouxer conteúdo técnico, devolva o texto corrigido em uma única frase.`;
 };
 
+const instrucoesFollowUp = `You write customer-facing service progress updates for MEC-HYDRO Hydraulics (USA).
+You receive notes from a technician, typed or dictated, in Portuguese or English (possibly informal, with transcription errors).
+Rewrite them as a short, professional, objective technical update in ENGLISH, easy for the customer to understand.
+
+Rules:
+- Always write in English, regardless of the input language.
+- Use ONLY information present in the notes. Never invent diagnoses, inspection results, services performed, measurements, dates or forecasts.
+- Preserve numbers, measurements, units, materials and codes exactly.
+- First line: a short stage title (max 6 words, e.g. "Disassembly and Inspection"). Then a blank line, then 1-3 short paragraphs.
+- Plain text only: no markdown, no asterisks, no greetings, no signature.`;
+
+async function exigirUsuario(req: Request) {
+  const authorization = req.headers.get('Authorization') || '';
+  const r = await fetch(`${Deno.env.get('SUPABASE_URL')}/auth/v1/user`, {
+    headers: { Authorization: authorization, apikey: Deno.env.get('SUPABASE_ANON_KEY') || '' },
+  });
+  return r.ok;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -52,10 +71,16 @@ Deno.serve(async (req) => {
     const file = form.get('file');
     const idioma = String(form.get('language') || 'pt-BR');
     const textoAtual = String(form.get('current') || '');
+    const followUp = String(form.get('mode') || '') === 'followup';
+    if (followUp && !(await exigirUsuario(req))) return json({ error: 'Unauthorized' }, 401);
+    const notas = String(form.get('text') || '').slice(0, 8000);
 
-    if (!(file instanceof File) || file.size < 2048) {
+    const semAudio = !(file instanceof File) || file.size < 2048;
+    if (semAudio && !(followUp && notas.trim())) {
       return json({ error: 'Gravação vazia. Grave novamente.' }, 400);
     }
+    let transcript = '';
+    if (!semAudio && file instanceof File) {
     if (file.size > MAX_BYTES) {
       return json({ error: 'Áudio muito longo. Grave trechos menores.' }, 413);
     }
@@ -92,13 +117,17 @@ Deno.serve(async (req) => {
     }
 
     const trJson = await trRes.json();
-    const transcript = String(trJson?.text ?? '').trim();
-    if (!transcript) {
+    transcript = String(trJson?.text ?? '').trim();
+    if (!transcript && !notas.trim()) {
       return json({ error: 'Nenhuma fala reconhecida. Grave novamente.' }, 400);
+    }
     }
 
     // 2) Organização em tópicos formais (streaming consumido no servidor)
-    const partes = [
+    const partes = followUp ? [
+      notas.trim() ? `Technician notes:\n${notas.trim()}\n\n` : '',
+      transcript ? `Dictated notes:\n${transcript}` : '',
+    ].join('') : [
       textoAtual.trim()
         ? `Laudo já existente (mantenha e complemente, renumerando os tópicos):\n${textoAtual.trim()}\n\n`
         : '',
@@ -114,7 +143,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         model: 'openai/gpt-6-astra',
-        instructions: instrucoes(idioma),
+        instructions: followUp ? instrucoesFollowUp : instrucoes(idioma),
         input: partes,
         stream: true,
         reasoning: { effort: 'low', summary: 'auto' },
@@ -157,7 +186,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const laudo = texto.trim() || transcript;
+    const laudo = texto.trim() || transcript || notas;
     return json({ transcript, laudo });
   } catch (error) {
     console.error('Erro em laudo-tecnico-voz:', error);
