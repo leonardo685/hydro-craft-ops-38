@@ -959,6 +959,249 @@ export type Database = {
           },
         ]
       }
+      follow_up_media: {
+        Row: {
+          created_at: string
+          empresa_id: string
+          id: string
+          nome_arquivo: string | null
+          storage_path: string
+          tipo: string
+          update_id: string
+        }
+        Insert: {
+          created_at?: string
+          empresa_id: string
+          id?: string
+          nome_arquivo?: string | null
+          storage_path: string
+          tipo: string
+          update_id: string
+        }
+        Update: {
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          nome_arquivo?: string | null
+          storage_path?: string
+          tipo?: string
+          update_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_media_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_up_media_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "follow_up_updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follow_up_notifications: {
+        Row: {
+          created_at: string
+          destinatarios: string[]
+          empresa_id: string
+          erro: string | null
+          follow_up_id: string
+          id: string
+          sending_started_at: string | null
+          sent_at: string | null
+          status: string
+          tentativas: number
+          tipo: string
+          update_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          destinatarios?: string[]
+          empresa_id: string
+          erro?: string | null
+          follow_up_id: string
+          id?: string
+          sending_started_at?: string | null
+          sent_at?: string | null
+          status?: string
+          tentativas?: number
+          tipo: string
+          update_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          destinatarios?: string[]
+          empresa_id?: string
+          erro?: string | null
+          follow_up_id?: string
+          id?: string
+          sending_started_at?: string | null
+          sent_at?: string | null
+          status?: string
+          tentativas?: number
+          tipo?: string
+          update_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_notifications_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_up_notifications_follow_up_id_fkey"
+            columns: ["follow_up_id"]
+            isOneToOne: false
+            referencedRelation: "follow_ups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_up_notifications_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "follow_up_updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follow_up_updates: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          empresa_id: string
+          follow_up_id: string
+          id: string
+          published_at: string | null
+          published_by: string | null
+          published_by_nome: string | null
+          status: string
+          texto: string
+          titulo: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          empresa_id: string
+          follow_up_id: string
+          id?: string
+          published_at?: string | null
+          published_by?: string | null
+          published_by_nome?: string | null
+          status?: string
+          texto?: string
+          titulo?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          empresa_id?: string
+          follow_up_id?: string
+          id?: string
+          published_at?: string | null
+          published_by?: string | null
+          published_by_nome?: string | null
+          status?: string
+          texto?: string
+          titulo?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_updates_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_up_updates_follow_up_id_fkey"
+            columns: ["follow_up_id"]
+            isOneToOne: false
+            referencedRelation: "follow_ups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follow_ups: {
+        Row: {
+          ativo: boolean
+          cliente_id: string | null
+          created_at: string
+          created_by: string | null
+          destinatarios: string[]
+          empresa_id: string
+          id: string
+          ordem_servico_id: string | null
+          recebimento_id: number | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          cliente_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          destinatarios?: string[]
+          empresa_id: string
+          id?: string
+          ordem_servico_id?: string | null
+          recebimento_id?: number | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          cliente_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          destinatarios?: string[]
+          empresa_id?: string
+          id?: string
+          ordem_servico_id?: string | null
+          recebimento_id?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_ups_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_ups_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_ups_ordem_servico_id_fkey"
+            columns: ["ordem_servico_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_ups_recebimento_id_fkey"
+            columns: ["recebimento_id"]
+            isOneToOne: false
+            referencedRelation: "recebimentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       fornecedores: {
         Row: {
           categorias: string[] | null
@@ -2767,6 +3010,7 @@ export type Database = {
       limpar_itens_duplicados: { Args: never; Returns: number }
       ordem_publica_equipamento: { Args: never; Returns: string }
       ordem_publica_numero: { Args: never; Returns: string }
+      publicar_follow_up: { Args: { p_update_id: string }; Returns: string }
       registrar_acesso_publico: {
         Args: {
           p_empresa?: string
