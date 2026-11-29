@@ -4,11 +4,7 @@ import QRCode from 'npm:qrcode@1.5.4';
 import { sendSmtp } from '../_shared/smtp.ts';
 import { LOGO_BASE64 } from '../_shared/logo.ts';
 import { initialEmail, updateEmail, isUsCompany, statusLabel, SIGNATURE, type ServiceInfo } from './content.ts';
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { corsHeaders } from './cors.ts';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 

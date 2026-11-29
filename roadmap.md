@@ -13,4 +13,5 @@
 - [x] Add reviewed English updates, voice/text AI, photos/videos, drafts and publication.
 - [x] Add published Service Updates to the existing QR page with private drafts and company isolation.
 - [x] Add notification history, duplicate prevention and failed-notification retry.
+- [x] Allow the public QR client to load published updates/media and place Service Updates below Equipment in production.
 - [ ] (blocked: no signed-in test session on this Supabase) Validate creation, activation, publication, public tracking, emails and service completion end to end.

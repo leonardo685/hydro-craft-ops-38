@@ -299,8 +299,6 @@ export default function RastreamentoPublico() {
           </CardContent>
         </Card>
 
-        <ServiceUpdates numeroOrdem={numeroOrdem} empresaId={empresaIdParam} />
-
         <Card className="shadow-lg">
           <CardContent className="p-6">
             <ol className="relative space-y-6">
@@ -362,6 +360,8 @@ export default function RastreamentoPublico() {
             </ol>
           </CardContent>
         </Card>
+
+        <ServiceUpdates numeroOrdem={numeroOrdem} empresaId={empresaIdParam} />
 
         <Card>
           <CardContent className="p-6 text-center space-y-2">
