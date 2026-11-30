@@ -159,6 +159,10 @@ export function FollowUpDialog({ open, onOpenChange, empresaId, ordemId, recebim
     if (busy) return;
     setBusy("publish");
     try {
+      const saved = [...(fu?.destinatarios || [])].sort().join(",");
+      if (fu && recips.length && [...recips].sort().join(",") !== saved) {
+        await callFollowUp({ action: "settings", followUpId: fu.id, emails: recips, ativo: fu.ativo });
+      }
       const id = await saveDraft();
       const r = await callFollowUp<any>({ action: "publish", updateId: id });
       if (!r.notification) toast.success("Update published (no email: Follow Up inactive or no recipients)");
