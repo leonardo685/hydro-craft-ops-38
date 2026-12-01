@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Bot, Loader2, Plus, Send, Sparkles } from "lucide-react";
+import { Bot, Check, Loader2, Plus, RotateCcw, Send, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getSealProfileImage } from "@/lib/seal-profile";
@@ -14,16 +14,30 @@ type Msg = { role: "user" | "assistant"; content: string; cards?: Card[] };
 
 const dims = (i: SealItem) => [i.id, i.od, i.height].map((v) => (v == null ? "?" : v)).join(" × ");
 
-export function SealAssistantDialog({ empresaId, onAdd }: { empresaId: string; onAdd: (items: SealItem[]) => void }) {
+type Props = { empresaId: string; onAdd: (items: SealItem[]) => void; historyKey?: string | null; bore?: string; rod?: string };
+
+export function SealAssistantDialog({ empresaId, onAdd, historyKey, bore, rod }: Props) {
+  const storageKey = historyKey ? `seal-chat:${empresaId}:${historyKey}` : null;
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  useEffect(() => {
+    if (!storageKey) { setMsgs([]); return; }
+    try { setMsgs(JSON.parse(localStorage.getItem(storageKey) || "[]")); } catch { setMsgs([]); }
+  }, [storageKey]);
+  useEffect(() => {
+    if (!storageKey) return;
+    if (msgs.length) localStorage.setItem(storageKey, JSON.stringify(msgs)); else localStorage.removeItem(storageKey);
+  }, [msgs, storageKey]);
+  const boreV = bore?.trim(); const rodV = rod?.trim();
+  const hasDims = !!(boreV || rodV);
+  const dimsText = [boreV && `bore Ø ${boreV}`, rodV && `rod Ø ${rodV}`].filter(Boolean).join(" and ");
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs, loading]);
 
-  const send = async () => {
-    const t = text.trim();
+  const send = async (override?: string) => {
+    const t = (override ?? text).trim();
     if (!t || loading) return;
     const next = [...msgs, { role: "user" as const, content: t }];
     setMsgs(next); setText(""); setLoading(true);
@@ -49,8 +63,18 @@ export function SealAssistantDialog({ empresaId, onAdd }: { empresaId: string; o
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl h-[85vh] flex flex-col">
-          <DialogHeader><DialogTitle className="flex items-center gap-2"><Bot className="h-5 w-5" /> Seal Assistant — Hercules 2026 catalog</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="flex items-center gap-2 pr-6"><Bot className="h-5 w-5" /> Seal Assistant — Hercules 2026 catalog
+            {msgs.length > 0 && <Button size="sm" variant="ghost" className="ml-auto h-7" disabled={loading} onClick={() => setMsgs([])} title="Clear history and start a new conversation"><RotateCcw className="h-3 w-3 mr-1" /> New chat</Button>}
+          </DialogTitle></DialogHeader>
           <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+            {msgs.length === 0 && hasDims && (
+              <div className="rounded-lg px-3 py-2 text-sm bg-muted space-y-2">
+                <p>This service order has {dimsText}. Do you want to select seals for these diameters?</p>
+                <div className="flex gap-2 flex-wrap">
+                  <Button size="sm" disabled={loading} onClick={() => send(`Yes. Cylinder with ${dimsText} (from the service order). Start selecting the seal kit for these diameters.`)}><Check className="h-4 w-4 mr-1" /> Yes, use these diameters</Button>
+                </div>
+              </div>
+            )}
             {msgs.length === 0 && <p className="text-sm text-muted-foreground">Describe the cylinder and seals you need: rod/bore diameter, groove size, pressure, inch or metric. Ex.: “Rod seal for a 2 in rod, 2.5 in groove, 3000 psi”.</p>}
             {msgs.map((m, i) => (
               <div key={i} className={m.role === "user" ? "flex justify-end" : ""}>
@@ -96,7 +120,7 @@ export function SealAssistantDialog({ empresaId, onAdd }: { empresaId: string; o
           <div className="flex gap-2 pt-2 border-t">
             <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} placeholder="Type your message…"
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} />
-            <Button type="button" onClick={send} disabled={loading || !text.trim()} title="Send"><Send className="h-4 w-4" /></Button>
+            <Button type="button" onClick={() => send()} disabled={loading || !text.trim()} title="Send"><Send className="h-4 w-4" /></Button>
           </div>
         </DialogContent>
       </Dialog>

@@ -3338,6 +3338,9 @@ const NovaOrdemServico = () => {
                 <div className="pt-2">
                   <SealAssistantDialog
                     empresaId={empresaAtual.id}
+                    historyKey={ordemExistente?.id || id || null}
+                    bore={dadosTecnicos.camisa}
+                    rod={dadosTecnicos.hasteComprimento}
                     onAdd={(items) => setPecasUtilizadas((prev) => [
                       ...prev,
                       ...items.map((it) => ({ quantidade: it.quantity, peca: `${it.part_number} - ${it.role} (${it.style})` })),
