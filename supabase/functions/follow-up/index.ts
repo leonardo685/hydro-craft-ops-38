@@ -90,26 +90,42 @@ async function publicUpdates(numeroOrdem: string, empresaId?: string | null) {
   if (empresaId) rq = rq.eq('empresa_id', empresaId);
   const { data: recs } = await rq;
   const empresas = new Set([...(ords || []), ...(recs || [])].map((r) => r.empresa_id));
-  if (empresas.size !== 1) return []; // unknown or ambiguous across companies: never guess
+  if (empresas.size !== 1) return { updates: [], photos: [] }; // unknown or ambiguous across companies: never guess
   const ordIds = (ords || []).map((o) => o.id);
   const recIds = [...(recs || []).map((r) => r.id), ...(ords || []).map((o) => o.recebimento_id).filter(Boolean)];
   const filters = [ordIds.length ? `ordem_servico_id.in.(${ordIds.join(',')})` : '', recIds.length ? `recebimento_id.in.(${recIds.join(',')})` : ''].filter(Boolean).join(',');
-  if (!filters) return [];
+  if (!filters) return { updates: [], photos: [] };
   const { data: fus } = await admin.from('follow_ups').select('id').eq('empresa_id', [...empresas][0]).or(filters);
-  if (!fus?.length) return [];
+  if (!fus?.length) return { updates: [], photos: [] };
+  const photos = await orderPhotos([...empresas][0], ordIds, recIds as number[]);
   const { data: ups } = await admin.from('follow_up_updates').select('id, titulo, texto, published_at')
     .in('follow_up_id', fus.map((f) => f.id)).eq('status', 'published').order('published_at', { ascending: false }).limit(100);
-  if (!ups?.length) return [];
+  if (!ups?.length) return { updates: [], photos };
   const { data: media } = await admin.from('follow_up_media').select('update_id, storage_path, tipo').in('update_id', ups.map((u) => u.id));
   const signed = new Map<string, string>();
   if (media?.length) {
     const { data: urls } = await admin.storage.from('follow-up-media').createSignedUrls(media.map((m) => m.storage_path), 60 * 60 * 6);
     urls?.forEach((u) => u.signedUrl && u.path && signed.set(u.path, u.signedUrl));
   }
-  return ups.map((u) => ({
+  const updates = ups.map((u) => ({
     ...u,
     media: (media || []).filter((m) => m.update_id === u.id && signed.has(m.storage_path)).map((m) => ({ tipo: m.tipo, url: signed.get(m.storage_path) })),
   }));
+  return { updates, photos };
+}
+
+/** All equipment photos of the order (receiving + service order), same company only, as signed URLs. */
+async function orderPhotos(empresaId: string, ordIds: string[], recIds: number[]) {
+  const f = [ordIds.length ? `ordem_servico_id.in.(${ordIds.join(',')})` : '', recIds.length ? `recebimento_id.in.(${recIds.join(',')})` : ''].filter(Boolean).join(',');
+  if (!f) return [];
+  const { data } = await admin.from('fotos_equipamentos').select('arquivo_url, legenda, created_at')
+    .eq('empresa_id', empresaId).or(f).order('created_at', { ascending: true }).limit(200);
+  const rows = (data || []).map((r) => ({ ...r, path: decodeURIComponent((r.arquivo_url.split('/equipamentos/')[1] || '').split('?')[0]) })).filter((r) => r.path);
+  if (!rows.length) return [];
+  const { data: urls } = await admin.storage.from('equipamentos').createSignedUrls([...new Set(rows.map((r) => r.path))], 60 * 60 * 6);
+  const m = new Map<string, string>();
+  urls?.forEach((u) => u.signedUrl && u.path && m.set(u.path, u.signedUrl));
+  return rows.filter((r) => m.has(r.path)).map((r) => ({ url: m.get(r.path)!, legenda: r.legenda }));
 }
 
 async function memberOf(client: SupabaseClient, empresaId: string) {
@@ -123,7 +139,7 @@ Deno.serve(async (req) => {
     const parsed = Body.safeParse(await req.json());
     if (!parsed.success) return json({ error: 'Invalid request', details: parsed.error.flatten().fieldErrors }, 400);
     const b = parsed.data;
-    if (b.action === 'public') return json({ updates: await publicUpdates(b.numeroOrdem, b.empresaId) });
+    if (b.action === 'public') return json(await publicUpdates(b.numeroOrdem, b.empresaId));
 
     const authorization = req.headers.get('Authorization');
     if (!authorization) return json({ error: 'Unauthorized' }, 401);

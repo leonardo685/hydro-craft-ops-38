@@ -8,16 +8,17 @@ interface Update { id: string; titulo: string | null; texto: string; published_a
 /** Published Follow Up timeline for the public QR pages (newest first). Renders nothing when empty. */
 export function ServiceUpdates({ numeroOrdem, empresaId }: { numeroOrdem?: string; empresaId?: string | null }) {
   const [updates, setUpdates] = useState<Update[]>([]);
+  const [photos, setPhotos] = useState<{ url: string; legenda: string | null }[]>([]);
   const [zoom, setZoom] = useState<string | null>(null);
 
   useEffect(() => {
     if (!numeroOrdem) return;
     supabasePublico.functions.invoke("follow-up", { body: { action: "public", numeroOrdem, empresaId: empresaId || null } })
-      .then(({ data }) => setUpdates((data as any)?.updates || []))
-      .catch(() => setUpdates([]));
+      .then(({ data }) => { setUpdates((data as any)?.updates || []); setPhotos((data as any)?.photos || []); })
+      .catch(() => { setUpdates([]); setPhotos([]); });
   }, [numeroOrdem, empresaId]);
 
-  if (!updates.length) return null;
+  if (!updates.length && !photos.length) return null;
   return (
     <Card className="shadow-lg">
       <CardHeader><CardTitle>Service Updates</CardTitle></CardHeader>
@@ -50,6 +51,19 @@ export function ServiceUpdates({ numeroOrdem, empresaId }: { numeroOrdem?: strin
             );
           })}
         </ol>
+        {photos.length > 0 && (
+          <div className={updates.length ? "mt-8 pt-6 border-t" : ""}>
+            <p className="font-semibold mb-3">Service Order Photos</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {photos.map((p, i) => (
+                <button key={i} type="button" onClick={() => setZoom(p.url)} className="block text-left">
+                  <img src={p.url} alt={p.legenda || "Service order photo"} loading="lazy" className="w-full aspect-square object-cover rounded-md" />
+                  {p.legenda && <span className="text-xs text-muted-foreground line-clamp-2 mt-1 block">{p.legenda}</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
       <Dialog open={!!zoom} onOpenChange={(o) => !o && setZoom(null)}>
         <DialogContent className="max-w-4xl p-2">{zoom && <img src={zoom} alt="Service update" className="w-full h-auto rounded" />}</DialogContent>
