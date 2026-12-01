@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Bot, Loader2, Plus, Send, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { getSealProfileImage } from "@/lib/seal-profile";
 
 export type SealItem = { part_number: string; quantity: number; role: string; style: string; page: number; id: number | null; od: number | null; height: number | null; image: string | null };
 type Card = { title: string; final_kit: boolean; items: SealItem[] };
@@ -64,7 +65,7 @@ export function SealAssistantDialog({ empresaId, onAdd }: { empresaId: string; o
                       <div className="grid gap-2 sm:grid-cols-2">
                         {c.items.map((it) => (
                           <div key={it.part_number} className="flex gap-2 rounded border p-2">
-                            {it.image && <img src={it.image} alt={it.style} className="h-20 w-20 object-contain bg-white rounded" />}
+                            {getSealProfileImage(it.style, it.page) && <img src={getSealProfileImage(it.style, it.page) ?? undefined} alt={`Profile — ${it.style}`} title={`Profile — ${it.style}`} className="h-24 w-24 shrink-0 object-contain rounded border bg-background" />}
                             <div className="text-xs min-w-0">
                               <div className="font-semibold text-sm">{it.quantity}× {it.part_number}</div>
                               <div>{it.role}</div>
