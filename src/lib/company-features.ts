@@ -45,3 +45,8 @@ export function formatPaymentTerms(days: number, type: PaymentTermType): string 
 export function supportsFollowUp(companyName: string | null | undefined): boolean {
   return !hasFiscalBilling(companyName);
 }
+
+/** AI seal assistant (Hercules catalog) in service-order parts is exclusive to MEC HYDRO (US). */
+export function supportsSealAssistant(companyName: string | null | undefined): boolean {
+  return !hasFiscalBilling(companyName);
+}

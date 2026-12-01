@@ -17,7 +17,8 @@ import { addLogoToPDF } from "@/lib/pdf-logo-utils";
 import { useEmpresa } from "@/contexts/EmpresaContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DitarLaudoButton } from "@/components/DitarLaudoButton";
-import { hasFiscalBilling, usesShippingOrder } from "@/lib/company-features";
+import { hasFiscalBilling, usesShippingOrder, supportsSealAssistant } from "@/lib/company-features";
+import { SealAssistantDialog } from "@/components/vedacoes/SealAssistantDialog";
 
 
 // Motivos de falha: mapeia o texto salvo no banco de volta para a chave do seletor
@@ -3333,6 +3334,17 @@ const NovaOrdemServico = () => {
               <CardDescription>
                 Adicione as peças necessárias para o reparo
               </CardDescription>
+              {empresaAtual?.id && supportsSealAssistant(empresaAtual?.nome) && (
+                <div className="pt-2">
+                  <SealAssistantDialog
+                    empresaId={empresaAtual.id}
+                    onAdd={(items) => setPecasUtilizadas((prev) => [
+                      ...prev,
+                      ...items.map((it) => ({ quantidade: it.quantity, peca: `${it.part_number} - ${it.role} (${it.style})` })),
+                    ])}
+                  />
+                </div>
+              )}
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
