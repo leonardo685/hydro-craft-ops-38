@@ -8,7 +8,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { getSealProfileImage } from "@/lib/seal-profile";
 
-export type SealItem = { part_number: string; quantity: number; role: string; style: string; page: number; id: number | null; od: number | null; height: number | null; image: string | null };
+export type SealItem = { part_number: string; quantity: number; role: string; style: string; page: number; id: number | null; od: number | null; height: number | null; image: string | null; price?: number | null };
+const usd = (v: number) => "$" + v.toFixed(2);
+const kitTotal = (items: SealItem[]) => items.reduce((t, i) => t + (i.price ?? 0) * i.quantity, 0);
 type Card = { title: string; final_kit: boolean; items: SealItem[] };
 type Msg = { role: "user" | "assistant"; content: string; cards?: Card[] };
 
@@ -95,6 +97,7 @@ export function SealAssistantDialog({ empresaId, onAdd, historyKey, bore, rod }:
                               <div>{it.role}</div>
                               <div className="text-muted-foreground">{it.style}</div>
                               <div className="text-muted-foreground">ID × OD × H: {dims(it)} · p.{it.page}</div>
+                              <div className="text-amber-700 dark:text-amber-400" title="Internal cost — not shown on quotes">{it.price != null ? `Cost: ${usd(it.price)} un · ${usd(it.price * it.quantity)}` : "Cost: not in catalog"}</div>
                               {!c.final_kit && (
                                 <Button size="sm" variant="ghost" className="h-6 px-1 mt-1" onClick={() => { onAdd([it]); toast.success(`${it.part_number} added`); }}>
                                   <Plus className="h-3 w-3 mr-1" /> Add
@@ -104,6 +107,11 @@ export function SealAssistantDialog({ empresaId, onAdd, historyKey, bore, rod }:
                           </div>
                         ))}
                       </div>
+                      {c.items.length > 1 && (
+                        <div className="mt-2 rounded bg-amber-50 dark:bg-amber-950/40 px-2 py-1 text-xs text-amber-800 dark:text-amber-300" title="Internal cost — not shown on quotes">
+                          Internal kit cost (list price): <b>{usd(kitTotal(c.items))}</b>{c.items.some((i) => i.price == null) ? " · some items without price" : ""}
+                        </div>
+                      )}
                       {c.final_kit && c.items.length > 0 && (
                         <Button size="sm" className="mt-2 w-full" onClick={() => { onAdd(c.items); toast.success("Kit added to the service order parts"); setOpen(false); }}>
                           <Plus className="h-4 w-4 mr-1" /> Add to service order

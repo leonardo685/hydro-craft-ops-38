@@ -5,7 +5,7 @@ import { streamResponse, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.1.21
 import type {} from '../_shared/ai-gateway/models.d.ts';
 import catalog from './catalog.json' with { type: 'json' };
 
-type Row = [string, number, number | null, number | null, number | null, string];
+type Row = [string, number, number | null, number | null, number | null, string, number | null];
 type Style = { s: string; p: number; d: string; img?: string };
 const ROWS = (catalog as { rows: Row[] }).rows;
 const STYLES = (catalog as { styles: Style[] }).styles;
@@ -35,7 +35,7 @@ function search(a: { text?: string; prefix?: string; id?: number | null; od?: nu
       const hay = (r[0] + ' ' + (st?.s || '') + ' ' + (st?.d || '')).toUpperCase();
       if (!words.every((w) => hay.includes(w))) continue;
     }
-    out.push({ part_number: r[0], page: r[1], style: st?.s, id: r[2], od: r[3], height: r[4], raw: r[5] });
+    out.push({ part_number: r[0], page: r[1], style: st?.s, id: r[2], od: r[3], height: r[4], list_price_usd: r[6] ?? null, raw: r[5] });
     if (out.length >= 30) break;
   }
   return out;
@@ -60,6 +60,7 @@ Reply in the language the technician writes in (Portuguese or English).
 Flow: ask for what is missing (component: rod seal, piston seal, wiper, wear ring, o-ring, static seals; rod/bore diameters, groove width/height, pressure, temperature, fluid, inch or metric). Ask briefly, few questions at a time.
 Always search the catalog before suggesting. Never invent part numbers. When there are several valid sizes or profiles, call show_options with 2-5 options so the technician can compare the profile drawing.
 When the technician confirms, call show_options with final_kit=true containing every chosen part with quantities, and tell them to click "Add to service order".
+search_parts returns list_price_usd (Hercules catalog list price, internal cost info only). When useful, mention unit prices and the kit total so MEC HYDRO can compose its own price; say when a price is not in the catalog.
 Keep answers short and plain text (no markdown tables).`;
 
 Deno.serve(async (req) => {
@@ -106,7 +107,7 @@ Deno.serve(async (req) => {
             const r = BY_PN.get(String(it.part_number).toUpperCase());
             if (!r) return null;
             const st = pageStyle(r[1]);
-            return { part_number: r[0], quantity: Number(it.quantity) || 1, role: it.role, style: st?.s || '', page: r[1], id: r[2], od: r[3], height: r[4], image: st?.img || null };
+            return { part_number: r[0], quantity: Number(it.quantity) || 1, role: it.role, style: st?.s || '', page: r[1], id: r[2], od: r[3], height: r[4], price: r[6] ?? null, image: st?.img || null };
           }).filter(Boolean);
           cards.push({ title: args.title, final_kit: !!args.final_kit, items });
           result = { shown: items.length, rejected: ((args.items as unknown[]) || []).length - items.length };
