@@ -676,7 +676,7 @@ async function buscarOrcamentosMesmoPedido(o: any, numeroPedido: string, empresa
   const data: any[] = [];
   for (let start = 0; ; start += 1000) {
     const page = await supabase.from("orcamentos")
-      .select("id, numero, numero_pedido, descricao, status")
+      .select("id, numero, numero_pedido, descricao, status, cliente_id, cliente_nome")
       .eq("empresa_id", empresa.id)
       .in("status", STATUS_APROVADO_INVOICE)
       .order("id").range(start, start + 999);
@@ -685,7 +685,10 @@ async function buscarOrcamentosMesmoPedido(o: any, numeroPedido: string, empresa
     if ((page.data?.length || 0) < 1000) break;
   }
   const alvo = numeroPedido.trim().toUpperCase();
-  const lista = data.filter((x: any) => emailQuotePO(x).toUpperCase() === alvo);
+  // Mesmo P.O. só agrupa invoices do mesmo cliente: textos como "Verbal Justin" se repetem entre clientes.
+  const nomeCli = (v: any) => String(v || "").trim().toUpperCase();
+  const mesmoCliente = (x: any) => (o.cliente_id && x.cliente_id) ? x.cliente_id === o.cliente_id : nomeCli(x.cliente_nome) === nomeCli(o.cliente_nome);
+  const lista = data.filter((x: any) => emailQuotePO(x).toUpperCase() === alvo && mesmoCliente(x));
   if (!lista.some((x: any) => x.id === o.id)) lista.push({ id: o.id, numero: o.numero, numero_pedido: o.numero_pedido, status: o.status });
   const chave = (n: any) => {
     const m = String(n || "").match(/(\d+)\D+(\d{2,4})$/);
