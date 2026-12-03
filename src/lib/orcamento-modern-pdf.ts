@@ -23,7 +23,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     pressure: "PRESSÃO DE TRABALHO", bore: "DIÂMETRO INTERNO", stroke: "CURSO",
     rod: "HASTE: DIÂM. x COMPR.", connA: "CONEXÃO A", connB: "CONEXÃO B",
     temperature: "TEMPERATURA", fluid: "FLUIDO", power: "POTÊNCIA",
-    parts: "PEÇAS NECESSÁRIAS", services: "SERVIÇOS", machining: "USINAGEM", qty: "QTD",
+    parts: "PEÇAS NECESSÁRIAS", partsUsed: "PEÇAS UTILIZADAS", services: "SERVIÇOS", machining: "USINAGEM", qty: "QTD",
     unitValue: "VALOR UNIT.", lineTotal: "TOTAL", partsTotal: "TOTAL DE PEÇAS",
     photos: "Condição do equipamento", photosSub: "Registro fotográfico do equipamento",
     photoRecord: "REGISTRO FOTOGRÁFICO", defaultTitle: "Reforma / Manutenção",
@@ -40,7 +40,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     pressure: "WORKING PRESSURE", bore: "BORE", stroke: "STROKE",
     rod: "ROD DIA. x LENGTH", connA: "CONNECTION A", connB: "CONNECTION B",
     temperature: "TEMPERATURE", fluid: "FLUID", power: "POWER",
-    parts: "REQUIRED PARTS", services: "SERVICES", machining: "MACHINING", qty: "QTY",
+    parts: "REQUIRED PARTS", partsUsed: "PARTS USED", services: "SERVICES", machining: "MACHINING", qty: "QTY",
     unitValue: "UNIT VALUE", lineTotal: "TOTAL", partsTotal: "PARTS TOTAL",
     photos: "Equipment condition", photosSub: "Photographic record of the equipment",
     photoRecord: "PHOTO RECORD", defaultTitle: "Repair / Maintenance",
@@ -57,7 +57,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     pressure: "PRESIÓN DE TRABAJO", bore: "DIÁMETRO INTERNO", stroke: "CARRERA",
     rod: "VÁSTAGO: DIÁM. x LONG.", connA: "CONEXIÓN A", connB: "CONEXIÓN B",
     temperature: "TEMPERATURA", fluid: "FLUIDO", power: "POTENCIA",
-    parts: "PIEZAS NECESARIAS", services: "SERVICIOS", machining: "MECANIZADO", qty: "CANT.",
+    parts: "PIEZAS NECESARIAS", partsUsed: "PIEZAS UTILIZADAS", services: "SERVICIOS", machining: "MECANIZADO", qty: "CANT.",
     unitValue: "VALOR UNIT.", lineTotal: "TOTAL", partsTotal: "TOTAL DE PIEZAS",
     photos: "Condición del equipo", photosSub: "Registro fotográfico del equipo",
     photoRecord: "REGISTRO FOTOGRÁFICO", defaultTitle: "Reparación / Mantenimiento",
@@ -210,6 +210,64 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
     doc.text(s, x, y, right ? { align: "right" } : undefined);
   };
 
+  const scopeLabel = T.scope.toUpperCase();
+  const ensure = async (need: number, footerLabel = scopeLabel) => {
+    if (y + need > H - 22) { y = await newPage(footerLabel); }
+  };
+  const section = async (label: string, right?: string, footerLabel = scopeLabel) => {
+    await ensure(14, footerLabel);
+    small(label, M, y, RED, true, 7.5);
+    if (right) small(right, W - M, y, MUTED, true, 6.5, true);
+    y += 5;
+  };
+
+  const lista = async (label: string, arr: any[], showValues = false, continuationLabel = scopeLabel) => {
+    if (!arr.length) return;
+    await section(label, undefined, continuationLabel);
+    let sectionTotal = 0;
+    if (showValues) {
+      const xQty = W - M - 64, xUnit = W - M - 32, xTot = W - M;
+      small(T.qty, xQty, y - 4, MUTED, true, 6, true);
+      small(T.unitValue, xUnit, y - 4, MUTED, true, 6, true);
+      small(T.lineTotal, xTot, y - 4, MUTED, true, 6, true);
+      for (const it of arr) {
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
+        const lines = doc.splitTextToSize(tr(it.descricao || ""), CW - 72);
+        await ensure(lines.length * 4 + 5, continuationLabel);
+        doc.setTextColor(...DARK);
+        doc.text(lines, M, y + 1);
+        const qty = Number(it.quantidade ?? 1) || 0;
+        const unit = Number(it.valorUnitario ?? it.valor_unitario ?? 0) || 0;
+        const tot = Number(it.valorTotal ?? it.valor_total ?? 0) || qty * unit;
+        doc.text(String(qty), xQty, y + 1, { align: "right" });
+        doc.text(money(unit), xUnit, y + 1, { align: "right" });
+        doc.text(money(tot), xTot, y + 1, { align: "right" });
+        sectionTotal += tot;
+        y += lines.length * 4 + 1.5;
+        rule(y); y += 3.5;
+      }
+      await ensure(10, continuationLabel);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...DARK);
+      doc.text(T.partsTotal, M, y + 1);
+      doc.text(money(sectionTotal), xTot, y + 1, { align: "right" });
+      y += 4;
+      rule(y); y += 4;
+    } else {
+      small(T.qty, W - M, y - 4, MUTED, true, 6, true);
+      for (const it of arr) {
+        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
+        const lines = doc.splitTextToSize(tr(it.descricao || ""), CW - 20);
+        await ensure(lines.length * 4 + 4, continuationLabel);
+        doc.setTextColor(...DARK);
+        doc.text(lines, M, y + 1);
+        doc.text(String(it.quantidade ?? 1), W - M, y + 1, { align: "right" });
+        y += lines.length * 4 + 1.5;
+        rule(y); y += 3.5;
+      }
+    }
+    y += 4;
+  };
+
   // ============ PÁGINA 1 ============
   let y = await newPage(docLabel, true);
   const titleTop = y;
@@ -272,6 +330,11 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
     small(`${T.taxId}  ${p.clienteDoc || "N/A"}    |    ${T.entryInvoice}  ${o.numero_nota_entrada || "N/A"}`, M, y, MUTED, false, 7);
   }
   y += 9; rule(y); y += 10;
+
+  // Peças e quantidades explicam a composição do trabalho antes do preço total.
+  const itens = p.itens || [];
+  await lista(T.partsUsed, itens.filter((i) => i.tipo === "peca"), mostraValoresPecas, T.partsUsed);
+  await ensure(105, docLabel);
 
   const valorOriginal = Number(o.valor || 0);
   const descontoPct = Math.min(100, Math.max(0, Number(o.desconto_percentual) || 0));
@@ -366,25 +429,14 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
   }
 
   // ============ PÁGINA 2: ESCOPO TÉCNICO ============
-  const scopeLabel = T.scope.toUpperCase();
   const _d = p.dadosTecnicos;
   const temDadosTec = !!_d && [_d.pressaoTrabalho, _d.camisa, _d.curso, _d.hasteComprimento, _d.conexaoA, _d.conexaoB, _d.temperaturaTrabalho, _d.fluidoTrabalho, _d.potencia].some((v) => v && String(v).trim());
-  const temEscopo = !!((p.laudo || "").trim() || (p.findings || "").trim() || temDadosTec || (p.itens || []).some((i) => ["peca", "servico", "usinagem"].includes(i.tipo)));
+  const temEscopo = !!((p.laudo || "").trim() || (p.findings || "").trim() || temDadosTec || itens.some((i) => ["servico", "usinagem"].includes(i.tipo)));
   if (temEscopo) {
     y = await newPage(scopeLabel);
     doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(...DARK);
     doc.text(T.scope, M, y + 4); y += 14;
   }
-
-  const ensure = async (need: number) => {
-    if (y + need > H - 22) { y = await newPage(scopeLabel); }
-  };
-  const section = async (label: string, right?: string) => {
-    await ensure(14);
-    small(label, M, y, RED, true, 7.5);
-    if (right) small(right, W - M, y, MUTED, true, 6.5, true);
-    y += 5;
-  };
 
   const laudo = (p.laudo || "").trim();
   const findings = (p.findings || "").trim();
@@ -457,54 +509,6 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
     }
   }
 
-  const lista = async (label: string, arr: any[], showValues = false) => {
-    if (!arr.length) return;
-    await section(label);
-    let sectionTotal = 0;
-    if (showValues) {
-      const xQty = W - M - 64, xUnit = W - M - 32, xTot = W - M;
-      small(T.qty, xQty, y - 4, MUTED, true, 6, true);
-      small(T.unitValue, xUnit, y - 4, MUTED, true, 6, true);
-      small(T.lineTotal, xTot, y - 4, MUTED, true, 6, true);
-      for (const it of arr) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-        const lines = doc.splitTextToSize(tr(it.descricao || ""), CW - 72);
-        await ensure(lines.length * 4 + 5);
-        doc.setTextColor(...DARK);
-        doc.text(lines, M, y + 1);
-        const qty = Number(it.quantidade ?? 1) || 0;
-        const unit = Number(it.valorUnitario ?? it.valor_unitario ?? 0) || 0;
-        const tot = Number(it.valorTotal ?? it.valor_total ?? 0) || qty * unit;
-        doc.text(String(qty), xQty, y + 1, { align: "right" });
-        doc.text(money(unit), xUnit, y + 1, { align: "right" });
-        doc.text(money(tot), xTot, y + 1, { align: "right" });
-        sectionTotal += tot;
-        y += lines.length * 4 + 1.5;
-        rule(y); y += 3.5;
-      }
-      await ensure(10);
-      doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...DARK);
-      doc.text(T.partsTotal, M, y + 1);
-      doc.text(money(sectionTotal), xTot, y + 1, { align: "right" });
-      y += 4;
-      rule(y); y += 4;
-    } else {
-      small(T.qty, W - M, y - 4, MUTED, true, 6, true);
-      for (const it of arr) {
-        doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-        const lines = doc.splitTextToSize(tr(it.descricao || ""), CW - 20);
-        await ensure(lines.length * 4 + 4);
-        doc.setTextColor(...DARK);
-        doc.text(lines, M, y + 1);
-        doc.text(String(it.quantidade ?? 1), W - M, y + 1, { align: "right" });
-        y += lines.length * 4 + 1.5;
-        rule(y); y += 3.5;
-      }
-    }
-    y += 4;
-  };
-  const itens = p.itens || [];
-  await lista(T.parts, itens.filter((i) => i.tipo === "peca"), mostraValoresPecas);
   await lista(T.services, itens.filter((i) => i.tipo === "servico"));
   await lista(T.machining, itens.filter((i) => i.tipo === "usinagem"));
 
