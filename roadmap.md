@@ -1,5 +1,11 @@
 # Current tasks
 
+## Customer hub and customer portal
+- [ ] Add searchable customer directory, editing and customer-scoped order history with status filters.
+- [ ] Add customer-facing PDF order report and customer links on service orders.
+- [ ] Add revocable customer-only login access without employee company membership.
+- [ ] Test status, ownership, PDF and portal access; verify preview and commit.
+
 - [x] Add a company-scoped transaction to delete quotes in any status only when no financial records depend on them, while preserving linked service orders.
 - [x] Add visible delete actions and confirmation to Commercial cards and quote editing.
 - [x] Run focused deletion tests, check the preview build, and commit the changes.
