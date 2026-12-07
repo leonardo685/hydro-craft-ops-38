@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { AppLayout } from '@/components/layout/AppLayout';
+import { useEmpresa } from '@/contexts/EmpresaContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ArrowLeft, Edit, Users, Search, Mail, Phone, ChevronRight, KeyRound, Copy, Trash2, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { CustomerOrderList } from '@/components/customers/CustomerOrderList';
+import { belongsToCustomer, type CustomerOrder } from '@/lib/customer-orders';
+import type { Database } from '@/integrations/supabase/types';
+type Customer=Database['public']['Tables']['clientes']['Row'];
+type Access=Database['public']['Tables']['customer_portal_access']['Row'];
+async function allRows<T>(query:(offset:number)=>PromiseLike<{data:T[]|null;error:unknown}>):Promise<T[]> {
+  const rows:T[]=[];
+  for(let offset=0;;offset+=500){const {data,error}=await query(offset); if(error)throw error; rows.push(...(data||[])); if(!data||data.length<500)return rows;}
+}
+export default function Customers(){
+  const {id}=useParams(); const navigate=useNavigate(); const [params]=useSearchParams();
+  const {empresaAtual}=useEmpresa(); const {language}=useLanguage(); const english=language==='en';
+  const [customers,setCustomers]=useState<Customer[]>([]),[orders,setOrders]=useState<CustomerOrder[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(false),[search,setSearch]=useState(params.get('search')||'');
+  const [editing,setEditing]=useState(false),[accessOpen,setAccessOpen]=useState(false),[access,setAccess]=useState<Access[]>([]),[accessLoading,setAccessLoading]=useState(false),[email,setEmail]=useState(''),[busy,setBusy]=useState(false),[form,setForm]=useState<Record<string,string>>({});
+  const customer=customers.find(c=>c.id===id);
+  const load=async()=>{
+    if(!empresaAtual?.id)return; const companyId=empresaAtual.id; setLoading(true);setError(false);
+    try {
+      const [cs,os,rs,qs]=await Promise.all([
+        allRows(offset=>supabase.from('clientes').select('*').eq('empresa_id',companyId).order('id').range(offset,offset+499)),
+        allRows(offset=>supabase.from('ordens_servico').select('id,empresa_id,cliente_id,cliente_nome,recebimento_id,orcamento_id,numero_ordem,equipamento,numero_serie,status,data_entrada,data_analise,data_finalizacao,data_documento_entrega,data_assinatura_entrega,tempo_estimado,delivery_method,laudo_tecnico,laudo_tecnico_en,descricao_problema,solucao_proposta').eq('empresa_id',companyId).order('id').range(offset,offset+499)),
+        allRows(offset=>supabase.from('recebimentos').select('id,cliente_id').eq('empresa_id',companyId).order('id').range(offset,offset+499)),
+        allRows(offset=>supabase.from('orcamentos').select('id,cliente_id,ordem_servico_id,numero,numero_pedido,status,created_at').eq('empresa_id',companyId).order('created_at',{ascending:false}).order('id').range(offset,offset+499))
+      ]);
+      setCustomers(cs.sort((a,b)=>a.nome.localeCompare(b.nome)));
+      setOrders(os.map(o=>{const r=rs.find(r=>r.id===o.recebimento_id);const q=qs.find(q=>q.id===o.orcamento_id)||qs.find(q=>q.ordem_servico_id===o.id);return {...o,receipt_customer_id:r?.cliente_id,quote_customer_id:q?.cliente_id,quote_status:q?.status,quote_numero:q?.numero,numero_pedido:q?.numero_pedido};}).sort((a,b)=>(b.data_entrada||'').localeCompare(a.data_entrada||'')));
+    } catch {setError(true);toast.error(english?'Unable to load customers':'Não foi possível carregar os clientes');}finally{setLoading(false);}
+  };
+  useEffect(()=>{void load();},[empresaAtual?.id]);
+  const customerOrders=customer?orders.filter(o=>belongsToCustomer(o,customer,customers)):[];
+  const edit=()=>{if(!customer)return;setForm(Object.fromEntries(['nome','email','telefone','endereco','cidade','estado','cep','cnpj_cpf','condicoes_pagamento','observacoes'].map(k=>[k,String(customer[k as keyof Customer]||'')])));setEditing(true);};
+  const save=async()=>{if(!customer||!empresaAtual?.id)return;if(!form.nome?.trim()){toast.error('Customer name is required');return;}if(form.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)){toast.error('Invalid email');return;}setBusy(true);try{const {error}=await supabase.from('clientes').update(form).eq('id',customer.id).eq('empresa_id',empresaAtual.id);if(error)throw error;setEditing(false);await load();toast.success(english?'Customer saved':'Cliente salvo');}catch{toast.error('Unable to save customer');}finally{setBusy(false);}};
+  const loadAccess=async()=>{if(!customer||!empresaAtual?.id)return;setAccessLoading(true);try{const {data,error}=await supabase.from('customer_portal_access').select('*').eq('empresa_id',empresaAtual.id).eq('cliente_id',customer.id).order('email');if(error)throw error;setAccess(data||[]);}catch{toast.error('Unable to load customer access');}finally{setAccessLoading(false);}};
+  const grant=async()=>{if(!customer||!empresaAtual?.id)return;const normalized=email.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)){toast.error('Invalid email');return;}setBusy(true);try{const {error}=await supabase.from('customer_portal_access').upsert({empresa_id:empresaAtual.id,cliente_id:customer.id,email:normalized,ativo:true},{onConflict:'empresa_id,cliente_id,email'});if(error)throw error;setEmail('');await loadAccess();toast.success('Customer access enabled');}catch{toast.error('Unable to enable customer access');}finally{setBusy(false);}};
+  const revoke=async(a:Access)=>{if(!empresaAtual?.id)return;setBusy(true);try{const {error}=await supabase.from('customer_portal_access').update({ativo:false}).eq('id',a.id).eq('empresa_id',empresaAtual.id).eq('cliente_id',a.cliente_id);if(error)throw error;await loadAccess();}catch{toast.error('Unable to revoke access');}finally{setBusy(false);}};
+  const updateOrder=async(o:CustomerOrder,changes:{delivery_method?:string|null;cliente_id?:string})=>{if(!empresaAtual?.id)return;const {error}=await supabase.from('ordens_servico').update(changes).eq('id',o.id).eq('empresa_id',empresaAtual.id);if(error)throw error;setOrders(prev=>prev.map(row=>row.id===o.id?{...row,...changes}:row));};
+  return <AppLayout><div className="max-w-6xl mx-auto space-y-7">
+    {loading?<div className="flex items-center justify-center py-20"><Loader2 className="animate-spin h-6 w-6"/></div>:error?<div className="py-12 text-center"><p>{english?'Unable to load customers.':'Não foi possível carregar os clientes.'}</p><Button variant="outline" onClick={()=>void load()} className="mt-4">{english?'Retry':'Tentar novamente'}</Button></div>:id?customer?<>
+      <div className="flex flex-wrap items-center justify-between gap-3"><Button variant="ghost" title="Back to customers" onClick={()=>navigate('/customers')}><ArrowLeft className="h-4 w-4 mr-2"/>{english?'Customers':'Clientes'}</Button><div className="flex gap-2"><Button variant="outline" title="Edit customer details" onClick={edit}><Edit className="h-4 w-4 mr-2"/>{english?'Edit Customer':'Editar cliente'}</Button><Button variant="outline" title="Manage customer portal access" onClick={()=>{setAccessOpen(true);void loadAccess();}}><KeyRound className="h-4 w-4 mr-2"/>{english?'Customer Access':'Acesso do cliente'}</Button></div></div>
+      <header className="border-b pb-6"><h1 className="text-3xl font-bold break-words">{customer.nome}</h1><div className="flex flex-wrap gap-5 mt-4 text-muted-foreground"><span className="flex items-center gap-2"><Mail className="h-4 w-4"/>{customer.email||'—'}</span><span className="flex items-center gap-2"><Phone className="h-4 w-4"/>{customer.telefone||'—'}</span><span>{[customer.endereco,customer.cidade,customer.estado,customer.cep].filter(Boolean).join(', ')}</span></div></header>
+      <CustomerOrderList orders={customerOrders} company={empresaAtual||{nome:''}} customerName={customer.nome} english={english} internal onDeliveryMethod={(o,m)=>updateOrder(o,{delivery_method:m==='unspecified'?null:m})} onLinkCustomer={o=>updateOrder(o,{cliente_id:customer.id})}/>
+      </>:<p>{english?'Customer not found.':'Cliente não encontrado.'}</p>:<>
+      <header className="flex items-center justify-between border-b pb-5"><div><h1 className="text-3xl font-bold">{english?'Customers':'Clientes'}</h1><p className="text-muted-foreground mt-2">{customers.length} {english?'customers':'clientes'}</p></div><Users className="h-8 w-8 text-primary"/></header>
+      <div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground"/><Input className="pl-9" aria-label="Search customers" placeholder={english?'Search customers':'Buscar clientes'} value={search} onChange={e=>setSearch(e.target.value)}/></div>
+      <div className="divide-y border-y">{customers.filter(c=>[c.nome,c.email,c.cnpj_cpf].some(v=>v?.toLowerCase().includes(search.toLowerCase()))).map(c=><Button key={c.id} variant="ghost" className="w-full h-auto rounded-none p-4 justify-between gap-4 text-left" title="View customer details and orders" onClick={()=>navigate(`/customers/${c.id}`)}><span className="min-w-0"><span className="font-semibold block whitespace-normal break-words text-base">{c.nome}</span><span className="block text-muted-foreground font-normal mt-1 whitespace-normal break-words">{c.email||c.telefone||'—'}</span></span><ChevronRight className="h-5 w-5 shrink-0"/></Button>)}</div>
+      {!customers.length&&<p className="text-center text-muted-foreground py-12">{english?'No customers yet.':'Nenhum cliente cadastrado.'}</p>}</>}
+    </div>
+    <Dialog open={editing} onOpenChange={setEditing}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogHeader><DialogTitle>{english?'Edit Customer':'Editar cliente'}</DialogTitle></DialogHeader><form onSubmit={e=>{e.preventDefault();void save();}} className="grid grid-cols-2 gap-4">{Object.entries(form).map(([key,value])=><div key={key} className={['nome','email','endereco','observacoes'].includes(key)?'col-span-2':''}><Label htmlFor={`customer-${key}`}>{({nome:'Name',email:'Email',telefone:'Phone',endereco:'Address',cidade:'City',estado:'State',cep:'ZIP',cnpj_cpf:'Tax ID',condicoes_pagamento:'Payment Terms',observacoes:'Notes'} as Record<string,string>)[key]}</Label><Input id={`customer-${key}`} required={key==='nome'} value={value} onChange={e=>setForm({...form,[key]:e.target.value})}/></div>)}<Button type="submit" disabled={busy} className="col-span-2">{english?'Save Customer':'Salvar cliente'}</Button></form></DialogContent></Dialog>
+    <Dialog open={accessOpen} onOpenChange={setAccessOpen}><DialogContent><DialogHeader><DialogTitle>{english?'Customer Portal Access':'Acesso ao portal do cliente'}</DialogTitle></DialogHeader><div className="space-y-4"><div className="flex gap-2"><Input aria-label="Customer access email" type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)}/><Button disabled={busy} onClick={()=>void grant()} title="Enable access for this email"><KeyRound className="h-4 w-4 mr-2"/>{english?'Enable':'Ativar'}</Button></div>{accessLoading?<Loader2 className="h-5 w-5 animate-spin"/>:access.filter(a=>a.ativo).map(a=><div key={a.id} className="flex items-center justify-between gap-3"><span className="break-all text-sm">{a.email}</span><Button variant="ghost" size="icon" disabled={busy} title="Revoke customer access" aria-label={`Revoke ${a.email}`} onClick={()=>void revoke(a)}><Trash2 className="h-4 w-4 text-destructive"/></Button></div>)}<Button variant="outline" className="w-full" title="Copy customer login link" onClick={()=>void navigator.clipboard.writeText(`${window.location.origin}/customer-portal`).then(()=>toast.success('Portal link copied')).catch(()=>toast.error('Unable to copy link'))}><Copy className="h-4 w-4 mr-2"/>{english?'Copy Login Link':'Copiar link de acesso'}</Button></div></DialogContent></Dialog>
+    </AppLayout>;
+}

@@ -36,3 +36,6 @@ verify_jwt = false
 verify_jwt = false
 [functions.follow-up]
 verify_jwt = false
+
+[functions.customer-portal]
+verify_jwt = false

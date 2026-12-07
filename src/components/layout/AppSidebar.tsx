@@ -64,6 +64,12 @@ export function AppSidebar() {
 
   const menuItems = [
     {
+      title: t('menu.cadastros') === 'Registrations' ? 'Customers' : empresaAtual?.nome?.toUpperCase().includes('MEC HYDRO') ? 'Customers' : 'Clientes',
+      url: '/customers',
+      icon: Users,
+      permission: 'cadastros',
+    },
+    {
       title: "Dashboard",
       url: "/dashboard-servicos",
       icon: ChartBar,

@@ -2360,6 +2360,7 @@ export type Database = {
           data_documento_entrega: string | null
           data_entrada: string
           data_finalizacao: string | null
+          delivery_method: string | null
           descricao_problema: string | null
           documento_entrega_url: string | null
           empresa_id: string | null
@@ -2410,6 +2411,7 @@ export type Database = {
           data_documento_entrega?: string | null
           data_entrada: string
           data_finalizacao?: string | null
+          delivery_method?: string | null
           descricao_problema?: string | null
           documento_entrega_url?: string | null
           empresa_id?: string | null
@@ -2459,6 +2461,7 @@ export type Database = {
           data_documento_entrega?: string | null
           data_entrada?: string
           data_finalizacao?: string | null
+          delivery_method?: string | null
           descricao_problema?: string | null
           documento_entrega_url?: string | null
           empresa_id?: string | null

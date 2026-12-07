@@ -1,0 +1,43 @@
+export interface CustomerIdentity { id: string; nome: string; empresa_id?: string | null }
+export interface CustomerOrder {
+  id: string; numero_ordem: string; equipamento: string; status: string;
+  cliente_id?: string | null; cliente_nome?: string; receipt_customer_id?: string | null;
+  quote_customer_id?: string | null; quote_status?: string | null; quote_numero?: string | null;
+  numero_pedido?: string | null; numero_serie?: string | null; data_entrada?: string | null;
+  data_analise?: string | null; data_finalizacao?: string | null; data_documento_entrega?: string | null;
+  data_assinatura_entrega?: string | null; tempo_estimado?: string | null; delivery_method?: string | null;
+  laudo_tecnico?: string | null; laudo_tecnico_en?: string | null; descricao_problema?: string | null;
+  solucao_proposta?: string | null; empresa_id?: string | null;
+}
+export const CUSTOMER_STATUSES = ['in_progress','awaiting_approval','waiting_delivery','waiting_shipping','waiting_pickup','delivered','rejected'] as const;
+export type CustomerStatus = typeof CUSTOMER_STATUSES[number];
+export function customerOrderStatus(o: CustomerOrder): CustomerStatus {
+  // Signatures may be saved before approval; they alone are not proof of completed delivery.
+  if (o.data_documento_entrega || o.status === 'entregue') return 'delivered';
+  if (['reprovada','reprovado'].includes(o.status) || ['reprovado','reprovada'].includes(o.quote_status || '')) return 'rejected';
+  if (['finalizada','finalizado','faturado','concluida','concluido','aguardando_retorno','aguardando_faturamento_sem_retorno'].includes(o.status)) {
+    return o.delivery_method === 'shipping' ? 'waiting_shipping' : o.delivery_method === 'pickup' ? 'waiting_pickup' : 'waiting_delivery';
+  }
+  if (o.quote_status === 'pendente' || ['aguardando_aprovacao','orcamento'].includes(o.status)) return 'awaiting_approval';
+  return 'in_progress';
+}
+export function belongsToCustomer(o: CustomerOrder, customer: CustomerIdentity, customers: CustomerIdentity[]): boolean {
+  if (o.empresa_id !== customer.empresa_id) return false;
+  const owner = o.cliente_id || o.receipt_customer_id || o.quote_customer_id;
+  if (owner) return owner === customer.id;
+  const matches = customers.filter(c => c.empresa_id === customer.empresa_id && c.nome.trim().toLowerCase() === o.cliente_nome?.trim().toLowerCase());
+  return matches.length === 1 && matches[0]?.id === customer.id;
+}
+export const customerStatusLabels: Record<CustomerStatus, string> = {
+  in_progress: 'In Progress', awaiting_approval: 'Awaiting Approval', waiting_delivery: 'Waiting Delivery',
+  waiting_shipping: 'Waiting to Ship', waiting_pickup: 'Waiting to Be Picked Up', delivered: 'Delivered', rejected: 'Rejected',
+};
+export const customerStatusLabelsPt: Record<CustomerStatus, string> = {
+  in_progress: 'Em andamento', awaiting_approval: 'Aguardando aprovação', waiting_delivery: 'Aguardando entrega',
+  waiting_shipping: 'Aguardando envio', waiting_pickup: 'Aguardando retirada', delivered: 'Entregue', rejected: 'Reprovada',
+};
+export function customerDate(value?: string | null, english = true): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(english ? 'en-US' : 'pt-BR');
+}

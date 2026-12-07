@@ -1,5 +1,8 @@
 # Project architecture rules
 
+- Customer hub and portal share status/report helpers in `src/lib/customer-orders.ts` and `src/lib/customer-report-pdf.ts`; delivery evidence, not early signatures or invoice status, determines delivery so customer reports remain accurate.
+- Customer portal access uses revocable company/customer email grants and a service-role-only report RPC behind the `customer-portal` edge function's verified Auth user; never grant customers employee company membership or expose internal order costs.
+
 - Delete rejected quotes through the company-scoped, security-invoker `excluir_orcamento_rejeitado` transaction; preserve linked service orders and block financial dependencies to prevent partial or destructive financial changes.
 
 - Centralize company-specific capabilities — fiscal workflows, completion routing and which document fields each company prints — in `src/lib/company-features.ts`, based on the active company rather than language, to isolate US changes from Brazil.

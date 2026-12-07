@@ -1,0 +1,35 @@
+import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ChevronDown, Download, ExternalLink, Search } from 'lucide-react';
+import { CUSTOMER_STATUSES, customerOrderStatus, customerStatusLabels, customerStatusLabelsPt, customerDate, type CustomerOrder } from '@/lib/customer-orders';
+import { downloadCustomerReport, type ReportCompany } from '@/lib/customer-report-pdf';
+import { toast } from 'sonner';
+export function CustomerOrderList({orders,company,customerName,english=true,onDeliveryMethod,onLinkCustomer,internal=false}: {
+  orders:CustomerOrder[]; company:ReportCompany; customerName:string; english?:boolean; internal?:boolean;
+  onDeliveryMethod?:(o:CustomerOrder,method:string)=>Promise<void>; onLinkCustomer?:(o:CustomerOrder)=>Promise<void>;
+}) {
+  const [filter,setFilter]=useState('all'), [search,setSearch]=useState(''), [expanded,setExpanded]=useState<string | null>(null), [busy,setBusy]=useState(false);
+  const labels=english?customerStatusLabels:customerStatusLabelsPt;
+  const filtered=useMemo(()=>orders.filter(o=>(filter==='all'||customerOrderStatus(o)===filter)&&[o.numero_ordem,o.equipamento,o.numero_pedido,o.numero_serie].some(v=>v?.toLowerCase().includes(search.toLowerCase()))),[orders,filter,search]);
+  const download=async()=>{ setBusy(true); try { await downloadCustomerReport(company,customerName,filtered,english); } catch { toast.error(english?'Unable to generate report':'Não foi possível gerar o relatório'); } finally{setBusy(false);} };
+  return <section className="space-y-5">
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{english?'Order History':'Histórico de ordens'} <span className="text-muted-foreground text-base">({orders.length})</span></h2><Button onClick={()=>void download()} disabled={busy||!filtered.length} title={english?'Download filtered customer report':'Baixar relatório filtrado'}><Download className="h-4 w-4 mr-2"/>{busy?(english?'Generating…':'Gerando…'):(english?'PDF Report':'Relatório PDF')}</Button></div>
+    <div className="flex flex-wrap gap-3"><div className="relative flex-1 min-w-48"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground"/><Input className="pl-9" aria-label="Search orders" placeholder={english?'Search order, equipment, P.O. or tag':'Buscar ordem, equipamento, P.O. ou tag'} value={search} onChange={e=>setSearch(e.target.value)}/></div><Select value={filter} onValueChange={setFilter}><SelectTrigger className="w-full sm:w-60" aria-label="Order status"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="all">{english?'All statuses':'Todos os status'}</SelectItem>{CUSTOMER_STATUSES.map(s=><SelectItem key={s} value={s}>{labels[s]}</SelectItem>)}</SelectContent></Select></div>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 border-y py-4">{['in_progress','awaiting_approval','waiting_delivery','delivered'].map(s=>{const count=orders.filter(o=>s==='waiting_delivery'?['waiting_delivery','waiting_shipping','waiting_pickup'].includes(customerOrderStatus(o)):customerOrderStatus(o)===s).length;return <div key={s}><p className="text-2xl font-bold tabular-nums">{count}</p><p className="text-sm text-muted-foreground">{labels[s as keyof typeof labels]}</p></div>;})}</div>
+    {!filtered.length?<p className="py-12 text-center text-muted-foreground">{english?'No orders found.':'Nenhuma ordem encontrada.'}</p>:<div className="divide-y border-y">{filtered.map(o=>{
+      const status=customerOrderStatus(o),open=expanded===o.id;
+      return <article key={o.id} className="py-4"><div className="flex flex-wrap items-center justify-between gap-3"><div className="min-w-0 flex-1"><Button variant="link" className="p-0 h-auto font-semibold text-base" title={english?'View order report':'Ver relatório da ordem'} onClick={()=>setExpanded(open?null:o.id)}>{o.numero_ordem.startsWith('OS-')?'—':o.numero_ordem}<ChevronDown className="h-4 w-4 ml-2"/></Button><p className="font-medium break-words mt-1">{o.equipamento}</p><p className="text-sm text-muted-foreground mt-1">P.O. {o.numero_pedido||'—'} · {english?'Tag':'Série'} {o.numero_serie||'—'} · {customerDate(o.data_entrada,english)}</p></div><Badge variant={status==='delivered'?'default':'secondary'} className="whitespace-normal text-center">{labels[status]}</Badge></div>
+      {open&&<div className="mt-4 bg-muted/40 p-4 space-y-4 rounded-md"><div className="grid sm:grid-cols-3 gap-3 text-sm"><div><p className="text-muted-foreground">{english?'Completed':'Concluída'}</p>{customerDate(o.data_finalizacao,english)}</div><div><p className="text-muted-foreground">{english?'Delivered':'Entregue'}</p>{customerDate(o.data_documento_entrega,english)}</div><div><p className="text-muted-foreground">Quote / P.O.</p>{o.quote_numero||'—'} / {o.numero_pedido||'—'}</div></div>
+      {o.descricao_problema&&<div><h3 className="font-semibold">{english?'Findings':'Problemas'}</h3><p className="whitespace-pre-wrap break-words">{o.descricao_problema}</p></div>}
+      {o.solucao_proposta&&<div><h3 className="font-semibold">{english?'Proposed Solution':'Solução proposta'}</h3><p className="whitespace-pre-wrap break-words">{o.solucao_proposta}</p></div>}
+      <div><h3 className="font-semibold">{english?'Technical Report':'Laudo técnico'}</h3><p className="whitespace-pre-wrap break-words">{(english?o.laudo_tecnico_en:o.laudo_tecnico)||o.laudo_tecnico||o.laudo_tecnico_en||(english?'No technical report yet.':'Laudo ainda não disponível.')}</p></div>
+      {onDeliveryMethod&&<div className="max-w-xs"><p className="text-sm font-medium mb-2">{english?'Delivery method':'Método de entrega'}</p><Select value={o.delivery_method||'unspecified'} onValueChange={v=>void onDeliveryMethod(o,v).catch(()=>toast.error('Unable to update delivery method'))}><SelectTrigger aria-label="Delivery method"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="unspecified">{english?'Not specified':'Não definido'}</SelectItem><SelectItem value="shipping">{english?'Shipping':'Envio'}</SelectItem><SelectItem value="pickup">{english?'Customer pickup':'Retirada pelo cliente'}</SelectItem></SelectContent></Select></div>}
+      <div className="flex flex-wrap gap-2">{internal&&<Button variant="outline" asChild><a href={`/visualizar-ordem-servico/${o.id}`} title="Open service order"><ExternalLink className="h-4 w-4 mr-2"/>{english?'Open Order':'Abrir ordem'}</a></Button>}{onLinkCustomer&&!o.cliente_id&&!o.receipt_customer_id&&!o.quote_customer_id&&<Button variant="outline" title="Confirm customer ownership for portal access" onClick={()=>void onLinkCustomer(o).catch(()=>toast.error('Unable to link customer'))}>{english?'Confirm Customer Link':'Confirmar vínculo do cliente'}</Button>}</div>
+      </div>}
+      </article>;
+    })}</div>}
+  </section>;
+}

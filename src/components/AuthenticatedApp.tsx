@@ -21,6 +21,7 @@ import VisualizarOrdemServico from "@/pages/VisualizarOrdemServico";
 import Faturamento from "@/pages/Faturamento";
 import DashboardFaturamento from "@/pages/DashboardFaturamento";
 import Cadastros from "@/pages/Cadastros";
+import Customers from "@/pages/Customers";
 import Financeiro from "@/pages/Financeiro";
 import Dashboard from "@/pages/Dashboard";
 import DashboardServicos from "@/pages/DashboardServicos";
@@ -59,6 +60,8 @@ export function AuthenticatedApp() {
           <Route path="/faturamento/dashboard" element={<ProtectedRoute requiredPermission="faturamento"><DashboardFaturamento /></ProtectedRoute>} />
           <Route path="/faturamento/faturadas" element={<ProtectedRoute requiredPermission="faturamento"><Faturamento defaultTab="faturadas" /></ProtectedRoute>} />
           <Route path="/cadastros" element={<ProtectedRoute requiredPermission="cadastros"><Cadastros /></ProtectedRoute>} />
+          <Route path="/customers" element={<ProtectedRoute requiredPermission="cadastros"><Customers /></ProtectedRoute>} />
+          <Route path="/customers/:id" element={<ProtectedRoute requiredPermission="cadastros"><Customers /></ProtectedRoute>} />
           <Route path="/financeiro" element={<ProtectedRoute requiredPermission="financeiro"><Financeiro /></ProtectedRoute>} />
           <Route path="/financeiro/dashboard" element={<ProtectedRoute requiredPermission="financeiro_dashboard"><Dashboard /></ProtectedRoute>} />
           <Route path="/financeiro/dre" element={<ProtectedRoute requiredPermission="financeiro_dre"><DRE /></ProtectedRoute>} />
