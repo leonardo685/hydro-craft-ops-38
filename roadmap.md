@@ -1,6 +1,7 @@
 # Current tasks
 
 ## Customer hub and customer portal
+- [x] Explain secure email-link delivery signing for a customer who forgot to sign; keep signature timestamp separate from delivery date.
 - [ ] Add searchable customer directory, editing and customer-scoped order history with status filters.
 - [ ] Add customer-facing PDF order report and customer links on service orders.
 - [ ] Add revocable customer-only login access without employee company membership.
