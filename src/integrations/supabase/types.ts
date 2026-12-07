@@ -3063,10 +3063,7 @@ export type Database = {
         Returns: string
       }
       cotacao_token_atual: { Args: Record<PropertyKey, never>; Returns: string }
-      customer_portal_report: {
-        Args: Record<PropertyKey, never>
-        Returns: Json
-      }
+      customer_portal_report: { Args: { p_user_id: string }; Returns: Json }
       excluir_orcamento_rejeitado: {
         Args: { p_empresa_id: string; p_orcamento_id: string }
         Returns: string
