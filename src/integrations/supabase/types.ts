@@ -880,6 +880,40 @@ export type Database = {
           },
         ]
       }
+      customer_portal_tokens: {
+        Row: {
+          consumed_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          kind: string
+          token_hash: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          consumed_at?: string | null
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          kind: string
+          token_hash: string
+          updated_at?: string
+        }
+        Update: {
+          consumed_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          kind?: string
+          token_hash?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       documentos_ordem: {
         Row: {
           arquivo_url: string
@@ -3066,7 +3100,11 @@ export type Database = {
         Returns: string
       }
       cotacao_token_atual: { Args: Record<PropertyKey, never>; Returns: string }
-      customer_portal_report: { Args: { p_user_id: string }; Returns: Json }
+      create_customer_portal_link: {
+        Args: { p_email: string; p_token_hash: string }
+        Returns: boolean
+      }
+      customer_portal_report: { Args: { p_email: string }; Returns: Json }
       excluir_orcamento_rejeitado: {
         Args: { p_empresa_id: string; p_orcamento_id: string }
         Returns: string
