@@ -834,6 +834,52 @@ export type Database = {
           },
         ]
       }
+      customer_portal_access: {
+        Row: {
+          ativo: boolean
+          cliente_id: string
+          created_at: string
+          email: string
+          empresa_id: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          cliente_id: string
+          created_at?: string
+          email: string
+          empresa_id: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          cliente_id?: string
+          created_at?: string
+          email?: string
+          empresa_id?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_portal_access_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_portal_access_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       documentos_ordem: {
         Row: {
           arquivo_url: string
@@ -2303,6 +2349,7 @@ export type Database = {
           assinatura_entrega_path: string | null
           camisa: string | null
           categoria_equipamento: string | null
+          cliente_id: string | null
           cliente_nome: string
           conexao_a: string | null
           conexao_b: string | null
@@ -2352,6 +2399,7 @@ export type Database = {
           assinatura_entrega_path?: string | null
           camisa?: string | null
           categoria_equipamento?: string | null
+          cliente_id?: string | null
           cliente_nome: string
           conexao_a?: string | null
           conexao_b?: string | null
@@ -2400,6 +2448,7 @@ export type Database = {
           assinatura_entrega_path?: string | null
           camisa?: string | null
           categoria_equipamento?: string | null
+          cliente_id?: string | null
           cliente_nome?: string
           conexao_a?: string | null
           conexao_b?: string | null
@@ -2444,6 +2493,13 @@ export type Database = {
           xml_nota_fiscal?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "ordens_servico_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "ordens_servico_empresa_id_fkey"
             columns: ["empresa_id"]
@@ -3007,6 +3063,10 @@ export type Database = {
         Returns: string
       }
       cotacao_token_atual: { Args: Record<PropertyKey, never>; Returns: string }
+      customer_portal_report: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       excluir_orcamento_rejeitado: {
         Args: { p_empresa_id: string; p_orcamento_id: string }
         Returns: string
