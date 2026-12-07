@@ -59,12 +59,12 @@ export function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { hasPermission, signOut, userRole } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { empresaAtual, empresas } = useEmpresa();
 
   const menuItems = [
     {
-      title: t('menu.cadastros') === 'Registrations' ? 'Customers' : empresaAtual?.nome?.toUpperCase().includes('MEC HYDRO') ? 'Customers' : 'Clientes',
+      title: language === 'en' ? 'Customers' : 'Clientes',
       url: '/customers',
       icon: Users,
       permission: 'cadastros',

@@ -1,0 +1,3 @@
+DO $$ DECLARE definition text; BEGIN SELECT pg_get_functiondef('public.customer_portal_report(uuid)'::regprocedure) INTO definition; definition=replace(definition,'''laudo_tecnico'',o.laudo_tecnico','''descricao_problema'',o.descricao_problema,''solucao_proposta'',o.solucao_proposta,''laudo_tecnico'',o.laudo_tecnico'); EXECUTE definition; END $$;
+REVOKE ALL ON FUNCTION public.customer_portal_report(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.customer_portal_report(uuid) TO service_role;

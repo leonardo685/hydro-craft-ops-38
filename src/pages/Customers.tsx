@@ -41,7 +41,24 @@ export default function Customers(){
   useEffect(()=>{void load();},[empresaAtual?.id]);
   const customerOrders=customer?orders.filter(o=>belongsToCustomer(o,customer,customers)):[];
   const edit=()=>{if(!customer)return;setForm(Object.fromEntries(['nome','email','telefone','endereco','cidade','estado','cep','cnpj_cpf','condicoes_pagamento','observacoes'].map(k=>[k,String(customer[k as keyof Customer]||'')])));setEditing(true);};
-  const save=async()=>{if(!customer||!empresaAtual?.id)return;if(!form.nome?.trim()){toast.error('Customer name is required');return;}if(form.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)){toast.error('Invalid email');return;}setBusy(true);try{const {error}=await supabase.from('clientes').update(form).eq('id',customer.id).eq('empresa_id',empresaAtual.id);if(error)throw error;setEditing(false);await load();toast.success(english?'Customer saved':'Cliente salvo');}catch{toast.error('Unable to save customer');}finally{setBusy(false);}};
+  const save=async()=>{
+    if(!customer||!empresaAtual?.id)return;
+    if(!form.nome?.trim()){toast.error('Customer name is required');return;}
+    if(form.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)){toast.error('Invalid email');return;}
+    setBusy(true);
+    try {
+      // Preserve uniquely matched legacy history before changing the customer's name.
+      if(form.nome.trim()!==customer.nome){
+        const legacy=customerOrders.filter(o=>!o.cliente_id&&!o.receipt_customer_id&&!o.quote_customer_id).map(o=>o.id);
+        if(legacy.length){
+          const {data,error}=await supabase.from('ordens_servico').update({cliente_id:customer.id}).eq('empresa_id',empresaAtual.id).in('id',legacy).is('cliente_id',null).select('id');
+          if(error||data?.length!==legacy.length)throw new Error('Unable to preserve customer history');
+        }
+      }
+      const {error}=await supabase.from('clientes').update({...form,nome:form.nome.trim()}).eq('id',customer.id).eq('empresa_id',empresaAtual.id);
+      if(error)throw error;setEditing(false);await load();toast.success(english?'Customer saved':'Cliente salvo');
+    }catch{toast.error('Unable to save customer');}finally{setBusy(false);}
+  };
   const loadAccess=async()=>{if(!customer||!empresaAtual?.id)return;setAccessLoading(true);try{const {data,error}=await supabase.from('customer_portal_access').select('*').eq('empresa_id',empresaAtual.id).eq('cliente_id',customer.id).order('email');if(error)throw error;setAccess(data||[]);}catch{toast.error('Unable to load customer access');}finally{setAccessLoading(false);}};
   const grant=async()=>{if(!customer||!empresaAtual?.id)return;const normalized=email.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)){toast.error('Invalid email');return;}setBusy(true);try{const {error}=await supabase.from('customer_portal_access').upsert({empresa_id:empresaAtual.id,cliente_id:customer.id,email:normalized,ativo:true},{onConflict:'empresa_id,cliente_id,email'});if(error)throw error;setEmail('');await loadAccess();toast.success('Customer access enabled');}catch{toast.error('Unable to enable customer access');}finally{setBusy(false);}};
   const revoke=async(a:Access)=>{if(!empresaAtual?.id)return;setBusy(true);try{const {error}=await supabase.from('customer_portal_access').update({ativo:false}).eq('id',a.id).eq('empresa_id',empresaAtual.id).eq('cliente_id',a.cliente_id);if(error)throw error;await loadAccess();}catch{toast.error('Unable to revoke access');}finally{setBusy(false);}};

@@ -1,4 +1,5 @@
 import { AppLayout } from "@/components/layout/AppLayout";
+import { CustomerLink } from '@/components/customers/CustomerLink';
 import { preparePDFPrint } from '@/lib/print-pdf';
 import { Printer } from 'lucide-react';
 import { Button } from "@/components/ui/button";
@@ -509,7 +510,7 @@ const VisualizarOrdemServico = () => {
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <Label>{t('visualizarOrdem.client')}</Label>
-                <div className="text-red-600 font-medium">{ordem.cliente_nome}</div>
+                <div><CustomerLink name={ordem.cliente_nome} customerId={ordem.cliente_id || recebimento?.cliente_id} /></div>
                 {recebimento?.cliente_cnpj && <div className="text-sm text-muted-foreground">{recebimento.cliente_cnpj}</div>}
               </div>
               <div>
