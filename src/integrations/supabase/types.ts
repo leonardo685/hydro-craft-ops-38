@@ -890,6 +890,7 @@ export type Database = {
           kind: string
           token_hash: string
           updated_at: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -901,6 +902,7 @@ export type Database = {
           kind: string
           token_hash: string
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           consumed_at?: string | null
@@ -911,6 +913,7 @@ export type Database = {
           kind?: string
           token_hash?: string
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
