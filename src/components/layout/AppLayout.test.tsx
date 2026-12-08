@@ -15,23 +15,13 @@ vi.mock("@/components/ThemeToggle", () => ({
   ThemeToggle: () => <button data-testid="theme-toggle">Theme</button>,
 }));
 
-vi.mock("@/components/LanguageSelectorDropdown", () => ({
-  LanguageSelectorDropdown: () => (
-    <div data-testid="language-selector">
-      <span>BR</span>
-      <span className="hidden sm:inline">Português (BR)</span>
-      <span className="sm:hidden uppercase">pt</span>
-    </div>
-  ),
-}));
-
 vi.mock("@/components/ScanQRCodeModal", () => ({
 
   ScanQRCodeModal: () => <div data-testid="scan-modal">Scan Modal</div>,
 }));
 
 vi.mock("@/contexts/LanguageContext", () => ({
-  useLanguage: () => ({ t: (key: string) => (key === "dashboard.subtitle" ? "Subtitle" : key) }),
+  useLanguage: () => ({ language: "en", t: (key: string) => (key === "dashboard.subtitle" ? "Subtitle" : key) }),
 }));
 
 // All authenticated routes — header is global via AppLayout, so we validate
@@ -131,8 +121,8 @@ describe("AppLayout header — renders on every authenticated route × breakpoin
         const headerRow = header?.querySelector("div.flex.items-center");
         expect(headerRow).toBeInTheDocument();
 
-        expect(screen.getByTitle("Ler QR Code")).toBeInTheDocument();
-        expect(screen.getByTestId("language-selector")).toBeInTheDocument();
+        expect(screen.getByTitle("Scan QR Code")).toBeInTheDocument();
+        expect(screen.queryByText("Português (BR)")).not.toBeInTheDocument();
         expect(screen.getByTestId("theme-toggle")).toBeInTheDocument();
         expect(screen.getByTestId("sidebar-trigger")).toBeInTheDocument();
 

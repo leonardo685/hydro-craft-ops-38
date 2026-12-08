@@ -1,9 +1,10 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState, ReactNode } from 'react';
 import { translations, Language } from '@/i18n/translations';
+import { companyLanguage } from '@/lib/company-features';
 
 interface LanguageContextType {
   language: Language;
-  setLanguage: (lang: Language) => void;
+  setCompanyLanguage: (companyName: string | null | undefined) => void;
   t: (key: string) => string;
 }
 
@@ -14,21 +15,21 @@ interface LanguageProviderProps {
 }
 
 export function LanguageProvider({ children }: LanguageProviderProps) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    const saved = localStorage.getItem('app_language');
-    return (saved === 'en' || saved === 'pt-BR' || saved === 'es') ? saved : 'pt-BR';
-  });
+  const [language, setLanguage] = useState<Language>(() =>
+    companyLanguage(localStorage.getItem('empresa_atual_nome')),
+  );
 
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    localStorage.setItem('app_language', lang);
-  };
+  const setCompanyLanguage = useCallback((companyName: string | null | undefined) => {
+    const nextLanguage = companyLanguage(companyName);
+    setLanguage(nextLanguage);
+    localStorage.setItem('app_language', nextLanguage);
+  }, []);
 
   // Translation function that supports nested keys like "menu.recebimentos"
   const t = (key: string): string => {
     const keys = key.split('.');
     let value: any = translations[language];
-    
+
     for (const k of keys) {
       if (value && typeof value === 'object' && k in value) {
         value = value[k];
@@ -53,7 +54,7 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
         return typeof fallback === 'string' ? fallback : key;
       }
     }
-    
+
     return typeof value === 'string' ? value : key;
   };
 
@@ -62,7 +63,7 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
   }, [language]);
 
   return (
-    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+    <LanguageContext.Provider value={{ language, setCompanyLanguage, t }}>
       {children}
     </LanguageContext.Provider>
   );

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,9 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Shield, Building2, User, Phone, CheckCircle2, Globe } from "lucide-react";
+import { Shield, Building2, User, Phone, CheckCircle2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { LanguageSelectorDropdown } from "@/components/LanguageSelectorDropdown";
 
 // Função para encontrar a ordem correta (prioriza finalizada)
 const encontrarOrdemCorreta = async (
@@ -108,7 +107,7 @@ export default function AcessoOrdemPublica() {
   const empresaId = searchParams.get('e');
   const queryEmpresa = empresaId ? `?e=${empresaId}` : '';
 
-  const { t, language, setLanguage } = useLanguage();
+  const { t, language, setCompanyLanguage } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [etapa, setEtapa] = useState<'telefone' | 'dados'>('telefone');
   const [telefoneVerificado, setTelefoneVerificado] = useState('');
@@ -120,6 +119,39 @@ export default function AcessoOrdemPublica() {
   const dadosForm = useForm<DadosData>({
     resolver: zodResolver(dadosSchema),
   });
+
+  useEffect(() => {
+    let active = true;
+
+    const applyPublicCompanyLanguage = async () => {
+      let publicCompanyId = empresaId;
+
+      if (!publicCompanyId && numeroOrdem) {
+        const { data: ordem } = await supabase
+          .from('ordens_servico')
+          .select('empresa_id')
+          .eq('numero_ordem', numeroOrdem)
+          .limit(1)
+          .maybeSingle();
+        publicCompanyId = ordem?.empresa_id || null;
+      }
+
+      if (!publicCompanyId) {
+        setCompanyLanguage(localStorage.getItem('empresa_atual_nome'));
+        return;
+      }
+
+      const { data, error } = await supabase
+        .rpc('get_empresa_public_info', { p_empresa_id: publicCompanyId })
+        .maybeSingle();
+      if (active && !error && data?.nome) setCompanyLanguage(data.nome);
+    };
+
+    void applyPublicCompanyLanguage();
+    return () => {
+      active = false;
+    };
+  }, [empresaId, numeroOrdem, setCompanyLanguage]);
 
   // Normaliza telefone: BR -> 11 dígitos finais (DDD + número); EUA -> 10 dígitos (area code + número)
   const normalizarTelefone = (telefone: string): string => {
@@ -349,11 +381,6 @@ export default function AcessoOrdemPublica() {
             </div>
           </div>
           
-          {/* Language Selector */}
-          <div className="flex justify-center">
-            <LanguageSelectorDropdown />
-          </div>
-
           <CardTitle className="text-2xl">
             {searchParams.get('destino') === 'rastreamento' ? t('rastreamento.title') : t('acessoOrdem.title')}
           </CardTitle>

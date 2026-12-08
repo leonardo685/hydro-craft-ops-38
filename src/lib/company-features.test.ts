@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { completionStatus, hasFiscalBilling, showsClientTaxId, showsOrderReference, usesShippingOrder } from './company-features';
+import { companyLanguage, completionStatus, hasFiscalBilling, showsClientTaxId, showsOrderReference, usesShippingOrder } from './company-features';
 
 describe('company fiscal workflow isolation', () => {
+  it('locks MEC HYDRO US to English and Brazilian companies to Portuguese', () => {
+    expect(companyLanguage('MEC HYDRO')).toBe('en');
+    expect(companyLanguage('Mec Hydro LLC')).toBe('en');
+    expect(companyLanguage('MEC HIDRO')).toBe('pt-BR');
+    expect(companyLanguage(null)).toBe('pt-BR');
+  });
   it('disables fiscal billing for MEC HYDRO US', () => {
     expect(hasFiscalBilling('MEC HYDRO')).toBe(false);
   });

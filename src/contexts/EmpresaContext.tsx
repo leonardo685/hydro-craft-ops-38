@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode, useCallback 
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './AuthContext';
 import { Json } from '@/integrations/supabase/types';
+import { companyLanguage } from '@/lib/company-features';
 
 export interface Empresa {
   id: string;
@@ -142,14 +143,9 @@ export function EmpresaProvider({ children }: { children: ReactNode }) {
         if (nomeAnterior === null) window.location.reload();
       }
 
-      // Auto-set language based on company (Brazilian companies default to pt-BR)
+      // The active company always determines the language; stale browser choices cannot override it.
       if (empresaSelecionada) {
-        const isMecHydroUS = empresaSelecionada.nome?.toUpperCase().includes('MEC HYDRO');
-        const savedLang = localStorage.getItem('app_language');
-        // Only auto-set if no language was manually saved, or on first load
-        if (!savedLang) {
-          localStorage.setItem('app_language', isMecHydroUS ? 'en' : 'pt-BR');
-        }
+        localStorage.setItem('app_language', companyLanguage(empresaSelecionada.nome));
       }
 
       // Verificar se é owner
@@ -186,9 +182,8 @@ export function EmpresaProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('empresa_atual_nome', empresa.nome || '');
     setEmpresaAtual(empresa);
 
-    // Auto-set language based on company
-    const isMecHydroUS = empresa.nome?.toUpperCase().includes('MEC HYDRO');
-    localStorage.setItem('app_language', isMecHydroUS ? 'en' : 'pt-BR');
+    // Keep the language locked to the newly selected company.
+    localStorage.setItem('app_language', companyLanguage(empresa.nome));
 
     // Atualizar status de owner
     const userEmpresa = userEmpresas.find(ue => ue.empresa_id === empresaId);

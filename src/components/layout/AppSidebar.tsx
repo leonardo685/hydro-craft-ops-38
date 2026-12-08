@@ -112,8 +112,8 @@ export function AppSidebar() {
       permission: "faturamento",
       submenu: [
         { title: "Dashboard", url: "/faturamento/dashboard", permission: "faturamento" },
-        { title: "Faturamento", url: "/faturamento", permission: "faturamento" },
-        { title: "Faturadas", url: "/faturamento/faturadas", permission: "faturamento" },
+        { title: language === 'en' ? "Billing" : "Faturamento", url: "/faturamento", permission: "faturamento" },
+        { title: language === 'en' ? "Billed" : "Faturadas", url: "/faturamento/faturadas", permission: "faturamento" },
       ]
     },
     {
@@ -232,7 +232,7 @@ export function AppSidebar() {
                       className="flex items-center gap-3 w-full text-left"
                     >
                       <History className="h-4 w-4" />
-                      <span>Histórico de Ações</span>
+                      <span>{language === 'en' ? 'Action History' : 'Histórico de Ações'}</span>
                     </button>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -249,8 +249,8 @@ export function AppSidebar() {
               <button className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-sidebar-accent transition-smooth">
                 <Building2 className="h-4 w-4 text-sidebar-foreground/70" />
                 <div className="text-sm text-sidebar-foreground/70 flex-1 text-left">
-                  <p className="font-medium truncate">{empresaAtual?.nome || 'Sua Empresa'}</p>
-                  <p className="text-xs capitalize">{userRole || 'Sistema ERP'}</p>
+                  <p className="font-medium truncate">{empresaAtual?.nome || (language === 'en' ? 'Your Company' : 'Sua Empresa')}</p>
+                  <p className="text-xs capitalize">{userRole || (language === 'en' ? 'ERP System' : 'Sistema ERP')}</p>
                 </div>
                 <ChevronUp className="h-4 w-4 text-sidebar-foreground/70" />
               </button>
@@ -274,7 +274,7 @@ export function AppSidebar() {
               )}
               <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/historico-lancamentos')}>
                 <History className="mr-2 h-4 w-4" />
-                <span>Histórico de Lançamentos</span>
+                <span>{language === 'en' ? 'Transaction History' : 'Histórico de Lançamentos'}</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/configuracoes')}>
                 <Settings className="mr-2 h-4 w-4" />

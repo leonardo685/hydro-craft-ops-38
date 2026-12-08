@@ -1,7 +1,6 @@
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { LanguageSelectorDropdown } from "@/components/LanguageSelectorDropdown";
 import { ReactNode, useState } from "react";
 import fixzysLogo from "@/assets/fixzys-logo.png";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -14,7 +13,7 @@ interface AppLayoutProps {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [scanOpen, setScanOpen] = useState(false);
 
   return (
@@ -48,12 +47,11 @@ export function AppLayout({ children }: AppLayoutProps) {
                   variant="outline"
                   size="icon"
                   onClick={() => setScanOpen(true)}
-                  title="Ler QR Code"
+                  title={language === 'en' ? 'Scan QR Code' : 'Ler QR Code'}
                   className="rounded-full h-9 w-9"
                 >
                   <QrCode className="w-4 h-4" />
                 </Button>
-                <LanguageSelectorDropdown />
                 <ThemeToggle />
               </div>
             </div>

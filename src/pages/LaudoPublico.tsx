@@ -24,14 +24,12 @@ import {
   FileCheck,
   TrendingUp,
   BarChart3,
-  AlertTriangle,
-  Globe
+  AlertTriangle
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR, enUS } from "date-fns/locale";
 import { HistoricoManutencaoPublicoModal } from "@/components/HistoricoManutencaoPublicoModal";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { LanguageSelectorDropdown } from "@/components/LanguageSelectorDropdown";
 import { translateTerm } from "@/i18n/dynamicTerms";
 
 interface OrdemServico {
@@ -156,7 +154,7 @@ export default function LaudoPublico() {
   // Empresa do QR Code: o mesmo número de ordem pode existir em empresas diferentes
   const empresaIdParam = searchParams.get('e');
   const navigate = useNavigate();
-  const { t, language, setLanguage } = useLanguage();
+  const { t, language, setCompanyLanguage } = useLanguage();
   /** Traduz conteúdo dinâmico (peças, serviços, usinagem) mantendo números e códigos */
   const tr = (v: string | null | undefined) => translateTerm(v, language);
   const dateLocale = language === 'pt-BR' ? ptBR : enUS;
@@ -324,6 +322,7 @@ export default function LaudoPublico() {
           const empresa = Array.isArray(empresaRows) ? empresaRows[0] : empresaRows;
           if (empresa) {
             setEmpresaData(empresa);
+            setCompanyLanguage(empresa.nome);
             if (empresa.logo_url) {
               setEmpresaLogo(empresa.logo_url);
             }
@@ -339,7 +338,7 @@ export default function LaudoPublico() {
     };
 
     verificarAcessoECarregarDados();
-  }, [numeroOrdem, navigate, t]);
+  }, [numeroOrdem, navigate, t, setCompanyLanguage]);
 
   const handleExportPDF = async () => {
     if (!ordemServico) return;
@@ -390,11 +389,6 @@ export default function LaudoPublico() {
   return (
     <div ref={contentRef} className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20 p-4 md:p-8">
       <div className="max-w-4xl mx-auto space-y-6">
-        {/* Seletor de Idioma */}
-        <div className="flex justify-end">
-          <LanguageSelectorDropdown />
-        </div>
-
         {/* Cabeçalho */}
         <Card className="border-2 border-primary/20">
           <CardHeader className="text-center space-y-4">

@@ -12,7 +12,6 @@ import { gerarAnaliseTecnicaPDF } from "@/lib/analise-tecnica-pdf";
 import { format } from "date-fns";
 import { ptBR, enUS, es } from "date-fns/locale";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { LanguageSelectorDropdown } from "@/components/LanguageSelectorDropdown";
 import { translateTerm } from "@/i18n/dynamicTerms";
 import defaultLogo from "@/assets/mec-hidro-logo-atualizado.jpg";
 
@@ -48,7 +47,7 @@ export default function RastreamentoPublico() {
   // Empresa do QR Code: o mesmo número de ordem pode existir em empresas diferentes
   const empresaIdParam = searchParams.get("e");
   const queryEmpresa = empresaIdParam ? `?e=${empresaIdParam}` : "";
-  const { t, language } = useLanguage();
+  const { t, language, setCompanyLanguage } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [dados, setDados] = useState<DadosRastreio | null>(null);
   const [empresa, setEmpresa] = useState<EmpresaData | null>(null);
@@ -120,7 +119,10 @@ export default function RastreamentoPublico() {
           const { data: empresaInfo } = await supabase
             .rpc("get_empresa_public_info", { p_empresa_id: empresaId })
             .maybeSingle();
-          if (empresaInfo) setEmpresa(empresaInfo as EmpresaData);
+          if (empresaInfo) {
+            setEmpresa(empresaInfo as EmpresaData);
+            setCompanyLanguage((empresaInfo as EmpresaData).nome);
+          }
         }
 
         setDados({
@@ -147,7 +149,7 @@ export default function RastreamentoPublico() {
     };
 
     carregar();
-  }, [numeroOrdem, navigate, empresaIdParam, queryEmpresa]);
+  }, [numeroOrdem, navigate, empresaIdParam, queryEmpresa, setCompanyLanguage]);
 
   if (loading) {
     return (
@@ -254,7 +256,6 @@ export default function RastreamentoPublico() {
       <div className="max-w-2xl mx-auto space-y-6">
         <div className="flex items-center justify-between gap-4">
           <img src={logo} alt={empresa?.nome || "Logo"} className="h-12 object-contain" />
-          <LanguageSelectorDropdown />
         </div>
 
         <Card className="shadow-lg">

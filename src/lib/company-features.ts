@@ -3,6 +3,11 @@ export function hasFiscalBilling(companyName: string | null | undefined): boolea
   return !companyName?.trim().toUpperCase().includes('MEC HYDRO');
 }
 
+/** The active company determines the interface language; users cannot override it. */
+export function companyLanguage(companyName: string | null | undefined): 'en' | 'pt-BR' {
+  return hasFiscalBilling(companyName) ? 'pt-BR' : 'en';
+}
+
 /** Only Brazilian documents print the linked service order number. */
 export function showsOrderReference(companyName: string | null | undefined): boolean {
   return hasFiscalBilling(companyName);

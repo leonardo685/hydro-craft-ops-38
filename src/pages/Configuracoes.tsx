@@ -3,10 +3,9 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { LanguageSelectorDropdown } from "@/components/LanguageSelectorDropdown";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Settings, Globe, Building2, Upload, Loader2, Search, Webhook, Trash2 } from "lucide-react";
+import { Settings, Building2, Upload, Loader2, Search, Webhook, Trash2 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEmpresa } from "@/contexts/EmpresaContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,8 +15,9 @@ import { toast } from "sonner";
 type TipoIdentificacao = 'cnpj' | 'ein';
 
 export default function Configuracoes() {
-  const { language, setLanguage, t } = useLanguage();
+  const { t, language } = useLanguage();
   const { empresaAtual, isOwner, recarregarEmpresas } = useEmpresa();
+  const en = language === 'en';
   const { userRole } = useAuth();
   
   // Owner ou Admin podem editar
@@ -63,11 +63,6 @@ export default function Configuracoes() {
       setWebhookUrl(config?.webhook_url || "");
     }
   }, [empresaAtual]);
-
-  const handleLanguageChange = (value: 'pt-BR' | 'en') => {
-    setLanguage(value);
-    toast.success(t('settings.saved'));
-  };
 
   // Formatadores para Brasil
   const formatCNPJ = (value: string) => {
@@ -156,7 +151,7 @@ export default function Configuracoes() {
     const cleanCNPJ = cnpj.replace(/\D/g, '');
     
     if (cleanCNPJ.length !== 14) {
-      toast.error("CNPJ deve ter 14 dígitos");
+      toast.error(en ? "CNPJ must have 14 digits" : "CNPJ deve ter 14 dígitos");
       return;
     }
 
@@ -189,10 +184,10 @@ export default function Configuracoes() {
       if (data.municipio) setCidade(data.municipio);
       if (data.uf) setEstado(data.uf);
       
-      toast.success("Dados do CNPJ carregados com sucesso!");
+      toast.success(en ? "CNPJ data loaded successfully!" : "Dados do CNPJ carregados com sucesso!");
     } catch (error: any) {
       console.error("Erro ao buscar CNPJ:", error);
-      toast.error("Não foi possível buscar os dados do CNPJ");
+      toast.error(en ? "Unable to retrieve CNPJ data" : "Não foi possível buscar os dados do CNPJ");
     } finally {
       setSearchingCNPJ(false);
     }
@@ -203,12 +198,12 @@ export default function Configuracoes() {
     if (!file || !empresaAtual) return;
 
     if (!file.type.startsWith('image/')) {
-      toast.error("Por favor, selecione uma imagem");
+      toast.error(en ? "Please select an image" : "Por favor, selecione uma imagem");
       return;
     }
 
     if (file.size > 2 * 1024 * 1024) {
-      toast.error("A imagem deve ter no máximo 2MB");
+      toast.error(en ? "The image must be no larger than 2MB" : "A imagem deve ter no máximo 2MB");
       return;
     }
 
@@ -228,10 +223,10 @@ export default function Configuracoes() {
         .getPublicUrl(fileName);
 
       setLogoUrl(publicUrl);
-      toast.success("Logo enviada com sucesso!");
+      toast.success(en ? "Logo uploaded successfully!" : "Logo enviada com sucesso!");
     } catch (error: any) {
       console.error("Erro ao enviar logo:", error);
-      toast.error("Erro ao enviar logo");
+      toast.error(en ? "Unable to upload logo" : "Erro ao enviar logo");
     } finally {
       setUploading(false);
     }
@@ -271,10 +266,10 @@ export default function Configuracoes() {
       if (error) throw error;
 
       await recarregarEmpresas();
-      toast.success("Informações da empresa salvas com sucesso!");
+      toast.success(en ? "Company information saved successfully!" : "Informações da empresa salvas com sucesso!");
     } catch (error: any) {
       console.error("Erro ao salvar empresa:", error);
-      toast.error("Erro ao salvar informações da empresa");
+      toast.error(en ? "Unable to save company information" : "Erro ao salvar informações da empresa");
     } finally {
       setSaving(false);
     }
@@ -282,7 +277,7 @@ export default function Configuracoes() {
 
   // Função para limpar itens duplicados de todos os orçamentos
   const handleLimparDuplicatas = async () => {
-    if (!confirm('Tem certeza que deseja limpar todos os itens duplicados de todos os orçamentos? Esta ação não pode ser desfeita.')) {
+    if (!confirm(en ? 'Are you sure you want to remove all duplicate items from every quote? This action cannot be undone.' : 'Tem certeza que deseja limpar todos os itens duplicados de todos os orçamentos? Esta ação não pode ser desfeita.')) {
       return;
     }
 
@@ -294,13 +289,13 @@ export default function Configuracoes() {
 
       const itensRemovidos = data as number;
       if (itensRemovidos > 0) {
-        toast.success(`${itensRemovidos} item(ns) duplicado(s) removido(s) com sucesso!`);
+        toast.success(en ? `${itensRemovidos} duplicate item(s) removed successfully!` : `${itensRemovidos} item(ns) duplicado(s) removido(s) com sucesso!`);
       } else {
-        toast.info('Nenhum item duplicado encontrado.');
+        toast.info(en ? 'No duplicate items found.' : 'Nenhum item duplicado encontrado.');
       }
     } catch (error: any) {
       console.error('Erro ao limpar duplicatas:', error);
-      toast.error('Erro ao limpar itens duplicados');
+      toast.error(en ? 'Unable to remove duplicate items' : 'Erro ao limpar itens duplicados');
     } finally {
       setLimpandoDuplicatas(false);
     }
@@ -310,11 +305,11 @@ export default function Configuracoes() {
     identificacao: tipoIdentificacao === 'cnpj' ? 'CNPJ' : 'EIN',
     placeholderIdentificacao: tipoIdentificacao === 'cnpj' ? '00.000.000/0000-00' : '00-0000000',
     codigoPostal: tipoIdentificacao === 'cnpj' ? 'CEP' : 'ZIP Code',
-    placeholderCodigoPostal: tipoIdentificacao === 'cnpj' ? '00000-000' : '00000 ou 00000-0000',
+    placeholderCodigoPostal: tipoIdentificacao === 'cnpj' ? '00000-000' : '00000 or 00000-0000',
     placeholderTelefone: tipoIdentificacao === 'cnpj' ? '(00) 00000-0000' : '(000) 000-0000',
-    placeholderEstado: tipoIdentificacao === 'cnpj' ? 'UF' : 'State',
-    razaoSocial: tipoIdentificacao === 'cnpj' ? 'Razão Social' : 'Legal Name',
-    nomeFantasia: tipoIdentificacao === 'cnpj' ? 'Nome Fantasia' : 'Trade Name',
+    placeholderEstado: tipoIdentificacao === 'cnpj' && !en ? 'UF' : 'State',
+    razaoSocial: tipoIdentificacao === 'cnpj' && !en ? 'Razão Social' : 'Legal Name',
+    nomeFantasia: tipoIdentificacao === 'cnpj' && !en ? 'Nome Fantasia' : 'Trade Name',
   };
 
   return (
@@ -337,19 +332,19 @@ export default function Configuracoes() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Building2 className="h-5 w-5" />
-                  Informações da Empresa
+                  {en ? 'Company Information' : 'Informações da Empresa'}
                 </CardTitle>
                 <CardDescription>
-                  {canEdit 
-                    ? "Gerencie as informações da sua empresa"
-                    : "Visualize as informações da empresa"}
+                  {canEdit
+                    ? (en ? "Manage your company information" : "Gerencie as informações da sua empresa")
+                    : (en ? "View company information" : "Visualize as informações da empresa")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Tipo de Identificação */}
                 {canEdit && (
                   <div className="space-y-2">
-                    <Label>País / Tipo de Identificação</Label>
+                    <Label>{en ? 'Country / Identification Type' : 'País / Tipo de Identificação'}</Label>
                     <RadioGroup
                       value={tipoIdentificacao}
                       onValueChange={(value) => {
@@ -373,7 +368,7 @@ export default function Configuracoes() {
                         <RadioGroupItem value="ein" id="tipo-ein" />
                         <Label htmlFor="tipo-ein" className="flex items-center gap-2 cursor-pointer">
                           <span>🇺🇸</span>
-                          EUA (EIN)
+                          {en ? 'USA (EIN)' : 'EUA (EIN)'}
                         </Label>
                       </div>
                     </RadioGroup>
@@ -382,7 +377,7 @@ export default function Configuracoes() {
 
                 {/* Logo */}
                 <div className="space-y-2">
-                  <Label>Logo da Empresa</Label>
+                  <Label>{en ? 'Company Logo' : 'Logo da Empresa'}</Label>
                   <div className="flex items-center gap-4">
                     {logoUrl ? (
                       <img 
@@ -406,7 +401,7 @@ export default function Configuracoes() {
                           ) : (
                             <Upload className="h-4 w-4" />
                           )}
-                          {uploading ? "Enviando..." : "Enviar Logo"}
+                          {uploading ? (en ? "Uploading..." : "Enviando...") : (en ? "Upload Logo" : "Enviar Logo")}
                         </Label>
                         <Input 
                           id="logo-upload"
@@ -417,7 +412,7 @@ export default function Configuracoes() {
                           disabled={uploading}
                         />
                         <p className="text-xs text-muted-foreground mt-1">
-                          PNG, JPG até 2MB
+                          {en ? 'PNG, JPG up to 2MB' : 'PNG, JPG até 2MB'}
                         </p>
                       </div>
                     )}
@@ -432,7 +427,7 @@ export default function Configuracoes() {
                       value={nome}
                       onChange={(e) => setNome(e.target.value)}
                       disabled={!canEdit}
-                      placeholder="Nome da empresa"
+                      placeholder={en ? "Company name" : "Nome da empresa"}
                     />
                   </div>
 
@@ -465,7 +460,7 @@ export default function Configuracoes() {
                           size="icon"
                           onClick={handleSearchCNPJ}
                           disabled={searchingCNPJ || cnpj.replace(/\D/g, '').length !== 14}
-                          title="Buscar dados do CNPJ"
+                          title={en ? "Look up CNPJ data" : "Buscar dados do CNPJ"}
                         >
                           {searchingCNPJ ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -477,7 +472,7 @@ export default function Configuracoes() {
                     </div>
                     {tipoIdentificacao === 'cnpj' && (
                       <p className="text-xs text-muted-foreground">
-                        Clique na lupa para buscar dados automaticamente
+                        {en ? 'Click the search icon to retrieve data automatically' : 'Clique na lupa para buscar dados automaticamente'}
                       </p>
                     )}
                   </div>
@@ -490,12 +485,12 @@ export default function Configuracoes() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       disabled={!canEdit}
-                      placeholder="contato@empresa.com"
+                      placeholder={en ? "contact@company.com" : "contato@empresa.com"}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="telefone">Telefone</Label>
+                    <Label htmlFor="telefone">{en ? 'Phone' : 'Telefone'}</Label>
                     <Input
                       id="telefone"
                       value={telefone}
@@ -517,7 +512,7 @@ export default function Configuracoes() {
                   </div>
 
                   <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="endereco">Endereço / Address</Label>
+                    <Label htmlFor="endereco">{en ? 'Address' : 'Endereço'}</Label>
                     <Input
                       id="endereco"
                       value={endereco}
@@ -554,7 +549,7 @@ export default function Configuracoes() {
                   <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="webhookUrl" className="flex items-center gap-2">
                       <Webhook className="h-4 w-4" />
-                      URL do Webhook (n8n)
+                      {en ? 'Webhook URL (n8n)' : 'URL do Webhook (n8n)'}
                     </Label>
                     <Input
                       id="webhookUrl"
@@ -562,10 +557,10 @@ export default function Configuracoes() {
                       value={webhookUrl}
                       onChange={(e) => setWebhookUrl(e.target.value)}
                       disabled={!canEdit}
-                      placeholder="https://seu-servidor.com/webhook/..."
+                      placeholder={en ? "https://your-server.com/webhook/..." : "https://seu-servidor.com/webhook/..."}
                     />
                     <p className="text-xs text-muted-foreground">
-                      URL do webhook para receber notificações de orçamentos aprovados, ordens finalizadas, etc.
+                      {en ? 'Webhook URL to receive notifications for approved quotes, completed orders, and more.' : 'URL do webhook para receber notificações de orçamentos aprovados, ordens finalizadas, etc.'}
                     </p>
                   </div>
                 </div>
@@ -580,10 +575,10 @@ export default function Configuracoes() {
                       {saving ? (
                         <>
                           <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          Salvando...
+                          {en ? 'Saving...' : 'Salvando...'}
                         </>
                       ) : (
-                        "Salvar Informações"
+                        en ? "Save Information" : "Salvar Informações"
                       )}
                     </Button>
                   </div>
@@ -592,40 +587,24 @@ export default function Configuracoes() {
             </Card>
           )}
 
-          {/* Idioma */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Globe className="h-5 w-5" />
-                {t('settings.language')}
-              </CardTitle>
-              <CardDescription>
-                {t('settings.languageDescription')}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <LanguageSelectorDropdown />
-            </CardContent>
-          </Card>
-
           {/* Manutenção do Sistema */}
           {canEdit && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Trash2 className="h-5 w-5" />
-                  Manutenção do Sistema
+                  {en ? 'System Maintenance' : 'Manutenção do Sistema'}
                 </CardTitle>
                 <CardDescription>
-                  Ferramentas de manutenção e limpeza de dados
+                  {en ? 'Data maintenance and cleanup tools' : 'Ferramentas de manutenção e limpeza de dados'}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <div>
-                    <p className="font-medium">Limpar Itens Duplicados</p>
+                    <p className="font-medium">{en ? 'Remove Duplicate Items' : 'Limpar Itens Duplicados'}</p>
                     <p className="text-sm text-muted-foreground">
-                      Remove itens duplicados de todos os orçamentos (mesma descrição, tipo e quantidade)
+                      {en ? 'Remove duplicate items from all quotes (same description, type, and quantity)' : 'Remove itens duplicados de todos os orçamentos (mesma descrição, tipo e quantidade)'}
                     </p>
                   </div>
                   <Button 
@@ -636,12 +615,12 @@ export default function Configuracoes() {
                     {limpandoDuplicatas ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        Limpando...
+                        {en ? 'Cleaning...' : 'Limpando...'}
                       </>
                     ) : (
                       <>
                         <Trash2 className="h-4 w-4 mr-2" />
-                        Limpar Duplicatas
+                        {en ? 'Remove Duplicates' : 'Limpar Duplicatas'}
                       </>
                     )}
                   </Button>
