@@ -1,5 +1,11 @@
 # Current tasks
 
+## Remote delivery signature — MEC HYDRO USA
+- [ ] Replace Save signature text with a floppy icon and place an email-link icon beside it.
+- [ ] Send a secure single-use signing link by email and open a public phone-identified signing page.
+- [ ] Save remote signatures to the existing order/invoice flow and offer unsigned or signed PDF download and printing.
+- [ ] Run focused tests, deploy the edge function, verify the preview and commit.
+
 ## Customer hub and customer portal
 - [x] Explain secure email-link delivery signing for a customer who forgot to sign; keep signature timestamp separate from delivery date.
 - [ ] Add searchable customer directory, editing and customer-scoped order history with status filters.
