@@ -5,7 +5,7 @@ export async function invokeDeliverySignature<T = any>(body: Record<string, unkn
   if (error) {
     let message = error.message;
     const response = (error as any).context;
-    if (response?.json) {
+    if (response?.clone) {
       try {
         const payload = await response.clone().json();
         if (payload?.error) message = payload.error;
