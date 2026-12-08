@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { DollarSign, Activity, TrendingUp, TrendingDown, CalendarIcon } from "lucide-react";
+import { DollarSign, Activity, TrendingUp, TrendingDown, CalendarIcon, Wallet, Clock3, AlertTriangle, CalendarClock, Landmark, ReceiptText } from "lucide-react";
 import { AreaChart } from "@/components/ui/area-chart";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/pie-chart";
 import { MultipleSelector, type Option } from "@/components/ui/multiple-selector";
@@ -23,14 +23,20 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEmpresa } from "@/contexts/EmpresaContext";
+import { useNavigate } from "react-router-dom";
+import { buildCashOutlook, calculateCurrentBalance, calculateOperationalPerformance, percentageChange, salesByCustomer } from "@/lib/dashboard-finance";
+import { buildSalesTaxReport } from "@/lib/sales-tax-report";
+import { quoteCardValues } from "@/lib/quote-card-values";
+import { hasFiscalBilling } from "@/lib/company-features";
 
 
 // Custom Tooltip for mini charts
-const CustomTooltip = ({ active, payload }: any) => {
+const CustomTooltip = ({ active, payload, currency = 'BRL' }: any) => {
   if (active && payload && payload.length) {
+    const locale = currency === 'USD' ? 'en-US' : 'pt-BR';
     return (
       <div className="rounded-lg border border-border bg-background/95 p-2 text-sm shadow-md backdrop-blur-sm">
-        <p className="text-foreground">{`Valor: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(payload[0].value)}`}</p>
+        <p className="text-foreground">{`${currency === 'USD' ? 'Value' : 'Valor'}: ${new Intl.NumberFormat(locale, { style: 'currency', currency }).format(payload[0].value)}`}</p>
       </div>
     );
   }
@@ -46,9 +52,11 @@ interface StatCardProps {
   icon: React.ElementType;
   chartData: Array<{ month: string; value: number }>;
   loading?: boolean;
+  currency: 'USD' | 'BRL';
+  language: 'en' | 'pt-BR';
 }
 
-function StatCard({ title, value, change, changeValue = 0, icon: Icon, chartData, loading }: StatCardProps) {
+function StatCard({ title, value, change, changeValue = 0, icon: Icon, chartData, loading, currency, language }: StatCardProps) {
   // Detectar se o valor principal é negativo verificando a string
   const isNegativeValue = value.includes('-');
   
@@ -78,7 +86,7 @@ function StatCard({ title, value, change, changeValue = 0, icon: Icon, chartData
       </div>
       <div className="mt-4 flex items-end justify-between">
         {loading ? (
-          <div className="text-sm text-muted-foreground">Carregando...</div>
+          <div className="text-sm text-muted-foreground">{language === 'en' ? 'Loading...' : 'Carregando...'}</div>
         ) : (
           <>
             <div className="flex flex-col">
@@ -106,7 +114,7 @@ function StatCard({ title, value, change, changeValue = 0, icon: Icon, chartData
                     </linearGradient>
                   </defs>
                   <Tooltip
-                    content={<CustomTooltip />}
+                    content={<CustomTooltip currency={currency} />}
                     cursor={{
                       stroke: 'hsl(var(--border))',
                       strokeWidth: 1,
@@ -132,12 +140,40 @@ function StatCard({ title, value, change, changeValue = 0, icon: Icon, chartData
   );
 }
 
+interface CashCardProps {
+  title: string;
+  value: string;
+  detail: string;
+  icon: React.ElementType;
+  onClick: () => void;
+  alert?: boolean;
+}
+
+function CashCard({ title, value, detail, icon: Icon, onClick, alert }: CashCardProps) {
+  return (
+    <button type="button" onClick={onClick} className="rounded-2xl border border-border/50 bg-card/40 p-5 text-left shadow-sm transition-colors hover:bg-card/70">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
+        <Icon className={`h-4 w-4 ${alert ? 'text-destructive' : 'text-muted-foreground'}`} />
+      </div>
+      <p className={`mt-4 text-2xl font-bold tracking-tight ${alert ? 'text-destructive' : 'text-foreground'}`}>{value}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{detail}</p>
+    </button>
+  );
+}
+
 export default function Dashboard() {
   const { lancamentos, loading } = useLancamentosFinanceiros();
   const { contas, loading: loadingContas } = useContasBancarias();
   const { categorias } = useCategoriasFinanceiras();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { empresaAtual } = useEmpresa();
+  const navigate = useNavigate();
+  const english = language === 'en';
+  const usCompany = !hasFiscalBilling(empresaAtual?.nome);
+  const currency: 'USD' | 'BRL' = usCompany ? 'USD' : 'BRL';
+  const locale = english ? 'en-US' : 'pt-BR';
+  const formatCurrency = (value: number) => new Intl.NumberFormat(locale, { style: 'currency', currency }).format(value);
   
   const { data: orcamentos = [], isLoading: loadingOrcamentos } = useQuery({
     queryKey: ['orcamentos', empresaAtual?.id],
@@ -358,12 +394,18 @@ export default function Dashboard() {
     despesasTotais: selectedColumns.some(col => col.value === 'despesasTotais'),
   };
 
-  // Saldo atual = entradas recebidas (pagas) no período filtrado
-  const saldoAtual = useMemo(() => {
-    return getLancamentosFiltrados
-      .filter(l => l.tipo === 'entrada' && l.pago)
-      .reduce((acc, l) => acc + l.valor, 0);
-  }, [getLancamentosFiltrados]);
+  // Actual bank balance, independent of the reporting period.
+  const saldoAtual = useMemo(() => calculateCurrentBalance(contas, lancamentos), [contas, lancamentos]);
+  const cashOutlook = useMemo(() => buildCashOutlook(lancamentos, saldoAtual), [lancamentos, saldoAtual]);
+  const salesTaxSummary = useMemo(() => {
+    const reference = dashboardPeriodType === 'mes' ? selectedMonth : new Date();
+    const entries = lancamentos.map(entry => ({
+      descricao: entry.descricao,
+      pago: entry.pago,
+      data_realizada: entry.dataRealizada?.toISOString() || null,
+    }));
+    return buildSalesTaxReport(orcamentos, entries, empresaAtual?.nome, reference.getFullYear(), reference.getMonth());
+  }, [orcamentos, lancamentos, empresaAtual?.nome, dashboardPeriodType, selectedMonth]);
 
   // Calcular impostos pagos do período filtrado
   const impostosPagosPeriodo = useMemo(() => {
@@ -405,6 +447,23 @@ export default function Dashboard() {
     );
   }, [getLancamentosFiltrados, categorias]);
 
+  const previousMonthPerformance = useMemo(() => {
+    const previous = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() - 1, 1);
+    const entries = lancamentos.filter(entry => {
+      const reference = entry.frequenciaRepeticao ? entry.dataEsperada : entry.dataEmissao;
+      if (!reference) return false;
+      const date = new Date(reference);
+      return date.getMonth() === previous.getMonth() && date.getFullYear() === previous.getFullYear();
+    });
+    return calculateOperationalPerformance(entries, categorias);
+  }, [lancamentos, categorias, selectedMonth]);
+
+  const comparisonText = (current: number, previous: number) => {
+    const change = percentageChange(current, previous);
+    if (change === null) return english ? 'New vs previous month' : 'Novo em relação ao mês anterior';
+    return `${change >= 0 ? '+' : ''}${change}% ${english ? 'vs previous month' : 'vs mês anterior'}`;
+  };
+
   // Calcular cards do dashboard com base no período selecionado
   const dashboardCards = useMemo(() => {
     // Receitas Operacionais do período filtrado (APENAS categoria 1 - igual ao DRE)
@@ -438,18 +497,10 @@ export default function Dashboard() {
     
     return [
       {
-        title: t('dashboard.currentBalance'),
-        value: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(saldoAtual),
-        change: "",
-        changeValue: 0,
-        icon: DollarSign,
-        chartData: last7Months.map(m => ({ month: m.mes, value: saldoAtual }))
-      },
-      {
         title: t('dashboard.revenue'),
-        value: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(receitasPeriodo),
-        change: "",
-        changeValue: 0,
+        value: formatCurrency(receitasPeriodo),
+        change: dashboardPeriodType === 'mes' ? comparisonText(receitasPeriodo, previousMonthPerformance.revenue) : "",
+        changeValue: percentageChange(receitasPeriodo, previousMonthPerformance.revenue) ?? 0,
         icon: TrendingUp,
         chartData: last7Months.map(m => ({ month: m.mes, value: m.faturamento }))
       },
@@ -463,94 +514,78 @@ export default function Dashboard() {
       },
       {
         title: t('dashboard.netProfit'),
-        value: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(lucroLiquido),
-        change: "",
-        changeValue: 0,
+        value: formatCurrency(lucroLiquido),
+        change: dashboardPeriodType === 'mes' ? comparisonText(lucroLiquido, previousMonthPerformance.netProfit) : "",
+        changeValue: percentageChange(lucroLiquido, previousMonthPerformance.netProfit) ?? 0,
         icon: TrendingUp,
         chartData: last7Months.map(m => ({ month: m.mes, value: m.lucroLiquido }))
       },
       {
-        title: "Impostos Pagos",
-        value: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(impostosPagosPeriodo),
+        title: english ? "Taxes Paid" : "Impostos Pagos",
+        value: formatCurrency(impostosPagosPeriodo),
         change: "",
         changeValue: 0,
         icon: Activity,
         chartData: last7Months.map(m => ({ month: m.mes, value: 0 }))
       },
       {
-        title: "Investimentos",
-        value: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(investimentosPeriodo),
+        title: english ? "Investments" : "Investimentos",
+        value: formatCurrency(investimentosPeriodo),
         change: "",
         changeValue: 0,
         icon: Activity,
         chartData: last7Months.map(m => ({ month: m.mes, value: m.investimentos }))
       }
     ];
-  }, [getLancamentosFiltrados, categorias, monthlyData, saldoAtual, impostosPagosPeriodo, investimentosPeriodo, t]);
+  }, [getLancamentosFiltrados, categorias, monthlyData, saldoAtual, impostosPagosPeriodo, investimentosPeriodo, t, dashboardPeriodType, previousMonthPerformance, english, currency]);
 
-  // Cards de Vendas (Orçamentos Aprovados)
+  const orcamentosAprovadosPeriodo = useMemo(() => orcamentos.filter(orc => {
+    if (orc.status !== 'aprovado' && orc.status !== 'finalizado') return false;
+    const dataRef = new Date(orc.data_aprovacao || orc.data_criacao);
+    if (dashboardPeriodType === 'personalizado') return inCustomRange(dataRef);
+    if (dashboardPeriodType === 'mes') {
+      return dataRef.getMonth() === selectedMonth.getMonth() && dataRef.getFullYear() === selectedMonth.getFullYear();
+    }
+    if (dashboardPeriodType === 'trimestre') {
+      const quarterMonths = { Q1: [0, 1, 2], Q2: [3, 4, 5], Q3: [6, 7, 8], Q4: [9, 10, 11] };
+      return quarterMonths[selectedQuarter as keyof typeof quarterMonths].includes(dataRef.getMonth()) && dataRef.getFullYear() === parseInt(selectedYear);
+    }
+    return dataRef.getFullYear() === parseInt(selectedYear);
+  }), [orcamentos, dashboardPeriodType, selectedMonth, selectedQuarter, selectedYear, customStart, customEnd]);
+
   const vendasCards = useMemo(() => {
-    // Filtrar orçamentos aprovados no período selecionado
-    const orcamentosAprovados = orcamentos.filter(orc => {
-      // Considerar apenas status aprovado ou finalizado
-      if (orc.status !== 'aprovado' && orc.status !== 'finalizado') {
-        return false;
-      }
-      
-      // Aplicar filtro de período
-      const dataRef = new Date(orc.data_aprovacao || orc.data_criacao);
-      
-      if (dashboardPeriodType === 'personalizado') {
-        return inCustomRange(dataRef);
-      }
-      if (dashboardPeriodType === 'mes') {
-        return dataRef.getMonth() === selectedMonth.getMonth() 
-          && dataRef.getFullYear() === selectedMonth.getFullYear();
-      } else if (dashboardPeriodType === 'trimestre') {
-        const ano = parseInt(selectedYear);
-        const quarterMonths = {
-          'Q1': [0, 1, 2],
-          'Q2': [3, 4, 5],
-          'Q3': [6, 7, 8],
-          'Q4': [9, 10, 11]
-        };
-        return quarterMonths[selectedQuarter as keyof typeof quarterMonths].includes(dataRef.getMonth())
-          && dataRef.getFullYear() === ano;
-      } else { // ano
-        return dataRef.getFullYear() === parseInt(selectedYear);
-      }
-    });
-    
-    // Calcular métricas
-    const totalVendas = orcamentosAprovados.reduce((acc, orc) => acc + (orc.valor || 0), 0);
-    const quantidadePedidos = orcamentosAprovados.length;
+    const totalVendas = orcamentosAprovadosPeriodo.reduce((acc, quote) => acc + quoteCardValues(quote, empresaAtual?.nome).value, 0);
+    const quantidadePedidos = orcamentosAprovadosPeriodo.length;
     const ticketMedio = quantidadePedidos > 0 ? totalVendas / quantidadePedidos : 0;
-    
-    // Preparar dados dos mini gráficos (últimos 7 meses de vendas)
-    const last7MonthsVendas = monthlyData.slice(-7).map(m => {
-      const mesData = new Date(m.mes);
-      const vendasMes = orcamentos
-        .filter(orc => {
-          if (orc.status !== 'aprovado' && orc.status !== 'finalizado') return false;
-          const dataOrc = new Date(orc.data_aprovacao || orc.data_criacao);
-          return dataOrc.getMonth() === mesData.getMonth() && dataOrc.getFullYear() === mesData.getFullYear();
-        })
-        .reduce((acc, orc) => acc + (orc.valor || 0), 0);
-      
-      return { month: m.mes, value: vendasMes };
+    const previousMonth = new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() - 1, 1);
+    const previousMonthSales = orcamentos.filter(quote => {
+      if (quote.status !== 'aprovado' && quote.status !== 'finalizado') return false;
+      const date = new Date(quote.data_aprovacao || quote.data_criacao);
+      return date.getMonth() === previousMonth.getMonth() && date.getFullYear() === previousMonth.getFullYear();
+    }).reduce((acc, quote) => acc + quoteCardValues(quote, empresaAtual?.nome).value, 0);
+
+    const last7MonthsVendas = monthlyData.slice(-7).map((month, index) => {
+      const monthDate = new Date();
+      monthDate.setMonth(monthDate.getMonth() - (6 - index));
+      const value = orcamentos.filter(quote => {
+        if (quote.status !== 'aprovado' && quote.status !== 'finalizado') return false;
+        const date = new Date(quote.data_aprovacao || quote.data_criacao);
+        return date.getMonth() === monthDate.getMonth() && date.getFullYear() === monthDate.getFullYear();
+      }).reduce((acc, quote) => acc + quoteCardValues(quote, empresaAtual?.nome).value, 0);
+      return { month: month.mes, value };
     });
-    
+
     return [
       {
-        title: "Total de Vendas",
-        value: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalVendas),
-        change: "",
-        changeValue: 0,
+        title: english ? "Net Sales" : "Vendas Líquidas",
+        value: formatCurrency(totalVendas),
+        change: dashboardPeriodType === 'mes' ? comparisonText(totalVendas, previousMonthSales) : "",
+        changeValue: percentageChange(totalVendas, previousMonthSales) ?? 0,
         icon: DollarSign,
         chartData: last7MonthsVendas
       },
       {
-        title: "Quantidade de Pedidos",
+        title: english ? "Invoices" : "Quantidade de Pedidos",
         value: quantidadePedidos.toString(),
         change: "",
         changeValue: 0,
@@ -558,15 +593,21 @@ export default function Dashboard() {
         chartData: last7MonthsVendas.map(m => ({ ...m, value: m.value > 0 ? 1 : 0 }))
       },
       {
-        title: "Ticket Médio",
-        value: new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(ticketMedio),
+        title: english ? "Average Invoice" : "Ticket Médio",
+        value: formatCurrency(ticketMedio),
         change: "",
         changeValue: 0,
         icon: TrendingUp,
         chartData: last7MonthsVendas
       }
     ];
-  }, [orcamentos, dashboardPeriodType, selectedMonth, selectedQuarter, selectedYear, customStart, customEnd, monthlyData]);
+  }, [orcamentos, orcamentosAprovadosPeriodo, dashboardPeriodType, selectedMonth, monthlyData, empresaAtual?.nome, english, currency]);
+
+  const vendasPorCliente = useMemo(
+    () => salesByCustomer(orcamentosAprovadosPeriodo, empresaAtual?.nome),
+    [orcamentosAprovadosPeriodo, empresaAtual?.nome],
+  );
+  const maiorVendaCliente = Math.max(1, ...vendasPorCliente.map(item => item.total));
 
   // Dados para gráfico de pizza - Categorias de Faturamento (com filtro de período)
   const faturamentoPorCategoria = useMemo(() => {
@@ -777,6 +818,21 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
+        <section aria-labelledby="cash-dashboard-heading" className="space-y-4">
+          <div>
+            <h2 id="cash-dashboard-heading" className="text-xl font-semibold text-foreground">{english ? 'Cash & receivables' : 'Caixa e recebimentos'}</h2>
+            <p className="text-sm text-muted-foreground">{english ? 'Actual cash, open receivables and the next 30 days.' : 'Caixa real, valores a receber e os próximos 30 dias.'}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <CashCard title={english ? 'Current bank balance' : 'Saldo bancário atual'} value={formatCurrency(saldoAtual)} detail={english ? 'Opening balances + realized transactions' : 'Saldos iniciais + lançamentos realizados'} icon={Wallet} onClick={() => navigate('/dfc')} />
+            <CashCard title={english ? 'To receive' : 'A receber'} value={formatCurrency(cashOutlook.toReceive)} detail={`${formatCurrency(cashOutlook.expectedReceipts)} ${english ? 'expected in the next 30 days' : 'previstos para os próximos 30 dias'}`} icon={Clock3} onClick={() => navigate('/orcamentos')} />
+            <CashCard title={english ? 'Overdue receivables' : 'Recebimentos em atraso'} value={formatCurrency(cashOutlook.overdue)} detail={`${cashOutlook.overdueCount} ${english ? 'overdue receivables' : 'recebimentos em atraso'}`} icon={AlertTriangle} alert={cashOutlook.overdue > 0} onClick={() => navigate('/orcamentos')} />
+            <CashCard title={english ? 'Payments due in 30 days' : 'Pagamentos nos próximos 30 dias'} value={formatCurrency(cashOutlook.upcomingPayments)} detail={`${cashOutlook.upcomingPaymentCount} ${english ? 'upcoming payments' : 'pagamentos previstos'}`} icon={CalendarClock} onClick={() => navigate('/dfc')} />
+            <CashCard title={english ? 'Projected balance in 30 days' : 'Saldo projetado em 30 dias'} value={formatCurrency(cashOutlook.projectedBalance)} detail={english ? 'Balance + expected receipts − upcoming payments' : 'Saldo + recebimentos previstos − pagamentos'} icon={Landmark} onClick={() => navigate('/dfc')} />
+            {usCompany && <CashCard title={english ? 'Texas sales tax collected' : 'Sales Tax recebido no Texas'} value={formatCurrency(salesTaxSummary.salesTax)} detail={`${(dashboardPeriodType === 'mes' ? selectedMonth : new Date()).toLocaleDateString(locale, { month: 'long', year: 'numeric' })} · ${english ? 'View report' : 'Ver relatório'}`} icon={ReceiptText} onClick={() => navigate('/orcamentos/sales-tax')} />}
+          </div>
+        </section>
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {dashboardCards.map((card, index) => (
             <div 
@@ -795,6 +851,8 @@ export default function Dashboard() {
                 icon={card.icon}
                 chartData={card.chartData}
                 loading={loading || loadingContas}
+                currency={currency}
+                language={language}
               />
             </div>
           ))}
@@ -817,6 +875,8 @@ export default function Dashboard() {
                   icon={card.icon}
                   chartData={card.chartData}
                   loading={loadingOrcamentos}
+                  currency={currency}
+                  language={language}
                 />
               ))}
             </div>
@@ -825,7 +885,35 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Visão Geral Financeira - Últimos 12 Meses</CardTitle>
+            <CardTitle>{english ? `Sales by Customer — ${getPeriodoLabel()}` : `Vendas por Cliente — ${getPeriodoLabel()}`}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loadingOrcamentos ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">{english ? 'Loading data...' : 'Carregando dados...'}</p>
+            ) : vendasPorCliente.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">{english ? 'No approved or finalized invoices in this period.' : 'Nenhuma venda aprovada ou finalizada neste período.'}</p>
+            ) : (
+              <div className="space-y-4">
+                {vendasPorCliente.slice(0, 8).map(item => (
+                  <div key={item.customer} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+                    <div className="min-w-0">
+                      <div className="mb-1 flex items-center justify-between gap-3 text-sm">
+                        <span className="truncate font-medium text-foreground">{item.customer}</span>
+                        <span className="shrink-0 text-muted-foreground">{item.invoices} {english ? (item.invoices === 1 ? 'invoice' : 'invoices') : (item.invoices === 1 ? 'venda' : 'vendas')}</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(2, item.total / maiorVendaCliente * 100)}%` }} /></div>
+                    </div>
+                    <span className="self-end text-sm font-semibold text-foreground">{formatCurrency(item.total)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>{english ? 'Financial Overview — Last 12 Months' : 'Visão Geral Financeira - Últimos 12 Meses'}</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (

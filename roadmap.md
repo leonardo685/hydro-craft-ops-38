@@ -1,5 +1,11 @@
 # Current tasks
 
+## Financial dashboard improvements
+- [ ] Add actual cash, open receivables, overdue amounts, upcoming payments and a 30-day projection.
+- [ ] Add profit comparison, discounted sales metrics and sales by customer.
+- [ ] Show monthly Texas sales tax collected and link to the detailed report.
+- [ ] Use company-specific language/currency, run focused financial tests and verify the dashboard.
+
 ## Manual P.O. grouping and scoped editing — MEC HYDRO USA
 - [x] Stop automatic quote/invoice grouping merely because P.O. text matches, including verbal P.O.s.
 - [x] Require an explicit user choice to attach quotes to a P.O. group.
