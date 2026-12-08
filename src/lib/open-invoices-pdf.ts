@@ -13,10 +13,12 @@ export async function generateOpenInvoicesReport(company: ReportCompany, custome
   let page = doc.addPage([595,842]); let y = 0;
   const fit = (t: string, w: number, f = regular, s = 9.5) => { let x = clean(t); while (x && f.widthOfTextAtSize(x, s) > w) x = x.slice(0, -1); return x; };
   const header = () => {
-    y = 806;
+    y = 782;
     ['Item / Invoice #','Delivered','P.O. number','Status','Amount'].forEach((h,i)=>page.drawText(h,{x:i===4?555-bold.widthOfTextAtSize(h,9):cols[i],y,size:9,font:bold,color:muted}));
     y -= 8; page.drawLine({start:{x:40,y},end:{x:555,y},thickness:.6,color:line}); y -= 16;
   };
+  const title = () => page.drawText(fit(customerName || '—',515,bold,14),{x:40,y:806,size:14,font:bold,color:ink});
+  title();
   header();
   for (const i of invoices) {
     if (y < 90) { page = doc.addPage([595,842]); header(); }
