@@ -16,12 +16,17 @@ export function OpenInvoicesReport({ company, companyId, customer }: { company: 
   const money = (n: number) => n.toLocaleString(currency === 'USD' ? 'en-US' : 'pt-BR', { style: 'currency', currency });
   useEffect(() => { (async () => {
     try {
-      const [q, l] = await Promise.all([
-        supabase.from('orcamentos').select('id,numero,status,cliente_id,cliente_nome,numero_pedido,assunto_proposta,condicao_pagamento,updated_at,created_at,valor,desconto_percentual,urgency_fee_enabled,urgency_fee_percentual,tax_exempt').eq('empresa_id', companyId).eq('status', 'finalizado'),
+      const [q, l, orders] = await Promise.all([
+        supabase.from('orcamentos').select('id,numero,status,cliente_id,cliente_nome,ordem_servico_id,numero_pedido,assunto_proposta,condicao_pagamento,updated_at,created_at,valor,desconto_percentual,urgency_fee_enabled,urgency_fee_percentual,tax_exempt').eq('empresa_id', companyId).eq('status', 'finalizado'),
         supabase.from('lancamentos_financeiros').select('descricao,data_esperada,data_realizada,pago').eq('empresa_id', companyId).eq('tipo', 'entrada').ilike('descricao', 'Invoice %'),
+        supabase.from('ordens_servico').select('id,orcamento_id,data_documento_entrega').eq('empresa_id', companyId),
       ]);
-      if (q.error || l.error) throw q.error || l.error;
-      setInvoices(openInvoicesFor(q.data as never, l.data || [], customer, company.nome));
+      if (q.error || l.error || orders.error) throw q.error || l.error || orders.error;
+      const quotes = (q.data || []).map(quote => {
+        const linked = (orders.data || []).filter(order => quote.ordem_servico_id ? order.id === quote.ordem_servico_id : order.orcamento_id === quote.id);
+        return { ...quote, delivery_date: linked.length === 1 ? linked[0].data_documento_entrega : null };
+      });
+      setInvoices(openInvoicesFor(quotes, l.data || [], customer, company.nome));
     } catch { setInvoices([]); toast.error('Unable to load open invoices'); }
   })(); }, [companyId, customer.id]);
   const shown = (invoices || []).filter(i => !overdueOnly || i.overdue);
