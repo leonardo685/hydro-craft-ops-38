@@ -7,7 +7,7 @@ export type DeliveryReceiptData = {
   empresaNome: string; empresaEndereco?: string | null; empresaTelefone?: string | null; empresaEmail?: string | null; logoUrl?: string | null;
   numeroOrdem: string; cliente: string; equipamento: string; numeroSerie?: string | null;
   po?: string | null; tag?: string | null; solicitante?: string | null; quoteNumero?: string | null; shippingOrder?: string | null;
-  dataEntrega: string; assinaturaDataUrl: string;
+  dataEntrega: string | null; assinaturaDataUrl: string | null; assinaturaNome?: string | null;
 };
 
 const blank = (v?: string | null) => !v || /^(none|n\/?a|-)$/i.test(v.trim());
@@ -69,7 +69,10 @@ export async function gerarComprovanteEntregaPDF(d: DeliveryReceiptData): Promis
   const contato = [d.empresaNome, d.empresaEndereco, d.empresaTelefone, d.empresaEmail].filter(Boolean).join('  •  ');
   doc.text(doc.splitTextToSize(contato, W - 2 * M), M, y); y += 12;
 
-  const fecha = new Date(d.dataEntrega);
+  const fecha = d.dataEntrega ? new Date(d.dataEntrega) : null;
+  const dataAssinatura = fecha && !Number.isNaN(fecha.getTime())
+    ? fecha.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + ' ' + fecha.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+    : '-';
   const campos: [string, string][] = [
     ['Equipment', d.equipamento || '-'],
     ['Customer', d.cliente || '-'],
@@ -80,7 +83,7 @@ export async function gerarComprovanteEntregaPDF(d: DeliveryReceiptData): Promis
     ['Work Order', d.numeroOrdem],
     ['Quote', d.quoteNumero || '-'],
     ['Serial Number', d.numeroSerie || '-'],
-    ['Delivery Date', fecha.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) + ' ' + fecha.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })],
+    ['Delivery Date', dataAssinatura],
   ];
   doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...DARK);
   doc.text('Delivery Details', M, y); doc.setFillColor(...RED); doc.rect(M, y + 2, 18, 0.8, 'F'); y += 9;
@@ -101,11 +104,16 @@ export async function gerarComprovanteEntregaPDF(d: DeliveryReceiptData): Promis
   doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text('Customer Signature', M, y);
   doc.setFillColor(...RED); doc.rect(M, y + 2, 18, 0.8, 'F'); y += 7;
   doc.setDrawColor(...LINE); doc.roundedRect(M, y, W - 2 * M, 60, 2, 2, 'S');
-  doc.addImage(d.assinaturaDataUrl, 'PNG', M + 10, y + 3, W - 2 * M - 20, (W - 2 * M - 20) * 0.4 > 54 ? 54 : (W - 2 * M - 20) * 0.4);
+  if (d.assinaturaDataUrl) {
+    doc.addImage(d.assinaturaDataUrl, 'PNG', M + 10, y + 3, W - 2 * M - 20, (W - 2 * M - 20) * 0.4 > 54 ? 54 : (W - 2 * M - 20) * 0.4);
+  }
   y += 60;
   doc.setDrawColor(...MUTED); doc.line(M + 10, y - 8, W - M - 10, y - 8);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
-  doc.text(`${d.solicitante || d.cliente}  —  signed ${fecha.toLocaleString('en-US')}`, W / 2, y - 3, { align: 'center' });
+  const signatureCaption = d.assinaturaDataUrl && fecha && !Number.isNaN(fecha.getTime())
+    ? `${d.assinaturaNome || d.solicitante || d.cliente}  —  signed ${fecha.toLocaleString('en-US')}`
+    : `${d.assinaturaNome || d.solicitante || d.cliente}  —  customer signature`;
+  doc.text(signatureCaption, W / 2, y - 3, { align: 'center' });
 
   doc.setFillColor(...DARK); doc.rect(0, 287, W, 10, 'F');
   doc.setTextColor(255, 255, 255); doc.setFontSize(8);

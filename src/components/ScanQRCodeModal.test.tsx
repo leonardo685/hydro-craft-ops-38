@@ -22,6 +22,7 @@ vi.mock("html5-qrcode", () => ({
 }));
 
 vi.mock("@/lib/qr-photo-capture", () => ({ captureQRPhoto: mocks.captureQRPhoto }));
+vi.mock("@/components/EnviarAssinaturaEntregaModal", () => ({ EnviarAssinaturaEntregaModal: () => null }));
 vi.mock("@/contexts/EmpresaContext", () => ({
   useEmpresa: () => ({ empresaAtual: { id: "empresa-us", nome: "MEC HYDRO" } }),
 }));

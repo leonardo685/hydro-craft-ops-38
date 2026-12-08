@@ -18,6 +18,7 @@ import CotacaoPublica from "./pages/CotacaoPublica";
 import RastreamentoPublico from "./pages/RastreamentoPublico";
 import PagamentoStatus from "./pages/PagamentoStatus";
 import CustomerPortal from "./pages/CustomerPortal";
+import AssinaturaEntrega from "./pages/AssinaturaEntrega";
 
 
 const queryClient = new QueryClient();
@@ -54,6 +55,7 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/cotacao/:token" element={<CotacaoPublica />} />
             <Route path="/customer-portal" element={<CustomerPortal />} />
+            <Route path="/assinatura-entrega/:token" element={<AssinaturaEntrega />} />
             <Route path="/rastreamento/:numeroOrdem" element={<RastreamentoPublico />} />
             <Route path="/pagamento-sucesso" element={<PagamentoStatus sucesso />} />
             <Route path="/pagamento-cancelado" element={<PagamentoStatus sucesso={false} />} />

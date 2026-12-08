@@ -12,6 +12,7 @@ import { useEmpresa } from "@/contexts/EmpresaContext";
 import { completionStatus, hasFiscalBilling, usesShippingOrder } from "@/lib/company-features";
 import { quoteCardValues } from "@/lib/quote-card-values";
 import { DeliverySignature } from '@/components/DeliverySignature';
+import { EnviarAssinaturaEntregaModal } from '@/components/EnviarAssinaturaEntregaModal';
 import { deliverySignatureURL, saveDeliverySignature } from '@/lib/delivery-signature';
 import { PenLine, Download, Mail } from 'lucide-react';
 import { loadDeliveryReceiptData, gerarComprovanteEntregaPDF, deliveryReceiptFilename } from '@/lib/delivery-receipt-pdf';
@@ -27,6 +28,7 @@ type OrdemInfo = {
   numero: string;
   ordemId: string | null;
   cliente?: string;
+  clienteId?: string | null;
   equipamento?: string;
   temLaudo: boolean;
   orcamentoId: string | null;
@@ -64,8 +66,9 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
   const [signing, setSigning] = useState(false);
   const [savingSignature, setSavingSignature] = useState(false);
   const [signaturePreview, setSignaturePreview] = useState<string | null>(null);
+  const [signatureEmailOpen, setSignatureEmailOpen] = useState(false);
 
-  useEffect(() => { setSigning(false); setSignaturePreview(null); }, [info?.ordemId, open]);
+  useEffect(() => { setSigning(false); setSignaturePreview(null); setSignatureEmailOpen(false); }, [info?.ordemId, open]);
   useEffect(() => {
     let active = true;
     if (info?.assinatura) deliverySignatureURL(info.assinatura).then(url => { if (active) setSignaturePreview(url); }).catch(() => toast.error('Could not load signature'));
@@ -177,7 +180,7 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
     try {
       const { data: ordens } = await supabase
         .from("ordens_servico")
-        .select("id, cliente_nome, equipamento, orcamento_id, documento_entrega_url, assinatura_entrega_path, data_assinatura_entrega")
+        .select("id, cliente_id, cliente_nome, equipamento, orcamento_id, documento_entrega_url, assinatura_entrega_path, data_assinatura_entrega")
         .eq("empresa_id", empresaAtual.id)
         .eq("numero_ordem", numero)
         .limit(1);
@@ -215,6 +218,7 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
         numero,
         ordemId: ordem?.id || null,
         cliente: ordem?.cliente_nome,
+        clienteId: ordem?.cliente_id,
         equipamento: ordem?.equipamento,
         temLaudo,
         orcamentoId,
@@ -407,7 +411,15 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={enviarDocumento} />
             {!hasFiscalBilling(empresaAtual?.nome) && info.ordemId && <>
               <Opcao icon={PenLine} titulo="Customer signature" sub={info.assinatura ? 'Signed' : info.numero} onClick={() => setSigning(value => !value)} />
-              {signing && <DeliverySignature busy={savingSignature} onSave={saveSignature} />}
+              {signing && <DeliverySignature busy={savingSignature} onSave={saveSignature} onEmail={!info.assinatura ? () => setSignatureEmailOpen(true) : undefined} />}
+              <EnviarAssinaturaEntregaModal
+                open={signatureEmailOpen}
+                onOpenChange={setSignatureEmailOpen}
+                ordemId={info.ordemId}
+                numeroOrdem={info.numero}
+                clienteId={info.clienteId}
+                clienteNome={info.cliente}
+              />
               {signaturePreview && <img src={signaturePreview} alt="Customer signature" className="w-full aspect-[5/2] object-contain border rounded-md bg-[hsl(var(--signature-paper))]" />}
               {info.assinaturaData && <p className="text-sm text-muted-foreground">{new Date(info.assinaturaData).toLocaleString()}</p>}
               {info.assinatura && <div className="space-y-2 rounded-md border p-3">
