@@ -2,6 +2,7 @@
 
 - Customer hub and portal share status/report helpers in `src/lib/customer-orders.ts` and `src/lib/customer-report-pdf.ts`; delivery evidence, not early signatures or invoice status, determines delivery so customer reports remain accurate.
 - Customer portal access uses revocable company/customer email grants and a service-role-only report RPC behind the `customer-portal` edge function's verified Auth user; never grant customers employee company membership or expose internal order costs.
+- Pass only the email returned by server-side Auth verification as `p_email` to `customer_portal_report`; its email-based contract must not accept caller-supplied identities.
 
 - Delete rejected quotes through the company-scoped, security-invoker `excluir_orcamento_rejeitado` transaction; preserve linked service orders and block financial dependencies to prevent partial or destructive financial changes.
 
