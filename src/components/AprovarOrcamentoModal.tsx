@@ -122,7 +122,7 @@ export const AprovarOrcamentoModal = ({
       });
   }, [open, orcamento?.id, empresaAtual?.id]);
 
-  const aprovarAdicional = async (orc: any, anexoUrl: string | null) => {
+  const aprovarAdicional = async (orc: any, anexoUrl: string | null, poGrupoId: string | null) => {
     const valorFinal = (Number(orc.valor) || 0) * (1 - lerDescontoPersistido(orc) / 100);
     const { data: atualizados, error } = await supabase
       .from('orcamentos')
@@ -132,6 +132,7 @@ export const AprovarOrcamentoModal = ({
         prazo_pagamento: formData.prazoPagamento,
         data_vencimento: formData.dataVencimento,
         numero_pedido: formData.numeroPedido,
+        po_grupo_id: poGrupoId,
         descricao: `${orc.descricao || ''}\n\nDetalhes da Aprovação:\n- Valor Final: $ ${valorFinal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n- Prazo de Pagamento: ${formData.prazoPagamento} dias\n- Data de Vencimento: ${new Date(formData.dataVencimento).toLocaleDateString('pt-BR')}\n- Número do Pedido: ${formData.numeroPedido}${anexoUrl ? `\n- Anexo do Pedido: ${anexoUrl}` : ''}\n- Aprovado junto com o orçamento ${orcamento.numero}${formData.observacoes ? `\n- Observações: ${formData.observacoes}` : ''}`.trim()
       })
       .eq('id', orc.id)
@@ -170,11 +171,11 @@ export const AprovarOrcamentoModal = ({
         entidade_principal_tipo: 'orcamento',
         entidade_principal_id: orc.id,
         estado_anterior: {
-          orcamento: { status: 'pendente', data_aprovacao: null, valor: orc.valor ?? null, prazo_pagamento: null, data_vencimento: null, numero_pedido: null, descricao: orc.descricao ?? null },
+          orcamento: { status: 'pendente', data_aprovacao: null, valor: orc.valor ?? null, prazo_pagamento: null, data_vencimento: null, numero_pedido: null, po_grupo_id: orc.po_grupo_id ?? null, descricao: orc.descricao ?? null },
           ordem_servico: ordemSnapshot,
         },
         estado_novo: {
-          orcamento: { status: 'aprovado', numero_pedido: formData.numeroPedido },
+          orcamento: { status: 'aprovado', numero_pedido: formData.numeroPedido, po_grupo_id: poGrupoId },
           ordem_servico: ordemSnapshot ? { id: ordemSnapshot.id, status: 'aprovada' } : null,
         },
       });
@@ -281,6 +282,7 @@ export const AprovarOrcamentoModal = ({
 
     setLoading(true);
     try {
+      const poGrupoId = maisCotacoes && selecionados.length > 0 ? crypto.randomUUID() : null;
       let anexoUrl = null;
       if (anexoPedido) {
         anexoUrl = await uploadAnexo();
@@ -303,6 +305,7 @@ export const AprovarOrcamentoModal = ({
         prazo_pagamento: orcamento.prazo_pagamento ?? null,
         data_vencimento: orcamento.data_vencimento ?? null,
         numero_pedido: orcamento.numero_pedido ?? null,
+        po_grupo_id: orcamento.po_grupo_id ?? null,
         descricao: orcamento.descricao ?? null,
       };
 
@@ -328,6 +331,7 @@ export const AprovarOrcamentoModal = ({
           prazo_pagamento: formData.prazoPagamento,
           data_vencimento: formData.dataVencimento,
           numero_pedido: formData.numeroPedido,
+          po_grupo_id: poGrupoId,
           descricao: `${orcamento.descricao || ''}\n\nDetalhes da Aprovação:\n- Valor Original: $ ${formData.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n- Desconto: ${formData.descontoPercentual}%\n- Valor Final: $ ${formData.valorComDesconto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n- Prazo de Pagamento: ${formData.prazoPagamento} dias\n- Data de Vencimento: ${new Date(formData.dataVencimento).toLocaleDateString('pt-BR')}\n- Número do Pedido: ${formData.numeroPedido}${anexoUrl ? `\n- Anexo do Pedido: ${anexoUrl}` : ''}${formData.observacoes ? `\n- Observações: ${formData.observacoes}` : ''}`.trim()
         })
         .eq('id', orcamento.id);
@@ -392,7 +396,7 @@ export const AprovarOrcamentoModal = ({
             ordem_servico: ordemSnapshot,
           },
           estado_novo: {
-            orcamento: { status: 'aprovado', numero_pedido: formData.numeroPedido },
+            orcamento: { status: 'aprovado', numero_pedido: formData.numeroPedido, po_grupo_id: poGrupoId },
             ordem_servico: ordemSnapshot ? { id: ordemSnapshot.id, status: 'aprovada' } : null,
           },
         });
@@ -471,7 +475,7 @@ export const AprovarOrcamentoModal = ({
           const orc = pendentes.find((p) => p.id === id);
           if (!orc) continue;
           try {
-            await aprovarAdicional(orc, anexoUrl);
+            await aprovarAdicional(orc, anexoUrl, poGrupoId);
             extrasOk++;
           } catch (e) {
             console.error('Erro ao aprovar orçamento adicional:', e);

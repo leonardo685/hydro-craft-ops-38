@@ -39,7 +39,7 @@ describe("Commercial email document rules", () => {
 });
 
 describe('Same P.O. email selection', () => {
-  const current = { id: 'a', empresa_id: 'us', status: 'aprovado', numero_pedido: 'P.O. 123' };
+  const current = { id: 'a', empresa_id: 'us', status: 'aprovado', numero_pedido: 'P.O. 123', po_grupo_id: 'group-1' };
   const quotes = [
     { ...current, id: 'b', status: 'finalizado', numero_pedido: '123' },
     { ...current, id: 'c', empresa_id: 'br' },
@@ -50,6 +50,9 @@ describe('Same P.O. email selection', () => {
   it('offers Approved and Finalized together for the same P.O.', () => {
     expect(samePOEmailQuotes(current, quotes, 'us').map(q => q.id)).toEqual(['b']);
     expect(samePOEmailQuotes({ ...current, status: 'finalizado' }, [{ ...current, id: 'g' }], 'us').map(q => q.id)).toEqual(['g']);
+  });
+  it('does not attach matching or verbal P.O. text without an explicit group', () => {
+    expect(samePOEmailQuotes({ ...current, numero_pedido: 'Verbal Justin', po_grupo_id: null }, [{ ...current, id: 'b', numero_pedido: 'Verbal Justin', po_grupo_id: null }], 'us')).toEqual([]);
   });
   it('does not group absent or placeholder P.O.s', () => {
     expect(samePOEmailQuotes({ ...current, numero_pedido: 'none' }, quotes, 'us')).toEqual([]);

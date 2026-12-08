@@ -1,16 +1,16 @@
 # Current tasks
 
 ## Manual P.O. grouping and scoped editing — MEC HYDRO USA
-- [ ] Stop automatic quote/invoice grouping merely because P.O. text matches, including verbal P.O.s.
-- [ ] Require an explicit user choice to attach quotes to a P.O. group.
-- [ ] When editing a P.O., ask whether changes apply to all attached orders or only the current one; detach the current order for a single-order change.
-- [ ] Add focused grouping/editing tests, verify the preview and commit.
+- [x] Stop automatic quote/invoice grouping merely because P.O. text matches, including verbal P.O.s.
+- [x] Require an explicit user choice to attach quotes to a P.O. group.
+- [x] When editing a P.O., ask whether changes apply to all attached orders or only the current one; detach the current order for a single-order change.
+- [x] Add focused grouping/editing tests and verify the preview build.
 
 ## Remote delivery signature — MEC HYDRO USA
 - [x] Replace Save signature text with a floppy icon and place an email-link icon beside it.
 - [x] Send a secure single-use signing link by email and open a public phone-identified signing page.
 - [x] Save remote signatures to the existing order/invoice flow and offer unsigned or signed PDF download and printing.
-- [ ] Run focused tests, deploy the edge function, verify the preview and commit.
+- [x] Run focused tests, deploy the edge function and verify the public signing flow; signed-in internal preview and real email/signature submission were not exercised.
 
 ## Customer hub and customer portal
 - [x] Explain secure email-link delivery signing for a customer who forgot to sign; keep signature timestamp separate from delivery date.

@@ -1,6 +1,7 @@
 import { STATUS_APROVADO_INVOICE, nomeArquivoOrcamentoPDF, numeroOrcamentoParaArquivo } from "@/lib/quote-filename";
 import { normalizarNumeroPedido } from "@/lib/pedido-utils";
 import { emailQuotePO } from "@/lib/commercial-email";
+import { explicitPOGroupQuotes } from "@/lib/po-groups";
 import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import { addLogoToPDF } from "@/lib/pdf-logo-utils";
@@ -597,12 +598,12 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
 
   if (p.somenteBytes) return doc.output("arraybuffer");
 
-  // MEC HYDRO: todas as invoices aprovadas/finalizadas com o mesmo P.O. saem num único arquivo
+  // MEC HYDRO: somente invoices anexadas explicitamente no mesmo grupo de P.O. saem num único arquivo
   // (P.O. primeiro, depois os orçamentos do maior número para o menor).
   let invoiceParts: ArrayBuffer[] = [doc.output("arraybuffer")];
   if (isInvoice && isMec && temPedido && p.empresa?.id) {
     try {
-      const encontrados = await buscarOrcamentosMesmoPedido(o, numeroPedido, p.empresa);
+      const encontrados = await buscarOrcamentosMesmoPedido(o, p.empresa);
       const irmaos = p.invoiceIds
         ? encontrados.filter((quote) => quote.id === o.id || p.invoiceIds?.includes(quote.id))
         : encontrados;
@@ -670,26 +671,18 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
   doc.save(nomeArquivo);
 }
 
-/** Orçamentos da mesma empresa, aprovados/finalizados, com o mesmo P.O.; ordem decrescente de número. */
-async function buscarOrcamentosMesmoPedido(o: any, numeroPedido: string, empresa: any) {
+/** Somente orçamentos anexados manualmente no mesmo grupo de P.O.; ordem decrescente de número. */
+async function buscarOrcamentosMesmoPedido(o: any, empresa: any) {
+  const atual = { id: o.id, numero: o.numero, numero_pedido: o.numero_pedido, status: o.status, cliente_id: o.cliente_id, cliente_nome: o.cliente_nome, empresa_id: empresa.id, po_grupo_id: o.po_grupo_id };
+  if (!o.po_grupo_id) return [atual];
   const { supabase } = await import("@/integrations/supabase/client");
-  const data: any[] = [];
-  for (let start = 0; ; start += 1000) {
-    const page = await supabase.from("orcamentos")
-      .select("id, numero, numero_pedido, descricao, status, cliente_id, cliente_nome")
-      .eq("empresa_id", empresa.id)
-      .in("status", STATUS_APROVADO_INVOICE)
-      .order("id").range(start, start + 999);
-    if (page.error) throw page.error;
-    data.push(...(page.data || []));
-    if ((page.data?.length || 0) < 1000) break;
-  }
-  const alvo = numeroPedido.trim().toUpperCase();
-  // Mesmo P.O. só agrupa invoices do mesmo cliente: textos como "Verbal Justin" se repetem entre clientes.
-  const nomeCli = (v: any) => String(v || "").trim().toUpperCase();
-  const mesmoCliente = (x: any) => (o.cliente_id && x.cliente_id) ? x.cliente_id === o.cliente_id : nomeCli(x.cliente_nome) === nomeCli(o.cliente_nome);
-  const lista = data.filter((x: any) => emailQuotePO(x).toUpperCase() === alvo && mesmoCliente(x));
-  if (!lista.some((x: any) => x.id === o.id)) lista.push({ id: o.id, numero: o.numero, numero_pedido: o.numero_pedido, status: o.status });
+  const { data, error } = await supabase.from("orcamentos")
+    .select("id, numero, numero_pedido, descricao, status, cliente_id, cliente_nome, empresa_id, po_grupo_id")
+    .eq("empresa_id", empresa.id)
+    .eq("po_grupo_id", o.po_grupo_id)
+    .in("status", STATUS_APROVADO_INVOICE);
+  if (error) throw error;
+  const lista = [atual, ...explicitPOGroupQuotes(atual, data || [], empresa.id)];
   const chave = (n: any) => {
     const m = String(n || "").match(/(\d+)\D+(\d{2,4})$/);
     return m ? Number(m[2].slice(-2)) * 100000 + Number(m[1]) : 0;

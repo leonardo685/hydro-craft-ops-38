@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { FileText, Trash2, Upload } from "lucide-react";
+import { FileText, Loader2, Trash2, Upload } from "lucide-react";
+import { planPOUpdate, poAttachmentCandidates } from "@/lib/po-groups";
 
 const RE_ANEXO = /\n?[-\s]*Anexo do Pedido:\s*[^\n]*/;
 const RE_NUM = /(Número do Pedido:\s*)[^\n]*/;
@@ -35,13 +36,41 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
   const [anexoAtual, setAnexoAtual] = useState<string | null>(null);
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const [carregando, setCarregando] = useState(false);
+  const [candidatos, setCandidatos] = useState<any[]>([]);
+  const [selecionados, setSelecionados] = useState<string[]>([]);
+  const [escopo, setEscopo] = useState<'all' | 'single'>('all');
+
+  const anexados = orcamento?.po_grupo_id ? candidatos.filter(item => item.po_grupo_id === orcamento.po_grupo_id) : [];
 
   useEffect(() => {
-    if (!open || !orcamento) return;
+    let active = true;
+    if (!open || !orcamento || !empresaId) return;
     setNumero(orcamento.numero_pedido || "");
     setAnexoAtual(lerAnexoPO(orcamento.descricao));
     setArquivo(null);
-  }, [open, orcamento]);
+    setEscopo('all');
+    setCandidatos([]);
+    setSelecionados([]);
+    setCarregando(true);
+    supabase.from("orcamentos")
+      .select("id, numero, descricao, status, empresa_id, cliente_id, cliente_nome, numero_pedido, po_grupo_id")
+      .eq("empresa_id", empresaId)
+      .in("status", ["aprovado", "faturamento", "finalizado"])
+      .order("numero", { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return;
+        setCarregando(false);
+        if (error) {
+          toast({ title: en ? "Could not load P.O. quotes" : "Erro ao carregar orçamentos do P.O.", description: error.message, variant: "destructive" });
+          return;
+        }
+        const options = poAttachmentCandidates(orcamento, data || [], empresaId);
+        setCandidatos(options);
+        setSelecionados(orcamento.po_grupo_id ? options.filter(item => item.po_grupo_id === orcamento.po_grupo_id).map(item => item.id) : []);
+      });
+    return () => { active = false; };
+  }, [open, orcamento?.id, empresaId]);
 
   const salvar = async () => {
     if (!orcamento || !empresaId) return;
@@ -54,25 +83,23 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
         if (up.error) throw up.error;
         url = supabase.storage.from("equipamentos").getPublicUrl(path).data.publicUrl;
       }
-      // Apply to every approved/finalized quote sharing the old P.O., so the combined PDF stays consistent.
-      const antigo = String(orcamento.numero_pedido || "").trim();
-      let alvos: any[] = [orcamento];
-      if (antigo) {
-        const { data, error } = await supabase.from("orcamentos").select("id, descricao, numero_pedido")
-          .eq("empresa_id", empresaId).eq("numero_pedido", antigo).in("status", ["aprovado", "faturamento", "finalizado"]);
-        if (error) throw error;
-        alvos = data?.length ? data : alvos;
-        if (!alvos.some(a => a.id === orcamento.id)) alvos.push(orcamento);
-      }
-      for (const a of alvos) {
+      const plan = planPOUpdate(orcamento, candidatos, selecionados, escopo);
+      for (const alvo of plan.targets) {
         const { error } = await supabase.from("orcamentos").update({
           numero_pedido: numero.trim() || null,
-          descricao: atualizarDescricaoPO(a.descricao, numero.trim(), url),
-        }).eq("id", a.id).eq("empresa_id", empresaId);
+          descricao: atualizarDescricaoPO(alvo.descricao, numero.trim(), url),
+          po_grupo_id: alvo.po_grupo_id,
+        }).eq("id", alvo.id).eq("empresa_id", empresaId);
         if (error) throw error;
       }
-      toast({ title: en ? "P.O. updated" : "P.O. atualizado",
-        description: alvos.length > 1 ? (en ? `Applied to ${alvos.length} quotes on this P.O.` : `Aplicado a ${alvos.length} orçamentos deste P.O.`) : undefined });
+      toast({
+        title: en ? "P.O. updated" : "P.O. atualizado",
+        description: escopo === 'single' && plan.detached
+          ? (en ? "Updated only this quote and detached it from the other orders." : "Atualizado somente neste orçamento e desanexado das outras ordens.")
+          : plan.targets.length > 1
+            ? (en ? `Applied to ${plan.targets.length} explicitly attached quotes.` : `Aplicado a ${plan.targets.length} orçamentos anexados manualmente.`)
+            : undefined,
+      });
       onSaved();
       onOpenChange(false);
     } catch (e: any) {
@@ -82,8 +109,11 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader><DialogTitle>{en ? "Edit P.O." : "Editar P.O."} — {orcamento?.numero}</DialogTitle></DialogHeader>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{en ? "Edit P.O." : "Editar P.O."} — {orcamento?.numero}</DialogTitle>
+          <DialogDescription>{en ? "Quotes are combined only when you explicitly attach them." : "Os orçamentos só são combinados quando você os anexa explicitamente."}</DialogDescription>
+        </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
             <Label>{en ? "P.O. number" : "Número do pedido"}</Label>
@@ -101,9 +131,7 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
                 <a href={anexoAtual} target="_blank" rel="noreferrer" className="flex items-center gap-2 truncate text-primary underline">
                   <FileText className="h-4 w-4" />{en ? "Current file" : "Arquivo atual"}
                 </a>
-                <Button variant="ghost" size="sm" onClick={() => setAnexoAtual(null)} title={en ? "Remove file" : "Remover arquivo"}>
-                  <Trash2 className="h-4 w-4 text-destructive" />
-                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setAnexoAtual(null)} title={en ? "Remove file" : "Remover arquivo"}><Trash2 className="h-4 w-4 text-destructive" /></Button>
               </div>
             ) : <p className="text-sm text-muted-foreground">{en ? "No file attached" : "Nenhum arquivo"}</p>}
             <label className="flex cursor-pointer items-center gap-2 rounded border border-dashed p-3 text-sm text-muted-foreground hover:bg-muted">
@@ -111,10 +139,28 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
               <input type="file" accept="application/pdf" className="hidden" onChange={e => setArquivo(e.target.files?.[0] || null)} />
             </label>
           </div>
+
+          {carregando && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{en ? "Loading quotes…" : "Carregando orçamentos…"}</div>}
+          {anexados.length > 0 && <div className="space-y-2 rounded-md border p-3">
+            <Label>{en ? "Apply this change to:" : "Aplicar esta alteração em:"}</Label>
+            <label className="flex items-start gap-2 text-sm"><input type="radio" className="mt-1" checked={escopo === 'all'} onChange={() => setEscopo('all')} />{en ? `All ${anexados.length + 1} attached orders` : `Todas as ${anexados.length + 1} ordens anexadas`}</label>
+            <label className="flex items-start gap-2 text-sm"><input type="radio" className="mt-1" checked={escopo === 'single'} onChange={() => setEscopo('single')} />{en ? "Only this order — detach it from the others" : "Somente esta ordem — desanexar das outras"}</label>
+          </div>}
+
+          {!carregando && candidatos.length > 0 && escopo === 'all' && <div className="space-y-2">
+            <Label>{en ? "Attach quotes to this P.O." : "Anexar orçamentos a este P.O."}</Label>
+            <p className="text-xs text-muted-foreground">{en ? "Matching or verbal P.O. text does not attach anything automatically. Select only the quotes you want." : "Texto de P.O. igual ou verbal não anexa nada automaticamente. Selecione somente os orçamentos desejados."}</p>
+            <div className="max-h-52 space-y-1 overflow-y-auto rounded-md border p-2">
+              {candidatos.map(item => <label key={item.id} className="flex cursor-pointer items-start gap-2 rounded p-1.5 text-sm hover:bg-muted">
+                <input type="checkbox" className="mt-1" checked={selecionados.includes(item.id)} onChange={event => setSelecionados(current => event.target.checked ? [...current, item.id] : current.filter(id => id !== item.id))} />
+                <span className="min-w-0"><span className="font-medium">{item.numero}</span><span className="block text-xs text-muted-foreground">{item.cliente_nome} · {item.numero_pedido}</span></span>
+              </label>)}
+            </div>
+          </div>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{en ? "Cancel" : "Cancelar"}</Button>
-          <Button onClick={salvar} disabled={salvando}>{salvando ? (en ? "Saving..." : "Salvando...") : (en ? "Save" : "Salvar")}</Button>
+          <Button onClick={salvar} disabled={salvando || carregando}>{salvando ? (en ? "Saving..." : "Salvando...") : (en ? "Save" : "Salvar")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

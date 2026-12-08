@@ -1,5 +1,6 @@
 import { normalizarNumeroPedido } from './pedido-utils';
 import { usesShippingOrder } from './company-features';
+import { explicitPOGroupQuotes } from './po-groups';
 
 /** Commercial tab eligibility and email document type. */
 export function commercialEmailType(status: string | null | undefined): "quote" | "invoice" | null {
@@ -27,6 +28,9 @@ export interface EmailQuote {
   assunto_proposta?: string | null;
   equipamento?: string | null;
   numero_nota_entrada?: string | null;
+  cliente_id?: string | null;
+  cliente_nome?: string | null;
+  po_grupo_id?: string | null;
 }
 
 export function emailQuotePO(quote: EmailQuote): string {
@@ -36,10 +40,9 @@ export function emailQuotePO(quote: EmailQuote): string {
 }
 
 export function samePOEmailQuotes(current: EmailQuote, quotes: EmailQuote[], empresaId: string): EmailQuote[] {
-  const po = emailQuotePO(current).toLowerCase();
-  if (!po || current.empresa_id !== empresaId || commercialEmailType(current.status) !== 'invoice') return [];
-  return quotes.filter(quote => quote.id !== current.id && quote.empresa_id === empresaId &&
-    commercialEmailType(quote.status) === 'invoice' && emailQuotePO(quote).toLowerCase() === po)
+  if (current.empresa_id !== empresaId || commercialEmailType(current.status) !== 'invoice') return [];
+  return explicitPOGroupQuotes(current, quotes, empresaId)
+    .filter(quote => commercialEmailType(quote.status) === 'invoice')
     .sort((a, b) => (b.numero || '').localeCompare(a.numero || '', undefined, { numeric: true }));
 }
 

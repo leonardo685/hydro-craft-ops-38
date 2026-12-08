@@ -2279,6 +2279,7 @@ export type Database = {
           pdf_nota_fiscal: string | null
           percentuais_customizados: Json | null
           percentual_margem: number | null
+          po_grupo_id: string | null
           prazo_entrega: string | null
           prazo_pagamento: number | null
           precificacao_lucro_real: NonNullable<Json>
@@ -2339,6 +2340,7 @@ export type Database = {
           pdf_nota_fiscal?: string | null
           percentuais_customizados?: Json | null
           percentual_margem?: number | null
+          po_grupo_id?: string | null
           prazo_entrega?: string | null
           prazo_pagamento?: number | null
           precificacao_lucro_real?: NonNullable<Json>
@@ -2398,6 +2400,7 @@ export type Database = {
           pdf_nota_fiscal?: string | null
           percentuais_customizados?: Json | null
           percentual_margem?: number | null
+          po_grupo_id?: string | null
           prazo_entrega?: string | null
           prazo_pagamento?: number | null
           precificacao_lucro_real?: NonNullable<Json>

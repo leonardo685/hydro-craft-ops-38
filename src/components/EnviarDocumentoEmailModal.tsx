@@ -97,14 +97,14 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
     setRelacionadas([]);
     setErroInvoices(false);
     setCarregandoInvoices(false);
-    if (!open || !isInvoice || !incluirAssinatura || !empresaAtual?.id || !orcamento || !emailQuotePO(orcamento)) return;
+    if (!open || !isInvoice || !incluirAssinatura || !empresaAtual?.id || !orcamento || !orcamento.po_grupo_id || !emailQuotePO(orcamento)) return;
     setCarregandoInvoices(true);
     const load = async () => {
       const all: EmailQuote[] = [];
       try {
         for (let start = 0; ; start += 1000) {
           const { data, error } = await supabase.from('orcamentos')
-            .select('id, empresa_id, status, numero, numero_pedido, descricao, assunto_proposta, equipamento, numero_nota_entrada')
+            .select('id, empresa_id, status, numero, numero_pedido, descricao, assunto_proposta, equipamento, numero_nota_entrada, cliente_id, cliente_nome, po_grupo_id')
             .eq('empresa_id', empresaAtual.id).in('status', ['aprovado', 'faturamento', 'finalizado'])
             .order('id').range(start, start + 999);
           if (error) throw error;
