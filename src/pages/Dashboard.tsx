@@ -53,7 +53,7 @@ interface StatCardProps {
   chartData: Array<{ month: string; value: number }>;
   loading?: boolean;
   currency: 'USD' | 'BRL';
-  language: 'en' | 'pt-BR';
+  language: string;
 }
 
 function StatCard({ title, value, change, changeValue = 0, icon: Icon, chartData, loading, currency, language }: StatCardProps) {
@@ -722,13 +722,13 @@ export default function Dashboard() {
     <AppLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Dashboard Financeiro</h1>
-          <p className="text-muted-foreground">Visão geral do desempenho financeiro</p>
+          <h1 className="text-3xl font-bold text-foreground">{english ? 'Financial Dashboard' : 'Dashboard Financeiro'}</h1>
+          <p className="text-muted-foreground">{english ? 'Cash, profit, sales and obligations' : 'Caixa, lucro, vendas e obrigações'}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Filtro de Período</CardTitle>
+            <CardTitle className="text-base">{english ? 'Period Filter' : 'Filtro de Período'}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -861,7 +861,7 @@ export default function Dashboard() {
         {/* Cards de Vendas */}
         <Card>
           <CardHeader>
-            <CardTitle>Métricas de Vendas - {getPeriodoLabel()}</CardTitle>
+            <CardTitle>{english ? 'Sales Metrics' : 'Métricas de Vendas'} - {getPeriodoLabel()}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
