@@ -917,6 +917,64 @@ export type Database = {
         }
         Relationships: []
       }
+      delivery_signature_links: {
+        Row: {
+          consumed_at: string | null
+          created_at: string
+          created_by: string | null
+          empresa_id: string
+          expires_at: string
+          id: string
+          ordem_id: string
+          recipient_email: string
+          signer_name: string | null
+          signer_phone: string | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          consumed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          empresa_id: string
+          expires_at: string
+          id?: string
+          ordem_id: string
+          recipient_email: string
+          signer_name?: string | null
+          signer_phone?: string | null
+          token_hash: string
+        }
+        Update: {
+          consumed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          empresa_id?: string
+          expires_at?: string
+          id?: string
+          ordem_id?: string
+          recipient_email?: string
+          signer_name?: string | null
+          signer_phone?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_signature_links_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_signature_links_ordem_id_fkey"
+            columns: ["ordem_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       documentos_ordem: {
         Row: {
           arquivo_url: string
@@ -3092,6 +3150,18 @@ export type Database = {
         Returns: {
           id: string
           nome: string
+        }[]
+      }
+      complete_delivery_signature: {
+        Args: {
+          p_signature_path: string
+          p_signer_name: string
+          p_signer_phone: string
+          p_token_hash: string
+        }
+        Returns: {
+          ordem_id: string
+          signed_at: string
         }[]
       }
       cotacao_fornecedor_id_por_token: {
