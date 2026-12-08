@@ -17,14 +17,14 @@ export function OpenInvoicesReport({ company, companyId, customer }: { company: 
   useEffect(() => { (async () => {
     try {
       const [q, l, orders] = await Promise.all([
-        supabase.from('orcamentos').select('id,numero,status,cliente_id,cliente_nome,ordem_servico_id,numero_pedido,assunto_proposta,condicao_pagamento,updated_at,created_at,valor,desconto_percentual,urgency_fee_enabled,urgency_fee_percentual,tax_exempt').eq('empresa_id', companyId).eq('status', 'finalizado'),
+        supabase.from('orcamentos').select('id,numero,status,cliente_id,cliente_nome,ordem_servico_id,numero_pedido,assunto_proposta,condicao_pagamento,data_entrega,updated_at,created_at,valor,desconto_percentual,urgency_fee_enabled,urgency_fee_percentual,tax_exempt').eq('empresa_id', companyId).eq('status', 'finalizado'),
         supabase.from('lancamentos_financeiros').select('descricao,data_esperada,data_realizada,pago').eq('empresa_id', companyId).eq('tipo', 'entrada').ilike('descricao', 'Invoice %'),
         supabase.from('ordens_servico').select('id,orcamento_id,data_documento_entrega').eq('empresa_id', companyId),
       ]);
       if (q.error || l.error || orders.error) throw q.error || l.error || orders.error;
       const quotes = (q.data || []).map(quote => {
         const linked = (orders.data || []).filter(order => quote.ordem_servico_id ? order.id === quote.ordem_servico_id : order.orcamento_id === quote.id);
-        return { ...quote, delivery_date: linked.length === 1 ? linked[0].data_documento_entrega : null };
+        return { ...quote, delivery_date: quote.data_entrega || (linked.length === 1 ? linked[0].data_documento_entrega : null) };
       });
       setInvoices(openInvoicesFor(quotes, l.data || [], customer, company.nome));
     } catch { setInvoices([]); toast.error('Unable to load open invoices'); }

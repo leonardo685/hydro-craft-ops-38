@@ -2250,6 +2250,7 @@ export type Database = {
           data_aprovacao: string | null
           data_aprovacao_gestor: string | null
           data_criacao: string
+          data_entrega: string | null
           data_negociacao: string | null
           data_pagamento: string | null
           data_vencimento: string | null
@@ -2311,6 +2312,7 @@ export type Database = {
           data_aprovacao?: string | null
           data_aprovacao_gestor?: string | null
           data_criacao?: string
+          data_entrega?: string | null
           data_negociacao?: string | null
           data_pagamento?: string | null
           data_vencimento?: string | null
@@ -2371,6 +2373,7 @@ export type Database = {
           data_aprovacao?: string | null
           data_aprovacao_gestor?: string | null
           data_criacao?: string
+          data_entrega?: string | null
           data_negociacao?: string | null
           data_pagamento?: string | null
           data_vencimento?: string | null

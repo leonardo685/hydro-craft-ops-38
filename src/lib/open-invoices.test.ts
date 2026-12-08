@@ -11,6 +11,12 @@ describe('openInvoicesFor', () => {
     expect(r.find(i => i.id === '1')?.deliveryDate).toBe('2026-12-03');
     expect(r.find(i => i.id === '2')?.deliveryDate).toBeNull();
   });
+  it('prefers the manually edited invoice delivery date over the old order date', () => {
+    const r = openInvoicesFor([
+      { ...base, id: '1', numero: '0001/26', data_entrega: '2026-12-08', delivery_date: '2026-12-03T15:00:00Z' },
+    ], [], customer, 'MEC HYDRO', '2026-12-08');
+    expect(r[0].deliveryDate).toBe('2026-12-08');
+  });
   it('lists only unpaid finalized invoices of the customer', () => {
     const r = openInvoicesFor([
       { ...base, id: '1', numero: '0001/26' },

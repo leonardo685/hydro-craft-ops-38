@@ -323,10 +323,12 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
       if (finalizar && info.orcamentoId) {
         const { data: orc } = await supabase
           .from("orcamentos").select("*").eq("id", info.orcamentoId).eq("empresa_id", empresaId).maybeSingle();
-        if (orc && STATUS_APROVADO_INVOICE.includes(orc.status) && orc.status !== "finalizado") {
+        if (orc && STATUS_APROVADO_INVOICE.includes(orc.status)) {
           const { error: oErr } = await supabase
-            .from("orcamentos").update({ status: "finalizado" }).eq("id", orc.id).eq("empresa_id", empresaId);
+            .from("orcamentos").update({ status: "finalizado", data_entrega: agora.slice(0, 10) }).eq("id", orc.id).eq("empresa_id", empresaId);
           if (oErr) throw oErr;
+        }
+        if (orc && STATUS_APROVADO_INVOICE.includes(orc.status) && orc.status !== "finalizado") {
           const { value, salesTax } = quoteCardValues(orc as any, empresaAtual.nome);
           const { data: contas } = await supabase
             .from("contas_bancarias").select("nome").eq("empresa_id", empresaId).eq("ativo", true).order("nome").limit(1);

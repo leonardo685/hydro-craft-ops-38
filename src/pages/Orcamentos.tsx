@@ -1,4 +1,4 @@
-import { expectedPaymentDate, quoteServiceCategoryId } from '@/lib/delivery-billing';
+import { expectedPaymentDate, invoiceDeliveryDate, quoteServiceCategoryId, shouldCreateInvoiceFinancialEntry } from '@/lib/delivery-billing';
 import { preparePDFPrint } from '@/lib/print-pdf';
 import { Printer } from 'lucide-react';
 import { quoteCardValues } from "@/lib/quote-card-values";
@@ -275,6 +275,7 @@ export default function Orcamentos() {
           id,
           orcamento_id,
           numero_ordem,
+          status,
           documento_entrega_url,
           data_documento_entrega,
           recebimentos:recebimento_id (
@@ -294,6 +295,8 @@ export default function Orcamentos() {
           ordensPorOrcamento[ordem.orcamento_id].push({
             id: ordem.id,
             numero_ordem: ordem.recebimentos?.numero_ordem || ordem.numero_ordem,
+            status: ordem.status,
+            data_documento_entrega: ordem.data_documento_entrega,
             entregue: !!(ordem as any).documento_entrega_url || !!(ordem as any).data_documento_entrega
           });
         }
@@ -423,54 +426,80 @@ export default function Orcamentos() {
   const [dataEntrega, setDataEntrega] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [salvandoEntrega, setSalvandoEntrega] = useState(false);
 
+  const abrirEntrega = (quote: any) => {
+    setEntregaQuote(quote);
+    setDataEntrega(invoiceDeliveryDate(quote) || new Date().toISOString().slice(0, 10));
+  };
+
   const confirmarEntregaQuote = async () => {
     if (!entregaQuote || !empresaAtual?.id || !dataEntrega) return;
     setSalvandoEntrega(true);
     try {
       const empresaId = empresaAtual.id;
       const dataEntregaISO = `${dataEntrega}T12:00:00`;
+      const editingFinalized = entregaQuote.status === 'finalizado';
 
       const { error: oErr } = await supabase
-        .from('orcamentos').update({ status: 'finalizado' }).eq('id', entregaQuote.id).eq('empresa_id', empresaId);
+        .from('orcamentos')
+        .update({ status: 'finalizado', data_entrega: dataEntrega })
+        .eq('id', entregaQuote.id)
+        .eq('empresa_id', empresaId);
       if (oErr) throw oErr;
 
-      // Finaliza também as ordens vinculadas
+      // Editing changes only this invoice and its own linked orders, never other invoices in the P.O. group.
       const ordensVinculadas = entregaQuote.ordens_vinculadas || [];
       for (const ordem of ordensVinculadas) {
-        if (ordem.status === 'finalizada') continue;
-        const { error: ordemErr } = await supabase.from('ordens_servico').update({
-          status: completionStatus(empresaAtual.nome, null, entregaQuote.id),
-          data_finalizacao: dataEntregaISO,
-          data_documento_entrega: dataEntregaISO,
-        } as any).eq('id', ordem.id).eq('empresa_id', empresaId);
+        const orderUpdate = editingFinalized
+          ? { data_documento_entrega: dataEntregaISO }
+          : {
+              status: completionStatus(empresaAtual.nome, null, entregaQuote.id),
+              data_finalizacao: dataEntregaISO,
+              data_documento_entrega: dataEntregaISO,
+            };
+        const { error: ordemErr } = await supabase.from('ordens_servico').update(orderUpdate as any)
+          .eq('id', ordem.id).eq('empresa_id', empresaId);
         if (ordemErr) throw ordemErr;
       }
 
-      const { value, salesTax } = quoteCardValues(entregaQuote, empresaAtual.nome);
-      const { data: contas } = await supabase
-        .from('contas_bancarias').select('nome').eq('empresa_id', empresaId).eq('ativo', true).order('nome').limit(1);
-      const { error: lErr } = await supabase.from('lancamentos_financeiros').insert({
-        tipo: 'entrada',
-        descricao: `Invoice ${String(entregaQuote.numero).replace('/', '-')} - ${entregaQuote.cliente_nome}`,
-        valor: Math.round((value + salesTax) * 100) / 100,
-        conta_bancaria: contas?.[0]?.nome || 'A definir',
-        fornecedor_cliente: entregaQuote.cliente_nome,
+      const prefixo = `Invoice ${String(entregaQuote.numero).replace('/', '-')} - `;
+      const existingEntry = lancamentosInvoice.find(entry => String(entry.descricao || '').startsWith(prefixo));
+      const financialDates = {
         data_emissao: dataEntregaISO,
         data_esperada: `${expectedPaymentDate(dataEntrega, entregaQuote.condicao_pagamento)}T12:00:00`,
-        categoria_id: quoteServiceCategoryId(entregaQuote.observacoes),
-        data_realizada: null,
-        pago: false,
-        forma_pagamento: 'a_vista',
-        empresa_id: empresaId,
-      });
-      if (lErr) throw lErr;
+      };
 
-      toast.success("Quote finalizada e lançamento financeiro criado com a data de entrega");
+      if (existingEntry) {
+        const { error } = await supabase.from('lancamentos_financeiros').update(financialDates)
+          .eq('id', existingEntry.id).eq('empresa_id', empresaId);
+        if (error) throw error;
+      } else if (shouldCreateInvoiceFinancialEntry(entregaQuote.status, false)) {
+        const { value, salesTax } = quoteCardValues(entregaQuote, empresaAtual.nome);
+        const { data: contas } = await supabase
+          .from('contas_bancarias').select('nome').eq('empresa_id', empresaId).eq('ativo', true).order('nome').limit(1);
+        const { error: lErr } = await supabase.from('lancamentos_financeiros').insert({
+          tipo: 'entrada',
+          descricao: `${prefixo}${entregaQuote.cliente_nome}`,
+          valor: Math.round((value + salesTax) * 100) / 100,
+          conta_bancaria: contas?.[0]?.nome || 'A definir',
+          fornecedor_cliente: entregaQuote.cliente_nome,
+          ...financialDates,
+          categoria_id: quoteServiceCategoryId(entregaQuote.observacoes),
+          data_realizada: null,
+          pago: false,
+          forma_pagamento: 'a_vista',
+          empresa_id: empresaId,
+        });
+        if (lErr) throw lErr;
+      }
+
+      toast.success(editingFinalized
+        ? (language === 'en' ? 'Delivery date updated' : 'Data de entrega atualizada')
+        : (language === 'en' ? 'Delivery registered and invoice finalized' : 'Entrega registrada e quote finalizada'));
       setEntregaQuote(null);
       await carregarOrcamentos();
     } catch (error: any) {
       console.error('Erro ao registrar entrega:', error);
-      toast.error("Erro ao registrar entrega: " + (error?.message || ""));
+      toast.error((language === 'en' ? 'Unable to save delivery date: ' : 'Erro ao salvar data de entrega: ') + (error?.message || ''));
     } finally {
       setSalvandoEntrega(false);
     }
@@ -2815,11 +2844,8 @@ export default function Orcamentos() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => {
-                              setEntregaQuote(item);
-                              setDataEntrega(new Date().toISOString().slice(0, 10));
-                            }}
-                            title="Registrar entrega e faturar"
+                            onClick={() => abrirEntrega(item)}
+                            title={language === 'en' ? 'Register delivery and finalize' : 'Registrar entrega e faturar'}
                           >
                             <Truck className="h-4 w-4" />
                           </Button>
@@ -2914,6 +2940,11 @@ export default function Orcamentos() {
                           {item.data_aprovacao && (
                             <p><span className="font-medium">{t('orcamentos.approvalDate')}:</span> {new Date(item.data_aprovacao).toLocaleDateString(language === 'en' ? 'en-US' : 'pt-BR')}</p>
                           )}
+                          {isUSCompany && (
+                            <p><span className="font-medium">{language === 'en' ? 'Delivery date' : 'Data de entrega'}:</span> {invoiceDeliveryDate(item)
+                              ? new Date(`${invoiceDeliveryDate(item)}T12:00:00`).toLocaleDateString(language === 'en' ? 'en-US' : 'pt-BR')
+                              : (language === 'en' ? 'Not set' : 'Não informada')}</p>
+                          )}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -2950,6 +2981,17 @@ export default function Orcamentos() {
                             aria-label={t('orcamentos.linkOrders')}
                           >
                             <Link2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                        {isUSCompany && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => abrirEntrega(item)}
+                            title={language === 'en' ? 'Edit delivery date' : 'Editar data de entrega'}
+                            aria-label={language === 'en' ? 'Edit delivery date' : 'Editar data de entrega'}
+                          >
+                            <Truck className="h-4 w-4" />
                           </Button>
                         )}
                         <DeleteQuoteButton language={language} onClick={() => setQuoteParaExcluir(item)} />
@@ -3174,10 +3216,14 @@ export default function Orcamentos() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Truck className="h-5 w-5 text-primary" />
-              Registrar entrega
+              {entregaQuote?.status === 'finalizado'
+                ? (language === 'en' ? 'Edit delivery date' : 'Editar data de entrega')
+                : (language === 'en' ? 'Register delivery' : 'Registrar entrega')}
             </DialogTitle>
             <DialogDescription>
-              Informe a data de entrega. A quote será finalizada e um lançamento financeiro será criado com essa data.
+              {entregaQuote?.status === 'finalizado'
+                ? (language === 'en' ? 'Update the delivery date for this invoice only. No new financial entry will be created.' : 'Atualize a data de entrega somente desta invoice. Nenhum novo lançamento financeiro será criado.')
+                : (language === 'en' ? 'Choose the delivery date. The quote will be finalized and its financial entry will use this date.' : 'Informe a data de entrega. A quote será finalizada e um lançamento financeiro será criado com essa data.')}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
@@ -3187,7 +3233,7 @@ export default function Orcamentos() {
               </p>
             )}
             <div className="space-y-2">
-              <Label>Data de entrega</Label>
+              <Label>{language === 'en' ? 'Delivery date' : 'Data de entrega'}</Label>
               <Input
                 type="date"
                 value={dataEntrega}
@@ -3196,10 +3242,14 @@ export default function Orcamentos() {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEntregaQuote(null)} disabled={salvandoEntrega}>
-                Cancelar
+                {language === 'en' ? 'Cancel' : 'Cancelar'}
               </Button>
               <Button onClick={confirmarEntregaQuote} disabled={salvandoEntrega || !dataEntrega}>
-                {salvandoEntrega ? "Salvando..." : "Confirmar entrega"}
+                {salvandoEntrega
+                  ? (language === 'en' ? 'Saving…' : 'Salvando…')
+                  : entregaQuote?.status === 'finalizado'
+                    ? (language === 'en' ? 'Save date' : 'Salvar data')
+                    : (language === 'en' ? 'Confirm delivery' : 'Confirmar entrega')}
               </Button>
             </div>
           </div>
