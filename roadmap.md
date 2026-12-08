@@ -1,5 +1,11 @@
 # Current tasks
 
+## Manual P.O. grouping and scoped editing — MEC HYDRO USA
+- [ ] Stop automatic quote/invoice grouping merely because P.O. text matches, including verbal P.O.s.
+- [ ] Require an explicit user choice to attach quotes to a P.O. group.
+- [ ] When editing a P.O., ask whether changes apply to all attached orders or only the current one; detach the current order for a single-order change.
+- [ ] Add focused grouping/editing tests, verify the preview and commit.
+
 ## Remote delivery signature — MEC HYDRO USA
 - [x] Replace Save signature text with a floppy icon and place an email-link icon beside it.
 - [x] Send a secure single-use signing link by email and open a public phone-identified signing page.
