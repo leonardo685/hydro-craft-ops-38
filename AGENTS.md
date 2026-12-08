@@ -22,3 +22,4 @@
 - Shared SMTP transport and logo live in `supabase/functions/_shared/`; reuse them instead of duplicating mail code.
 
 - The MEC HYDRO seal assistant (`vedacoes-chat` edge function) reads the Hercules catalog from its bundled `catalog.json` (parsed from the uploaded PDF), gated by `supportsSealAssistant`; regenerate the JSON when the catalog changes instead of storing it in tables. Resolve chat profile previews through `src/lib/seal-profile.ts` and its asset map using exact style and catalog page, so continuation pages and shared-page styles use the correct index-column drawing without falling back to product photos.
+- Customer open-invoice statements reuse `src/lib/open-invoices.ts`, matching Commercial's To Be Received rule (finalized, invoice entry not paid) so totals agree.

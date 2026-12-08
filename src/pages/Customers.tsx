@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { ArrowLeft, Edit, Users, Search, Mail, Phone, ChevronRight, KeyRound, Copy, Trash2, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { CustomerOrderList } from '@/components/customers/CustomerOrderList';
+import { OpenInvoicesReport } from '@/components/customers/OpenInvoicesReport';
 import { belongsToCustomer, type CustomerOrder } from '@/lib/customer-orders';
 import type { Database } from '@/integrations/supabase/types';
 type Customer=Database['public']['Tables']['clientes']['Row'];
@@ -67,6 +68,7 @@ export default function Customers(){
     {loading?<div className="flex items-center justify-center py-20"><Loader2 className="animate-spin h-6 w-6"/></div>:error?<div className="py-12 text-center"><p>{english?'Unable to load customers.':'Não foi possível carregar os clientes.'}</p><Button variant="outline" onClick={()=>void load()} className="mt-4">{english?'Retry':'Tentar novamente'}</Button></div>:id?customer?<>
       <div className="flex flex-wrap items-center justify-between gap-3"><Button variant="ghost" title="Back to customers" onClick={()=>navigate('/customers')}><ArrowLeft className="h-4 w-4 mr-2"/>{english?'Customers':'Clientes'}</Button><div className="flex gap-2"><Button variant="outline" title="Edit customer details" onClick={edit}><Edit className="h-4 w-4 mr-2"/>{english?'Edit Customer':'Editar cliente'}</Button><Button variant="outline" title="Manage customer portal access" onClick={()=>{setAccessOpen(true);void loadAccess();}}><KeyRound className="h-4 w-4 mr-2"/>{english?'Customer Access':'Acesso do cliente'}</Button></div></div>
       <header className="border-b pb-6"><h1 className="text-3xl font-bold break-words">{customer.nome}</h1><div className="flex flex-wrap gap-5 mt-4 text-muted-foreground"><span className="flex items-center gap-2"><Mail className="h-4 w-4"/>{customer.email||'—'}</span><span className="flex items-center gap-2"><Phone className="h-4 w-4"/>{customer.telefone||'—'}</span><span>{[customer.endereco,customer.cidade,customer.estado,customer.cep].filter(Boolean).join(', ')}</span></div></header>
+      {empresaAtual?.id&&<OpenInvoicesReport company={empresaAtual} companyId={empresaAtual.id} customer={customer}/>}
       <CustomerOrderList orders={customerOrders} company={empresaAtual||{nome:''}} customerName={customer.nome} english={english} internal onDeliveryMethod={(o,m)=>updateOrder(o,{delivery_method:m==='unspecified'?null:m})} onLinkCustomer={o=>updateOrder(o,{cliente_id:customer.id})}/>
       </>:<p>{english?'Customer not found.':'Cliente não encontrado.'}</p>:<>
       <header className="flex items-center justify-between border-b pb-5"><div><h1 className="text-3xl font-bold">{english?'Customers':'Clientes'}</h1><p className="text-muted-foreground mt-2">{customers.length} {english?'customers':'clientes'}</p></div><Users className="h-8 w-8 text-primary"/></header>
