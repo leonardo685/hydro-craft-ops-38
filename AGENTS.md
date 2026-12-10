@@ -28,3 +28,5 @@
 
 - Supplier parts requests use `enviar-pecas-fornecedores` with authenticated RLS-scoped saved quote items and saved supplier contacts; construct price-free emails server-side and send suppliers separately so internal prices and recipient lists are not shared.
 - Supplier directory and send dialog share `src/lib/supplier-emails.ts`; keep contacts in the existing company-owned supplier rows to avoid duplicate supplier registries.
+
+- Customer portal media is enriched server-side only from the verified-email report’s authorized company/order IDs; sign stored media references, exclude unpublished follow-up files and mismatched signature paths, and never accept caller-supplied scopes.

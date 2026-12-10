@@ -8,6 +8,8 @@ export interface CustomerOrder {
   data_assinatura_entrega?: string | null; tempo_estimado?: string | null; delivery_method?: string | null;
   laudo_tecnico?: string | null; laudo_tecnico_en?: string | null; descricao_problema?: string | null;
   solucao_proposta?: string | null; empresa_id?: string | null;
+  media?: {kind:'photo'|'video';url:string;caption:string;source:string}[];
+  delivery?: {photo_url:string|null;signature_url:string|null;signed_at:string|null;delivered_at:string|null};
 }
 export const CUSTOMER_STATUSES = ['in_progress','awaiting_approval','waiting_delivery','waiting_shipping','waiting_pickup','delivered','rejected'] as const;
 export type CustomerStatus = typeof CUSTOMER_STATUSES[number];

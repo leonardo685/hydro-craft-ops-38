@@ -56,3 +56,9 @@
 - [x] Add quote action to select parts, suppliers and contact emails; send separate emails with descriptions and quantities only.
 - [x] Verify selection/privacy rules, email endpoint rejects unauthenticated requests, and supplier route remains protected in preview.
 - [ ] (blocked: no signed-in test session available for this external Supabase) Verify supplier directory and real email receipt end to end with the owner.
+
+## Customer portal media and delivery evidence
+- [x] Load company/customer-authorized photos, test videos and published follow-up media with temporary URLs.
+- [x] Show photos, videos, delivery photo, signature and separate dates in the portal order details.
+- [x] Test customer/company isolation and the order display; deploy and check portal sign-in.
+- [ ] (blocked: no signed-in customer test session available for this external Supabase) Verify real customer photos, video playback and signature loading in the authenticated portal.
