@@ -33,14 +33,18 @@ export function explicitPOGroupQuotes<T extends POGroupQuote>(current: T, quotes
     quote.po_grupo_id === current.po_grupo_id && sameCustomer(current, quote) && samePO(current, quote));
 }
 
-/** Builds the exact rows to update. Single-order editing always detaches the current quote. */
+/** Builds P.O. updates and separate group-only updates for quotes the user unchecked. */
 export function planPOUpdate<T extends POGroupQuote>(current: T, candidates: T[], selectedIds: string[], scope: 'all' | 'single') {
   const selected = scope === 'all' ? candidates.filter(quote => quote.id !== current.id && selectedIds.includes(quote.id)) : [];
   const targets = [current, ...selected];
   const groupId = scope === 'all' && targets.length > 1 ? current.po_grupo_id || crypto.randomUUID() : null;
+  const quotesToDetach = scope === 'all' && current.po_grupo_id
+    ? candidates.filter(quote => quote.po_grupo_id === current.po_grupo_id && !selectedIds.includes(quote.id))
+    : [];
   return {
     groupId,
     detached: scope === 'single' && Boolean(current.po_grupo_id),
     targets: targets.map(quote => ({ ...quote, po_grupo_id: groupId })),
+    quotesToDetach: quotesToDetach.map(quote => ({ ...quote, po_grupo_id: null })),
   };
 }

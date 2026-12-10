@@ -92,6 +92,11 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
         }).eq("id", alvo.id).eq("empresa_id", empresaId);
         if (error) throw error;
       }
+      for (const alvo of plan.quotesToDetach) {
+        const { error } = await supabase.from("orcamentos").update({ po_grupo_id: null })
+          .eq("id", alvo.id).eq("empresa_id", empresaId);
+        if (error) throw error;
+      }
       toast({
         title: en ? "P.O. updated" : "P.O. atualizado",
         description: escopo === 'single' && plan.detached
