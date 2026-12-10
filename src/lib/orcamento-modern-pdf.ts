@@ -6,7 +6,7 @@ import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import { addLogoToPDF } from "@/lib/pdf-logo-utils";
 import { translateTerm } from "@/i18n/dynamicTerms";
-import { invoiceDeliveryPhotos, invoiceDeliveryOrders, type DeliveryOrder } from "@/lib/invoice-delivery-photos";
+import { invoiceDeliveryPhotos, invoiceDeliveryRecords, invoiceSignedDeliveryOrders, type DeliveryOrder } from "@/lib/invoice-delivery-photos";
 import { deliverySignatureURL } from '@/lib/delivery-signature';
 import { showsClientTaxId, showsOrderReference, usesShippingOrder } from "@/lib/company-features";
 
@@ -515,7 +515,7 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
 
   // ============ FOTOS ============
   const deliveryOrders = isMec && isInvoice ? await buscarOrdensEntrega(o, p.empresa) : [];
-  const signedOrders = deliveryOrders.filter(order => order.assinatura_entrega_path);
+  const signedOrders = invoiceSignedDeliveryOrders(deliveryOrders, o, p.empresa);
   const deliveryPhotos = invoiceDeliveryPhotos(deliveryOrders.filter(order => !order.assinatura_entrega_path), o, p.empresa);
   const photoGroups = [
     { photos: p.fotos, title: T.photos, subtitle: T.photosSub },
@@ -558,8 +558,9 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
   for (const order of signedOrders) {
     if (!order.assinatura_entrega_path) continue;
     const signature = await loadImage(await deliverySignatureURL(order.assinatura_entrega_path));
-    const photo = order.documento_entrega_url ? await loadImage(order.documento_entrega_url) : null;
-    if (!signature || (order.documento_entrega_url && !photo)) throw new Error('Could not load signed delivery record');
+    const includePhoto = order.status === 'finalizada' && Boolean(order.documento_entrega_url);
+    const photo = includePhoto && order.documento_entrega_url ? await loadImage(order.documento_entrega_url) : null;
+    if (!signature || (includePhoto && !photo)) throw new Error('Could not load signed delivery record');
     y = await newPage(T.deliveredPhotos);
     doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...DARK);
     doc.text(T.deliveredPhotos, M, y + 4);
@@ -711,7 +712,7 @@ async function buscarOrdensEntrega(o: any, empresa: any) {
     if (reference.error) throw reference.error;
     orders.push(...(reference.data || []));
   }
-  return invoiceDeliveryOrders(orders, o, empresa);
+  return invoiceDeliveryRecords(orders, o, empresa);
 }
 
 /** Localiza o PDF do P.O. salvo na aprovação (registrado na descrição do orçamento). */

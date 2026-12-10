@@ -1,7 +1,8 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CustomerLink } from '@/components/customers/CustomerLink';
 import { preparePDFPrint } from '@/lib/print-pdf';
-import { Printer } from 'lucide-react';
+import { deliverySignatureURL } from '@/lib/delivery-signature';
+import { CheckCircle2, Printer } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -37,11 +38,27 @@ const VisualizarOrdemServico = () => {
   const [documentos, setDocumentos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [prazoEntrega, setPrazoEntrega] = useState<string>("");
+  const [assinaturaUrl, setAssinaturaUrl] = useState<string | null>(null);
   useEffect(() => {
     if (id) {
       carregarOrdemServico();
     }
   }, [id]);
+  useEffect(() => {
+    let active = true;
+    setAssinaturaUrl(null);
+    if (ordem?.assinatura_entrega_path) {
+      deliverySignatureURL(ordem.assinatura_entrega_path)
+        .then(url => { if (active) setAssinaturaUrl(url); })
+        .catch(error => console.error('Erro ao carregar assinatura da entrega:', error));
+    }
+    return () => { active = false; };
+  }, [ordem?.assinatura_entrega_path]);
+  useEffect(() => {
+    if (loading || !ordem?.assinatura_entrega_path || window.location.hash !== '#customer-signature') return;
+    const frame = requestAnimationFrame(() => document.getElementById('customer-signature')?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(frame);
+  }, [loading, ordem?.id, ordem?.assinatura_entrega_path]);
   const carregarOrdemServico = async () => {
     try {
       // Primeiro, tentar buscar pelo ID direto (quando vem de /visualizar-ordem-servico/:id)
@@ -540,6 +557,31 @@ const VisualizarOrdemServico = () => {
             </div>
           </CardContent>
         </Card>
+
+        {!hasFiscalBilling(empresaAtual?.nome) && ordem.assinatura_entrega_path && <Card id="customer-signature">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-success" />
+              {language === 'en' ? 'Customer signature' : 'Assinatura do cliente'}
+            </CardTitle>
+            <CardDescription>
+              {language === 'en' ? 'Signature received and saved on this Work Order.' : 'Assinatura recebida e salva nesta ordem de serviço.'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {ordem.data_assinatura_entrega && <p className="text-sm text-muted-foreground">
+              {language === 'en' ? 'Signed on' : 'Assinado em'}: {new Date(ordem.data_assinatura_entrega).toLocaleString(language === 'en' ? 'en-US' : 'pt-BR', { timeZone: 'America/Chicago' })}
+            </p>}
+            <p className="text-sm text-muted-foreground">
+              {language === 'en'
+                ? 'This signature is included on the final delivery page of the corresponding invoice.'
+                : 'Esta assinatura é incluída na página final de entrega do invoice correspondente.'}
+            </p>
+            {assinaturaUrl ? <a href={assinaturaUrl} target="_blank" rel="noreferrer" title={language === 'en' ? 'Open signature full size' : 'Abrir assinatura em tamanho original'}>
+              <img src={assinaturaUrl} alt={language === 'en' ? 'Saved customer signature' : 'Assinatura salva do cliente'} className="w-full max-w-xl aspect-[5/2] rounded-md border bg-[hsl(var(--signature-paper))] object-contain" />
+            </a> : <p className="text-sm text-muted-foreground">{t('visualizarOrdem.loading')}</p>}
+          </CardContent>
+        </Card>}
 
         {/* Fotos da Chegada do Equipamento */}
         {fotos.length > 0 && <Card>

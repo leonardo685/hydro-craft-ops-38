@@ -27,7 +27,8 @@ export function invoiceDeliveryPhotos(
     });
 }
 
-export function invoiceDeliveryOrders(
+/** Company- and quote-scoped delivery records, before applying photo/signature readiness rules. */
+export function invoiceDeliveryRecords(
   orders: DeliveryOrder[],
   quote: { id?: string; orcamento_id?: string; ordem_servico_id?: string; ordem_referencia?: string },
   company: { id: string; nome: string },
@@ -42,5 +43,23 @@ export function invoiceDeliveryOrders(
     const references = scoped.filter(order => order.numero_ordem === quote.ordem_referencia && !order.orcamento_id);
     if (references.length === 1) linked = references;
   }
-  return linked.filter(order => order.status === 'finalizada');
+  return linked;
+}
+
+/** Delivery photos still require a finalized order. */
+export function invoiceDeliveryOrders(
+  orders: DeliveryOrder[],
+  quote: { id?: string; orcamento_id?: string; ordem_servico_id?: string; ordem_referencia?: string },
+  company: { id: string; nome: string },
+) {
+  return invoiceDeliveryRecords(orders, quote, company).filter(order => order.status === 'finalizada');
+}
+
+/** A saved remote or in-person signature joins its invoice immediately, even before finalization. */
+export function invoiceSignedDeliveryOrders(
+  orders: DeliveryOrder[],
+  quote: { id?: string; orcamento_id?: string; ordem_servico_id?: string; ordem_referencia?: string },
+  company: { id: string; nome: string },
+) {
+  return invoiceDeliveryRecords(orders, quote, company).filter(order => order.assinatura_entrega_path);
 }

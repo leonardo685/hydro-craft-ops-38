@@ -1,5 +1,10 @@
 # Current tasks
 
+## Remote signature visibility and invoice link — MEC HYDRO USA
+- [x] Show received remote signatures on Commercial cards and open the signed service order.
+- [x] Display the saved signature and date on the order, with confirmation of its invoice link.
+- [x] Verify that the same remotely saved signature joins the invoice immediately, while delivery photos still require finalization.
+
 ## Financial dashboard improvements
 - [x] Add actual cash, open receivables, overdue amounts, upcoming payments and a 30-day projection.
 - [x] Add profit comparison, discounted sales metrics and sales by customer.
@@ -20,10 +25,10 @@
 
 ## Customer hub and customer portal
 - [x] Explain secure email-link delivery signing for a customer who forgot to sign; keep signature timestamp separate from delivery date.
-- [ ] Add searchable customer directory, editing and customer-scoped order history with status filters.
-- [ ] Add customer-facing PDF order report and customer links on service orders.
-- [ ] Add revocable customer-only login access without employee company membership.
-- [ ] Test status, ownership, PDF and portal access; verify preview and commit.
+- [x] Add searchable customer directory, editing and customer-scoped order history with status filters.
+- [x] Add customer-facing PDF order report and customer links on service orders.
+- [x] Add revocable customer-only login access without employee company membership.
+- [x] Test status, ownership, PDF and portal access; verify preview and commit.
 
 - [x] Add a company-scoped transaction to delete quotes in any status only when no financial records depend on them, while preserving linked service orders.
 - [x] Add visible delete actions and confirmation to Commercial cards and quote editing.

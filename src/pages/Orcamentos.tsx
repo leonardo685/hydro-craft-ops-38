@@ -32,6 +32,7 @@ import { VincularOrdensModal } from "@/components/VincularOrdensModal";
 import { EnviarDocumentoEmailModal } from "@/components/EnviarDocumentoEmailModal";
 import { EditarPOModal } from "@/components/EditarPOModal";
 import { EmailSentBadge } from "@/components/EmailSentBadge";
+import { DeliverySignatureBadges } from "@/components/DeliverySignatureBadges";
 import { PagamentoStripeModal } from "@/components/PagamentoStripeModal";
 import jsPDF from "jspdf";
 import { applyMinimalPdfStyle, setPdfGridMode } from "@/lib/pdf-minimal";
@@ -278,6 +279,8 @@ export default function Orcamentos() {
           status,
           documento_entrega_url,
           data_documento_entrega,
+          assinatura_entrega_path,
+          data_assinatura_entrega,
           recebimentos:recebimento_id (
             numero_ordem
           )
@@ -297,6 +300,8 @@ export default function Orcamentos() {
             numero_ordem: ordem.recebimentos?.numero_ordem || ordem.numero_ordem,
             status: ordem.status,
             data_documento_entrega: ordem.data_documento_entrega,
+            assinatura_entrega_path: ordem.assinatura_entrega_path,
+            data_assinatura_entrega: ordem.data_assinatura_entrega,
             entregue: !!(ordem as any).documento_entrega_url || !!(ordem as any).data_documento_entrega
           });
         }
@@ -2656,6 +2661,7 @@ export default function Orcamentos() {
                             {getStatusText(item.status)}
                           </Badge>
                           {isUSCompany && <EmailSentBadge quote={item} language={language} />}
+                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} language={language} />}
                           {item.ordens_vinculadas && item.ordens_vinculadas.length > 0 && (
                             item.ordens_vinculadas.map((ordem: any) => (
                               <Badge key={ordem.id} variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800">
@@ -2782,6 +2788,7 @@ export default function Orcamentos() {
                             {getStatusText(item.status)}
                           </Badge>
                           {isUSCompany && <EmailSentBadge quote={item} language={language} />}
+                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} language={language} />}
                           {item.ordens_vinculadas && item.ordens_vinculadas.length > 0 && (
                             item.ordens_vinculadas.map((ordem: any) => (
                               <Badge key={ordem.id} variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800">
@@ -2907,6 +2914,7 @@ export default function Orcamentos() {
                             </Badge>
                           )}
                           {isUSCompany && <EmailSentBadge quote={item} language={language} />}
+                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} language={language} />}
                           {item.ordens_vinculadas && item.ordens_vinculadas.length > 0 && (
                             item.ordens_vinculadas.map((ordem: any) => (
                               <Badge key={ordem.id} variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800">
