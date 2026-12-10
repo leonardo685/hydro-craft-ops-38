@@ -50,3 +50,8 @@
 - [x] Add notification history, duplicate prevention and failed-notification retry.
 - [x] Allow the public QR client to load published updates/media and place Service Updates below Equipment in production.
 - [ ] (blocked: no signed-in test session on this Supabase) Validate creation, activation, publication, public tracking, emails and service completion end to end.
+
+## Supplier directory and quote parts email
+- [ ] Add supplier directory, creation/editing and multiple saved contact emails.
+- [ ] Add quote action to select parts, suppliers and contact emails; send separate emails with descriptions and quantities only.
+- [ ] Verify selection/privacy rules, email endpoint and preview; real email delivery requires signed-in user confirmation.

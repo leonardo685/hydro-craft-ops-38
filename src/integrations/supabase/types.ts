@@ -1374,6 +1374,7 @@ export type Database = {
           created_at: string
           email: string | null
           email_cotacao: string | null
+          emails_adicionais: string[]
           empresa_id: string | null
           endereco: string | null
           estado: string | null
@@ -1398,6 +1399,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           email_cotacao?: string | null
+          emails_adicionais?: string[]
           empresa_id?: string | null
           endereco?: string | null
           estado?: string | null
@@ -1421,6 +1423,7 @@ export type Database = {
           created_at?: string
           email?: string | null
           email_cotacao?: string | null
+          emails_adicionais?: string[]
           empresa_id?: string | null
           endereco?: string | null
           estado?: string | null

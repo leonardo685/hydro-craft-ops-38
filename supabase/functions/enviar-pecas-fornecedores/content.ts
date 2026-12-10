@@ -1,0 +1,7 @@
+export const esc = (value: string) => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
+export function savedEmails(s: {email?:string|null;email_cotacao?:string|null;emails_adicionais?:string[]|null}) {
+  return [...new Set([s.email,s.email_cotacao,...(s.emails_adicionais||[])].filter((v):v is string=>!!v).map(v=>v.trim().toLowerCase()))];
+}
+export function partsEmail(parts: {descricao:string;codigo?:string|null;quantidade:number;[key:string]:unknown}[], note:string, english:boolean) {
+  return `<div style="font-family:Arial,sans-serif"><h2>${english?'Request for parts quotation':'Solicitação de cotação de peças'}</h2><p>${english?'Please provide pricing and availability for the following parts:':'Por favor, informe preço e disponibilidade das seguintes peças:'}</p><table cellpadding="8" style="border-collapse:collapse" border="1"><tr><th>${english?'Description':'Descrição'}</th><th>${english?'Code':'Código'}</th><th>${english?'Quantity':'Quantidade'}</th></tr>${parts.map(p=>`<tr><td>${esc(p.descricao)}</td><td>${esc(p.codigo||'—')}</td><td>${p.quantidade}</td></tr>`).join('')}</table>${note?`<p style="white-space:pre-wrap">${esc(note)}</p>`:''}</div>`;
+}

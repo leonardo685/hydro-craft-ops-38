@@ -1,0 +1,1 @@
+ALTER TABLE public.fornecedores ADD COLUMN IF NOT EXISTS emails_adicionais text[] NOT NULL DEFAULT '{}';
