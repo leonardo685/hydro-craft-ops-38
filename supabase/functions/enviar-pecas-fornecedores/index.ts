@@ -1,5 +1,5 @@
-import { createClient } from 'npm:@supabase/supabase-js@2';
-import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2.120.0/cors';
 import { z } from 'npm:zod@3';
 import { sendSmtp } from '../_shared/smtp.ts';
 import { partsEmail, savedEmails, esc } from './content.ts';

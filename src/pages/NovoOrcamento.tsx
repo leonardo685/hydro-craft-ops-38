@@ -34,6 +34,7 @@ import { translations } from "@/i18n/translations";
 import { translateTerm } from "@/i18n/dynamicTerms";
 import { AprovarOrcamentoModal } from "@/components/AprovarOrcamentoModal";
 import { VincularOrdensModal } from "@/components/VincularOrdensModal";
+import { EnviarPecasFornecedoresModal } from "@/components/EnviarPecasFornecedoresModal";
 import { EnviarDocumentoEmailModal } from "@/components/EnviarDocumentoEmailModal";
 import { EmailSentBadge } from "@/components/EmailSentBadge";
 import { PrecificacaoModal } from "@/components/PrecificacaoModal";
@@ -117,6 +118,7 @@ export default function NovoOrcamento() {
   // ===== Ações rápidas no topo da página (mesmos botões dos cards do Comercial) =====
   const [showVincularModalTop, setShowVincularModalTop] = useState(false);
   const [showAprovarModalTop, setShowAprovarModalTop] = useState(false);
+  const [showSupplierModalTop, setShowSupplierModalTop] = useState(false);
   const [showEmailModalTop, setShowEmailModalTop] = useState(false);
   const [showPrecificacaoModalTop, setShowPrecificacaoModalTop] = useState(false);
   const [copiandoTop, setCopiandoTop] = useState(false);
@@ -3666,6 +3668,7 @@ export default function NovoOrcamento() {
               >
                 <DollarSign className="h-4 w-4" />
               </Button>
+              <Button variant="outline" size="sm" onClick={() => setShowSupplierModalTop(true)} title={language === 'en' ? 'Send saved parts to suppliers' : 'Enviar peças salvas aos fornecedores'} aria-label={language === 'en' ? 'Send saved parts to suppliers' : 'Enviar peças salvas aos fornecedores'}><Package className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : 'Peças'}</Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -4759,6 +4762,7 @@ export default function NovoOrcamento() {
             orcamento={orcamentoAtual}
             onSuccess={() => {}}
           />
+          {showSupplierModalTop && <EnviarPecasFornecedoresModal quote={orcamentoAtual} language={language} onClose={() => setShowSupplierModalTop(false)} />}
           <EnviarDocumentoEmailModal
             open={showEmailModalTop}
             onOpenChange={setShowEmailModalTop}

@@ -63,6 +63,7 @@ export function AppSidebar() {
   const { empresaAtual, empresas } = useEmpresa();
 
   const menuItems = [
+    { title: language === 'en' ? 'Suppliers' : 'Fornecedores', url: '/suppliers', icon: Building2, permission: 'cadastros' },
     {
       title: language === 'en' ? 'Customers' : 'Clientes',
       url: '/customers',

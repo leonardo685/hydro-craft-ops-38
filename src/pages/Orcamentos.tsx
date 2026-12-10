@@ -29,6 +29,7 @@ import { useNavigate } from "react-router-dom";
 import { AprovarOrcamentoModal } from "@/components/AprovarOrcamentoModal";
 import { PrecificacaoModal } from "@/components/PrecificacaoModal";
 import { VincularOrdensModal } from "@/components/VincularOrdensModal";
+import { EnviarPecasFornecedoresModal } from "@/components/EnviarPecasFornecedoresModal";
 import { EnviarDocumentoEmailModal } from "@/components/EnviarDocumentoEmailModal";
 import { EditarPOModal } from "@/components/EditarPOModal";
 import { EmailSentBadge } from "@/components/EmailSentBadge";
@@ -425,6 +426,7 @@ export default function Orcamentos() {
     setShowPagamentoModal(true);
   };
 
+  const [supplierQuote, setSupplierQuote] = useState<any>(null);
   const [emailQuote, setEmailQuote] = useState<any>(null);
   const [poQuote, setPoQuote] = useState<any>(null);
   const [entregaQuote, setEntregaQuote] = useState<any>(null);
@@ -2720,6 +2722,7 @@ export default function Orcamentos() {
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
+                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'} aria-label={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : 'Peças'}</Button>
                         <Button
                           variant="outline"
                           size="sm"
@@ -2857,6 +2860,7 @@ export default function Orcamentos() {
                             <Truck className="h-4 w-4" />
                           </Button>
                         )}
+                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'} aria-label={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : 'Peças'}</Button>
                         <Button
                           variant="outline"
                           size="sm"
@@ -3020,6 +3024,7 @@ export default function Orcamentos() {
                         >
                           <DollarSign className="h-4 w-4" />
                         </Button>
+                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'} aria-label={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : 'Peças'}</Button>
                         <Button
                           variant="outline"
                           size="sm"
@@ -3200,6 +3205,8 @@ export default function Orcamentos() {
       />
 
       <EditarPOModal open={!!poQuote} onOpenChange={(o) => { if (!o) setPoQuote(null); }} orcamento={poQuote} empresaId={empresaAtual?.id} language={language} onSaved={carregarOrcamentos} />
+
+      {supplierQuote && <EnviarPecasFornecedoresModal key={supplierQuote.id} quote={supplierQuote} language={language} onClose={() => setSupplierQuote(null)} />}
 
       <EnviarDocumentoEmailModal
         open={!!emailQuote}

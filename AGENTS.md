@@ -25,3 +25,6 @@
 - Customer open-invoice statements reuse `src/lib/open-invoices.ts`, matching Commercial's To Be Received rule (finalized, invoice entry not paid) so totals agree.
 - Keep customer statement PDF generation in `src/lib/open-invoices-pdf.ts`; use only a uniquely linked company-scoped order's recorded delivery date, never approval or signature dates, to avoid falsely reporting delivery.
 - Keep dashboard cash, forecast and customer-sales calculations in `src/lib/dashboard-finance.ts`, using DFC bank-balance rules and `quoteCardValues`, so dashboard totals match finance and Commercial.
+
+- Supplier parts requests use `enviar-pecas-fornecedores` with authenticated RLS-scoped saved quote items and saved supplier contacts; construct price-free emails server-side and send suppliers separately so internal prices and recipient lists are not shared.
+- Supplier directory and send dialog share `src/lib/supplier-emails.ts`; keep contacts in the existing company-owned supplier rows to avoid duplicate supplier registries.
