@@ -1,5 +1,10 @@
 # Current tasks
 
+## Quote zeroing fix, invoice PDF layout, and example customer portal login
+- [x] Identify root cause of quote 0069/26 price zeroing and protect quote editing/saving from stale state, duplicate clicks, and accidental zeroing.
+- [x] Move parts list back to Technical Scope in modern quote/invoice PDFs so price appears first, showing unit price + quantity before total only when quantity > 1.
+- [x] Activate example customer portal login for bruno.forte@mechydro.com (Optimus Steel).
+
 ## Remote signature visibility and invoice link — MEC HYDRO USA
 - [x] Show received remote signatures on Commercial cards and open the signed service order.
 - [x] Display the saved signature and date on the order, with confirmation of its invoice link.

@@ -25,7 +25,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     rod: "HASTE: DIÂM. x COMPR.", connA: "CONEXÃO A", connB: "CONEXÃO B",
     temperature: "TEMPERATURA", fluid: "FLUIDO", power: "POTÊNCIA",
     parts: "PEÇAS NECESSÁRIAS", partsUsed: "PEÇAS UTILIZADAS", services: "SERVIÇOS", machining: "USINAGEM", qty: "QTD",
-    unitValue: "VALOR UNIT.", lineTotal: "TOTAL", partsTotal: "TOTAL DE PEÇAS",
+    unitValue: "VALOR UNIT.", unitPrice: "PREÇO UNITÁRIO", quantity: "QUANTIDADE", lineTotal: "TOTAL", partsTotal: "TOTAL DE PEÇAS",
     photos: "Condição do equipamento", photosSub: "Registro fotográfico do equipamento",
     photoRecord: "REGISTRO FOTOGRÁFICO", defaultTitle: "Reforma / Manutenção",
     deliveredPhotos: "Equipamento entregue", deliveredPhotosSub: "Registro fotográfico da entrega",
@@ -42,7 +42,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     rod: "ROD DIA. x LENGTH", connA: "CONNECTION A", connB: "CONNECTION B",
     temperature: "TEMPERATURE", fluid: "FLUID", power: "POWER",
     parts: "REQUIRED PARTS", partsUsed: "PARTS USED", services: "SERVICES", machining: "MACHINING", qty: "QTY",
-    unitValue: "UNIT VALUE", lineTotal: "TOTAL", partsTotal: "PARTS TOTAL",
+    unitValue: "UNIT VALUE", unitPrice: "UNIT PRICE", quantity: "QUANTITY", lineTotal: "TOTAL", partsTotal: "PARTS TOTAL",
     photos: "Equipment condition", photosSub: "Photographic record of the equipment",
     photoRecord: "PHOTO RECORD", defaultTitle: "Repair / Maintenance",
     deliveredPhotos: "Delivered equipment", deliveredPhotosSub: "Delivery photo record",
@@ -59,7 +59,7 @@ const TXT: Record<Lang, Record<string, string>> = {
     rod: "VÁSTAGO: DIÁM. x LONG.", connA: "CONEXIÓN A", connB: "CONEXIÓN B",
     temperature: "TEMPERATURA", fluid: "FLUIDO", power: "POTENCIA",
     parts: "PIEZAS NECESARIAS", partsUsed: "PIEZAS UTILIZADAS", services: "SERVICIOS", machining: "MECANIZADO", qty: "CANT.",
-    unitValue: "VALOR UNIT.", lineTotal: "TOTAL", partsTotal: "TOTAL DE PIEZAS",
+    unitValue: "VALOR UNIT.", unitPrice: "PRECIO UNITARIO", quantity: "CANTIDAD", lineTotal: "TOTAL", partsTotal: "TOTAL DE PIEZAS",
     photos: "Condición del equipo", photosSub: "Registro fotográfico del equipo",
     photoRecord: "REGISTRO FOTOGRÁFICO", defaultTitle: "Reparación / Mantenimiento",
     deliveredPhotos: "Equipo entregado", deliveredPhotosSub: "Registro fotográfico de la entrega",
@@ -151,6 +151,29 @@ export function pecasMostramValores(itens: any[], mostrarValoresPecas: unknown):
   if (mostrarValoresPecas === false) return false;
   if (Boolean(mostrarValoresPecas)) return true;
   return (itens || []).some((i) => i?.tipo === "peca" && (Number(i.valorUnitario ?? i.valor_unitario ?? 0) || 0) > 0);
+}
+
+export interface MultiQuantityBreakdown {
+  quantity: number;
+  unitPrice: number;
+  description: string;
+}
+
+/** Só mostra quantidade e preço unitário antes do total quando há um único item com quantidade > 1 (ex.: 2 cilindros). */
+export function multiQuantityPriceBreakdown(
+  itens: any[] | undefined,
+  totalAmount: number,
+): MultiQuantityBreakdown | null {
+  const list = itens || [];
+  const priced = list.filter((i) => (Number(i?.valorUnitario ?? i?.valor_unitario ?? 0) || 0) > 0);
+  const target = priced.length === 1 ? priced[0] : priced.length === 0 && list.length === 1 ? list[0] : null;
+  if (!target) return null;
+  const quantity = Number(target.quantidade ?? 1);
+  if (!Number.isFinite(quantity) || quantity <= 1) return null;
+  const rawUnit = Number(target.valorUnitario ?? target.valor_unitario ?? 0) || 0;
+  const unitPrice = totalAmount > 0 ? totalAmount / quantity : rawUnit;
+  if (!(unitPrice > 0)) return null;
+  return { quantity, unitPrice, description: String(target.descricao || "").trim() };
 }
 
 export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
@@ -332,14 +355,24 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
   }
   y += 9; rule(y); y += 10;
 
-  // Peças e quantidades explicam a composição do trabalho antes do preço total.
   const itens = p.itens || [];
-  await lista(T.partsUsed, itens.filter((i) => i.tipo === "peca"), mostraValoresPecas, T.partsUsed);
   await ensure(105, docLabel);
 
   const valorOriginal = Number(o.valor || 0);
   const descontoPct = Math.min(100, Math.max(0, Number(o.desconto_percentual) || 0));
   const subtotal = valorOriginal * (1 - descontoPct / 100);
+  const multiQty = multiQuantityPriceBreakdown(itens, subtotal);
+  if (multiQty) {
+    small(T.unitPrice, M, y, MUTED, true, 7);
+    small(T.quantity, M + 58, y, MUTED, true, 7);
+    y += 5;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(...DARK);
+    doc.text(money(multiQty.unitPrice), M, y);
+    const qtyText = multiQty.description ? `${multiQty.quantity} × ${tr(multiQty.description)}` : String(multiQty.quantity);
+    const qtyLines = doc.splitTextToSize(qtyText, CW - 58);
+    doc.text(qtyLines, M + 58, y);
+    y += Math.max(1, qtyLines.length) * 5 + 5;
+  }
   // Desconto: valor antigo riscado, preto, sem negrito, logo acima do valor em destaque
   const drawOldValue = (yy: number, oldAmount: number) => {
     if (descontoPct <= 0) return;
@@ -432,7 +465,7 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
   // ============ PÁGINA 2: ESCOPO TÉCNICO ============
   const _d = p.dadosTecnicos;
   const temDadosTec = !!_d && [_d.pressaoTrabalho, _d.camisa, _d.curso, _d.hasteComprimento, _d.conexaoA, _d.conexaoB, _d.temperaturaTrabalho, _d.fluidoTrabalho, _d.potencia].some((v) => v && String(v).trim());
-  const temEscopo = !!((p.laudo || "").trim() || (p.findings || "").trim() || temDadosTec || itens.some((i) => ["servico", "usinagem"].includes(i.tipo)));
+  const temEscopo = !!((p.laudo || "").trim() || (p.findings || "").trim() || temDadosTec || itens.some((i) => ["peca", "servico", "usinagem"].includes(i.tipo)));
   if (temEscopo) {
     y = await newPage(scopeLabel);
     doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.setTextColor(...DARK);
@@ -510,6 +543,7 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
     }
   }
 
+  await lista(T.parts, itens.filter((i) => i.tipo === "peca"), mostraValoresPecas);
   await lista(T.services, itens.filter((i) => i.tipo === "servico"));
   await lista(T.machining, itens.filter((i) => i.tipo === "usinagem"));
 

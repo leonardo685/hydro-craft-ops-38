@@ -3,6 +3,7 @@ import { deleteQuote } from '@/lib/delete-quote';
 import { DeleteQuoteButton } from '@/components/DeleteQuoteButton';
 import { Printer } from 'lucide-react';
 import { numeroOrcamentoParaArquivo } from "@/lib/quote-filename";
+import { isStaleQuoteSave, wouldZeroExistingPrice } from "@/lib/quote-save-guard";
 import { hasFiscalBilling, usesStructuredPaymentTerms, parsePaymentTerms, formatPaymentTerms, PAYMENT_TERM_TYPES, type PaymentTermType } from "@/lib/company-features";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,28 +67,36 @@ export default function NovoOrcamento() {
   
   // Ref para controlar se o número já foi gerado (evitar race condition)
   const numeroGeradoRef = useRef(false);
+  const loadedFreshEditIdRef = useRef<string | null>(null);
+  const hydratedEditIdRef = useRef<string | null>(null);
+  const loadedUpdatedAtRef = useRef<string | null>(orcamentoParaEdicao?.updated_at || null);
+  const salvandoOrcamentoRef = useRef(false);
+  const [salvandoOrcamento, setSalvandoOrcamento] = useState(false);
 
   // Trigger para re-executar carregarDados após fetch via editId
   const [editFetchTick, setEditFetchTick] = useState(0);
+  const targetEditId = editId || orcamentoParaEdicao?.id || null;
   
   // Atualizar ref apenas quando receber novo orçamento
   useEffect(() => {
-    if (orcamentoParaEdicao) {
+    if (orcamentoParaEdicao && loadedFreshEditIdRef.current !== orcamentoParaEdicao.id) {
       orcamentoRef.current = orcamentoParaEdicao;
+      loadedUpdatedAtRef.current = orcamentoParaEdicao.updated_at || null;
       numeroGeradoRef.current = true; // Número já definido pelo orçamento existente
     }
   }, [orcamentoParaEdicao]);
 
-  // Fallback: se chegou /orcamentos/novo?editId=XXX sem state, buscar do banco
+  // Sempre buscar a versão mais recente do orçamento no banco ao editar (evita sobrescrever com state antigo)
   useEffect(() => {
-    if (!editId) return;
-    if (orcamentoRef.current?.id === editId) return;
+    if (!targetEditId || !empresaAtual?.id) return;
+    if (loadedFreshEditIdRef.current === targetEditId) return;
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase
         .from('orcamentos')
         .select('*')
-        .eq('id', editId)
+        .eq('id', targetEditId)
+        .eq('empresa_id', empresaAtual.id)
         .maybeSingle();
       if (error) {
         console.error('Erro ao buscar orçamento para edição:', error);
@@ -95,12 +104,15 @@ export default function NovoOrcamento() {
       }
       if (!cancelled && data) {
         orcamentoRef.current = data;
+        loadedFreshEditIdRef.current = targetEditId;
+        hydratedEditIdRef.current = null;
+        loadedUpdatedAtRef.current = data.updated_at || null;
         numeroGeradoRef.current = true;
         setEditFetchTick((n) => n + 1);
       }
     })();
     return () => { cancelled = true; };
-  }, [editId]);
+  }, [targetEditId, empresaAtual?.id]);
 
   // ===== Ações rápidas no topo da página (mesmos botões dos cards do Comercial) =====
   const [showVincularModalTop, setShowVincularModalTop] = useState(false);
@@ -523,6 +535,12 @@ export default function NovoOrcamento() {
 
       // Se é edição, carregar dados do orçamento
       if (orcamentoEdicao) {
+        // Não sobrescrever edições em andamento quando a lista de clientes recarrega
+        if (hydratedEditIdRef.current === orcamentoEdicao.id) {
+          return;
+        }
+        hydratedEditIdRef.current = orcamentoEdicao.id;
+        loadedUpdatedAtRef.current = orcamentoEdicao.updated_at || loadedUpdatedAtRef.current;
         console.log('📥 Orçamento recebido para edição:', {
           id: orcamentoEdicao.id,
           numero: orcamentoEdicao.numero,
@@ -1506,6 +1524,7 @@ export default function NovoOrcamento() {
     }
   }, [dadosOrcamento.tag]);
   const salvarOrcamento = async () => {
+    if (salvandoOrcamentoRef.current) return;
     const totalItens = itensAnalise.pecas.length + itensAnalise.servicos.length + itensAnalise.usinagem.length;
     if (!dadosOrcamento.tipoOrdem || !dadosOrcamento.cliente || totalItens === 0) {
       toast({
@@ -1528,6 +1547,8 @@ export default function NovoOrcamento() {
 
     // Usar o valor total editado manualmente pelo usuário
     const valorFinal = informacoesComerciais.valorTotal;
+    salvandoOrcamentoRef.current = true;
+    setSalvandoOrcamento(true);
     
     try {
       // Se é edição (tem ID), verificar se houve alterações antes de salvar revisão
@@ -1540,6 +1561,27 @@ export default function NovoOrcamento() {
           .single();
         
         if (!errorBusca && orcamentoAtual) {
+          if (isStaleQuoteSave(loadedUpdatedAtRef.current, orcamentoAtual.updated_at)) {
+            toast({
+              title: language === 'en' ? 'Quote updated elsewhere' : 'Orçamento alterado em outra tela',
+              description: language === 'en'
+                ? 'This quote was updated after you opened it. Reload the page before saving to avoid overwriting changes.'
+                : 'Este orçamento foi alterado depois que você o abriu. Recarregue a página antes de salvar para não perder alterações.',
+              variant: 'destructive',
+            });
+            return;
+          }
+
+          if (wouldZeroExistingPrice(orcamentoAtual.valor, valorFinal)) {
+            const valorSalvo = Number(orcamentoAtual.valor).toLocaleString(language === 'en' ? 'en-US' : 'pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const msg = language === 'en'
+              ? `This quote currently has a saved price of $${valorSalvo}. Are you sure you want to save it with $0.00?`
+              : `Este orçamento está salvo com o valor de R$ ${valorSalvo}. Tem certeza que deseja salvá-lo com valor 0,00?`;
+            if (!window.confirm(msg)) {
+              return;
+            }
+          }
+
           // Verificar se houve alterações nos campos principais
           const houveAlteracaoCampos = 
             orcamentoAtual.equipamento !== (dadosOrcamento.tag || 'Equipamento não especificado') ||
@@ -1747,6 +1789,8 @@ export default function NovoOrcamento() {
       }
 
       const orcamentoId = data.id;
+      orcamentoRef.current = data;
+      loadedUpdatedAtRef.current = data.updated_at || loadedUpdatedAtRef.current;
       console.log('Orçamento salvo no Supabase:', data);
 
       // Deletar itens existentes se for atualização
@@ -1919,6 +1963,9 @@ export default function NovoOrcamento() {
         description: "Erro inesperado ao salvar orçamento",
         variant: "destructive"
       });
+    } finally {
+      salvandoOrcamentoRef.current = false;
+      setSalvandoOrcamento(false);
     }
   };
   
@@ -4684,7 +4731,7 @@ export default function NovoOrcamento() {
             {t('novoOrcamento.exportPdf')}
           </Button>
           <Button onClick={imprimirPDF} variant="outline" title={language === 'en' ? 'Print' : language === 'es' ? 'Imprimir' : 'Imprimir'}><Printer className="h-4 w-4 mr-2" />{language === 'en' ? 'Print' : 'Imprimir'}</Button>
-          <Button onClick={salvarOrcamento} className="flex items-center gap-2 bg-gradient-primary hover:bg-primary-hover">
+          <Button onClick={salvarOrcamento} disabled={salvandoOrcamento} className="flex items-center gap-2 bg-gradient-primary hover:bg-primary-hover">
             <Save className="h-4 w-4" />
             {t('novoOrcamento.saveQuote')}
           </Button>
