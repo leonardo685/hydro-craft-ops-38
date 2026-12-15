@@ -15,6 +15,7 @@
 - [x] Purchases and paid bills arrive in the reconciliation queue with a suggested category and supplier; re-syncs add nothing twice.
 - [x] QuickBooks panel in Cash Flow → Account Statement; purchases found on both a statement and QuickBooks are recorded once.
 - [x] 7 service tests, 11 app tests, browser check with example data (no writes).
+- [x] "QuickBooks expenses" button on Cash Flow and the Financial Dashboard: connect, Sync now and approve QuickBooks expenses in one window, with the number waiting.
 - [ ] (waiting on the user) Add the Intuit Client ID and Client Secret, register the Redirect URI, then connect; first real sync not exercised.
 
 ## Customer dashboard link, password sign-up and login alerts

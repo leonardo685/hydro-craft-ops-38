@@ -29,6 +29,7 @@ import { buildCashOutlook, calculateCurrentBalance, calculateOperationalPerforma
 import { buildSalesTaxReport } from "@/lib/sales-tax-report";
 import { quoteCardValues } from "@/lib/quote-card-values";
 import { hasFiscalBilling } from "@/lib/company-features";
+import { QuickBooksExpensesButton } from "@/components/QuickBooksExpensesButton";
 
 
 // Custom Tooltip for mini charts
@@ -164,7 +165,7 @@ function CashCard({ title, value, detail, icon: Icon, onClick, alert }: CashCard
 }
 
 export default function Dashboard() {
-  const { lancamentos, loading } = useLancamentosFinanceiros();
+  const { lancamentos, loading, refetch } = useLancamentosFinanceiros();
   const { contas, loading: loadingContas } = useContasBancarias();
   const { categorias } = useCategoriasFinanceiras();
   const { t, language } = useLanguage();
@@ -722,9 +723,12 @@ export default function Dashboard() {
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">{english ? 'Financial Dashboard' : companyUiText("Dashboard Financeiro")}</h1>
-          <p className="text-muted-foreground">{english ? 'Cash, profit, sales and obligations' : companyUiText("Caixa, lucro, vendas e obrigações")}</p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">{english ? 'Financial Dashboard' : companyUiText("Dashboard Financeiro")}</h1>
+            <p className="text-muted-foreground">{english ? 'Cash, profit, sales and obligations' : companyUiText("Caixa, lucro, vendas e obrigações")}</p>
+          </div>
+          <QuickBooksExpensesButton onReconciled={refetch} />
         </div>
 
         <Card>

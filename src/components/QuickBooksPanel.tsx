@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useState} from 'react';
 import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
 import {useSearchParams} from 'react-router-dom';
 import {toast} from 'sonner';
@@ -11,6 +11,8 @@ import {quickbooksCall,quickbooksSyncDue,type QuickBooksStatus} from '@/lib/quic
 
 const RETURNED:Record<string,[boolean,string]>={connected:[true,'QuickBooks connected. Bringing your expenses…'],cancelled:[false,'The QuickBooks connection was cancelled.'],error:[false,'QuickBooks could not be connected. Try again.']};
 const when=(iso:string)=>new Date(iso).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+/** One automatic check per company at a time, even when the panel is shown in two places. */
+const autoSynced=new Map<string,number>();
 const usDay=(d:string)=>`${d.slice(5,7)}/${d.slice(8,10)}/${d.slice(0,4)}`;
 
 /** Connects the company's QuickBooks and brings its expenses into the reconciliation queue; nothing reaches the cash flow from here. */
@@ -18,7 +20,7 @@ export function QuickBooksPanel(){
  const {empresaAtual}=useEmpresa();const empresaId=empresaAtual?.id;
  const enabled=!!empresaId&&supportsQuickBooks(empresaAtual?.nome);
  const client=useQueryClient();const [params,setParams]=useSearchParams();
- const [confirming,setConfirming]=useState(false),[opening,setOpening]=useState(false);const synced=useRef('');
+ const [confirming,setConfirming]=useState(false),[opening,setOpening]=useState(false);
  const status=useQuery({queryKey:['quickbooks-status',empresaId],enabled,queryFn:()=>quickbooksCall<QuickBooksStatus>('status',empresaId!)});
  const refresh=()=>Promise.all([client.invalidateQueries({queryKey:['quickbooks-status',empresaId]}),client.invalidateQueries({queryKey:['extrato-transacoes',empresaId]})]);
  const sync=useMutation({mutationFn:()=>quickbooksCall<{found:number;added:number;skipped:number}>('sync',empresaId!),
@@ -36,8 +38,8 @@ export function QuickBooksPanel(){
  const connection=status.data?.connection,active=connection?.status==='ativa';
  const {mutate:runSync}=sync;
  useEffect(()=>{
-  if(!empresaId||!active||synced.current===empresaId||!quickbooksSyncDue(connection?.ultima_sincronizacao))return;
-  synced.current=empresaId;runSync();
+  if(!empresaId||!active||!quickbooksSyncDue(connection?.ultima_sincronizacao)||Date.now()-(autoSynced.get(empresaId)||0)<60000)return;
+  autoSynced.set(empresaId,Date.now());runSync();
  },[empresaId,active,connection?.ultima_sincronizacao,runSync]);
  if(!enabled)return null;
  const connect=async()=>{
@@ -64,7 +66,7 @@ export function QuickBooksPanel(){
      <Button disabled={busy} onClick={()=>runSync()}>{sync.isPending?'Syncing…':'Sync now'}</Button>
      {confirming?<><Button variant="destructive" disabled={busy} onClick={()=>disconnect.mutate()}>{disconnect.isPending?'Disconnecting…':'Confirm disconnect'}</Button><Button variant="outline" disabled={busy} onClick={()=>setConfirming(false)}>Cancel</Button></>
      :<Button variant="outline" disabled={busy} onClick={()=>setConfirming(true)}>Disconnect</Button>}
-     <p className="text-xs text-muted-foreground">New expenses are also checked when you open this page, at most once an hour.</p>
+     <p className="text-xs text-muted-foreground">New expenses are also checked when you open this, at most once an hour.</p>
     </div></>}
   </CardContent>
  </Card>;

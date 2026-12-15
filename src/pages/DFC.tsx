@@ -38,6 +38,7 @@ import { FileSpreadsheet, Edit, Calculator } from "lucide-react";
 import { UploadExtratoModal } from "@/components/UploadExtratoModal";
 import { StatementReconciliation } from "@/components/StatementReconciliation";
 import { QuickBooksPanel } from "@/components/QuickBooksPanel";
+import { QuickBooksExpensesButton } from "@/components/QuickBooksExpensesButton";
 import { SolverLancamentosModal } from "@/components/SolverLancamentosModal";
 import { ResponsiveContainer, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Bar, Line } from "recharts";
 import { RefreshButton } from "@/components/RefreshButton";
@@ -1297,7 +1298,10 @@ export default function DFC() {
             <h1 className="text-3xl font-bold text-foreground"><CompanyText text={"DFC - Fluxo de Caixa"} /></h1>
             <p className="text-muted-foreground"><CompanyText text={"Demonstração do Fluxo de Caixa com Extrato e Planejamento"} /></p>
           </div>
-          <RefreshButton onRefresh={refetch} />
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <QuickBooksExpensesButton onReconciled={refetch} />
+            <RefreshButton onRefresh={refetch} />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
