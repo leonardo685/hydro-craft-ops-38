@@ -1,5 +1,11 @@
 # Current tasks
 
+## AI check for duplicate incomes — requested 15 Dec
+- [x] "Check duplicate incomes" in Cash Flow: AI reviews all incomes, flags double entries and non-income transfers; removal only after confirmation.
+- [x] One company-scoped operation removes the extra entry and passes payment date and bank match to the entry kept; exercised in a rolled-back trial.
+- [x] AI run on a read-only copy of the real incomes (2 double entries, 23 card payments/transfers flagged); 6 tests.
+- [ ] The owner runs the review in the app and decides what to remove (not viewed in a signed-in browser session).
+
 ## Customer dashboard: comments, quote approval, quote number — requested 15 Dec
 - [x] Dashboard, search and PDF report identify each job by quote number; the internal order number is no longer sent to customers.
 - [x] Customers comment on their own orders; staff read the comments on the customer page; every comment emails the login-alert address.
