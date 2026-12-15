@@ -17,6 +17,7 @@
 - [x] 7 service tests, 11 app tests, browser check with example data (no writes).
 - [x] "QuickBooks expenses" button on Cash Flow and the Financial Dashboard: connect, Sync now and approve QuickBooks expenses in one window, with the number waiting.
 - [x] "Suggest categories with AI" on the reconciliation and QuickBooks approval lists: fills categories for uncategorized lines on click only; real AI reply not exercised (needs a signed-in session).
+- [x] Create a main expense category or subcategory beside each pending line; select it immediately without approving the expense.
 - [ ] (waiting on the user) Add the Intuit Client ID and Client Secret, register the Redirect URI, then connect; first real sync not exercised.
 
 ## Customer dashboard link, password sign-up and login alerts

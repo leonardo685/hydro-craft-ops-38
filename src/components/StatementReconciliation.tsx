@@ -6,15 +6,19 @@ import {Card,CardContent,CardDescription,CardHeader,CardTitle} from '@/component
 import {Button} from '@/components/ui/button';
 import {Checkbox} from '@/components/ui/checkbox';
 import {Badge} from '@/components/ui/badge';
+import {Dialog,DialogContent,DialogDescription,DialogFooter,DialogHeader,DialogTitle} from '@/components/ui/dialog';
+import {Input} from '@/components/ui/input';
+import {Label} from '@/components/ui/label';
 import {supabase} from '@/integrations/supabase/client';
 import {useEmpresa} from '@/contexts/EmpresaContext';
+import type {CategoriaFinanceira} from '@/hooks/use-categorias-financeiras';
 import {supportsStatementReconciliation} from '@/lib/company-features';
 import {statementMatches,type LedgerEntry} from '@/lib/statement-review';
 import {QUICKBOOKS,quickbooksPairs} from '@/lib/quickbooks';
 
 type Line={id:string;conta_bancaria:string;origem:string;data:string;descricao:string;valor:number;tipo:string;transferencia:boolean;categoria_id:string|null;fornecedor_cliente:string|null;status:string;lancamento_id:string|null;categoria_origem:string|null};
 type Edit={categoryId?:string;contact?:string;matchId?:string};
-type Props={categorias:{id:string;codigo:string;nome:string;classificacao:string}[];onReconciled:()=>void;/** Shows only QuickBooks expenses and words the action as an approval. */quickbooksOnly?:boolean};
+type Props={categorias:CategoriaFinanceira[];onReconciled:()=>void;onCategoriesChanged?:()=>void;/** Shows only QuickBooks expenses and words the action as an approval. */quickbooksOnly?:boolean};
 const VIEWS=[['pendente','To reconcile'],['conciliado','Reconciled'],['ignorado','Ignored']] as const;
 const field='h-9 rounded-md border border-input bg-background px-2 text-sm';
 const dollars=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
@@ -25,7 +29,7 @@ async function all<T>(page:(from:number,to:number)=>PromiseLike<{data:T[]|null;e
 }
 
 /** Saved bank-statement lines stay here, outside the cash flow, until each one is reconciled, matched or ignored. */
-export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=false}:Props){
+export function StatementReconciliation({categorias,onReconciled,onCategoriesChanged,quickbooksOnly=false}:Props){
  const {empresaAtual}=useEmpresa();const empresaId=empresaAtual?.id;
  const enabled=!!empresaId&&supportsStatementReconciliation(empresaAtual?.nome);
  const client=useQueryClient();const [params,setParams]=useSearchParams();
@@ -33,6 +37,9 @@ export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=
  const account=params.get('stmtAccount')||'',search=params.get('stmtQ')||'';
  const setParam=(key:string,value:string)=>setParams(prev=>{const next=new URLSearchParams(prev);if(value)next.set(key,value);else next.delete(key);return next;},{replace:true});
  const [edits,setEdits]=useState<Record<string,Edit>>({}),[picked,setPicked]=useState<Set<string>>(new Set()),[limit,setLimit]=useState(100),[busy,setBusy]=useState(false),[thinking,setThinking]=useState('');
+ const [createdCategories,setCreatedCategories]=useState<CategoriaFinanceira[]>([]),[categoryLine,setCategoryLine]=useState<Line|null>(null);
+ const [categoryName,setCategoryName]=useState(''),[categoryParent,setCategoryParent]=useState(''),[creatingCategory,setCreatingCategory]=useState(false);
+ const options=useMemo(()=>{const byId=new Map<string,CategoriaFinanceira>();for(const c of [...categorias,...createdCategories])byId.set(c.id,c);return [...byId.values()].sort((a,b)=>a.codigo.localeCompare(b.codigo,undefined,{numeric:true}));},[categorias,createdCategories]);
  const lines=useQuery({queryKey:['extrato-transacoes',empresaId],enabled,queryFn:()=>all<Line>((from,to)=>supabase.from('extrato_transacoes').select('id,conta_bancaria,origem,data,descricao,valor,tipo,transferencia,categoria_id,fornecedor_cliente,status,lancamento_id,categoria_origem').eq('empresa_id',empresaId!).order('data').order('id').range(from,to))});
  const ledger=useQuery({queryKey:['extrato-lancamentos',empresaId],enabled,queryFn:()=>all<LedgerEntry>((from,to)=>supabase.from('lancamentos_financeiros').select('id,tipo,descricao,valor,data_realizada,data_esperada').eq('empresa_id',empresaId!).order('id').range(from,to))});
  const data=useMemo(()=>lines.data||[],[lines.data]);
@@ -46,7 +53,7 @@ export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=
  if(!enabled||(!quickbooksOnly&&!lines.isLoading&&!lines.isError&&!data.length))return null;
  // A statement line with no choice yet borrows the category and supplier of the same purchase in QuickBooks.
  const twin=(l:Line)=>l.origem===QUICKBOOKS?undefined:byId.get(pairs.partner.get(l.id)||'');
- const value=(l:Line)=>{const q=twin(l),sameKind=!!q&&categorias.some(c=>c.id===q.categoria_id&&c.classificacao===l.tipo);return {categoryId:edits[l.id]?.categoryId??l.categoria_id??(sameKind?q!.categoria_id!:''),contact:edits[l.id]?.contact??l.fornecedor_cliente??q?.fornecedor_cliente??'',matchId:edits[l.id]?.matchId??''};};
+ const value=(l:Line)=>{const q=twin(l),sameKind=!!q&&options.some(c=>c.id===q.categoria_id&&c.classificacao===l.tipo);return {categoryId:edits[l.id]?.categoryId??l.categoria_id??(sameKind?q!.categoria_id!:''),contact:edits[l.id]?.contact??l.fornecedor_cliente??q?.fornecedor_cliente??'',matchId:edits[l.id]?.matchId??''};};
  const edit=(id:string,patch:Edit)=>setEdits(prev=>({...prev,[id]:{...prev[id],...patch}}));
  const chosen=shown.filter(l=>picked.has(l.id));
  const isCopy=(l:Line)=>l.status==='pendente'&&pairs.copies.has(l.id);
@@ -67,6 +74,28 @@ export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=
   return status==='ignorado'?`${ids.length} lines ignored`:`${ids.length} lines returned to reconciliation`;
  });
  const remember=async(l:Line,patch:{categoria_id?:string|null;fornecedor_cliente?:string|null})=>{const {error}=await supabase.from('extrato_transacoes').update(patch).eq('id',l.id).eq('empresa_id',empresaId!);if(error)toast.error('Your choice could not be saved yet; it will still be used if you reconcile now.');};
+ const createCategory=async()=>{
+  const l=categoryLine,nome=categoryName.trim();if(!l||!nome||creatingCategory)return;
+  setCreatingCategory(true);
+  try{
+   const classificacao=l.tipo==='entrada'?'entrada':'saida';
+   const parent=options.find(c=>c.id===categoryParent&&c.tipo==='mae'&&c.classificacao===classificacao);
+   if(categoryParent&&!parent)throw new Error('Choose a valid parent category.');
+   const siblings=parent?options.filter(c=>c.tipo==='filha'&&c.categoriaMaeId===parent.id):options.filter(c=>c.tipo==='mae');
+   const next=Math.max(0,...siblings.map(c=>Number(c.codigo.split('.')[parent?1:0])||0))+1;
+   const codigo=parent?`${parent.codigo}.${next}`:String(next);
+   const {data:created,error}=await supabase.from('categorias_financeiras').insert({codigo,nome,tipo:parent?'filha':'mae',categoria_mae_id:parent?.id||null,cor:parent?.cor||null,classificacao,empresa_id:empresaId!}).select('id,codigo,nome,tipo,categoria_mae_id,cor,classificacao').single();
+   if(error)throw new Error('The category could not be created. Your expense was not changed.');
+   const category:CategoriaFinanceira={id:created.id,codigo:created.codigo,nome:created.nome,tipo:created.tipo==='filha'?'filha':'mae',categoriaMaeId:created.categoria_mae_id||undefined,cor:created.cor||undefined,classificacao:created.classificacao==='entrada'?'entrada':'saida'};
+   setCreatedCategories(prev=>[...prev.filter(c=>c.id!==category.id),category]);
+   edit(l.id,{matchId:'',categoryId:category.id});
+   setCategoryLine(null);setCategoryName('');setCategoryParent('');
+   await remember(l,{categoria_id:category.id});
+   onCategoriesChanged?.();
+   toast.success(`${category.nome} created and selected. The expense still needs your approval.`);
+  }catch(e){toast.error(e instanceof Error&&e.message?e.message:'The category could not be created. Your expense was not changed.');}
+  finally{setCreatingCategory(false);}
+ };
  const uncategorized=view==='pendente'?shown.filter(l=>!l.transferencia&&!isCopy(l)&&!value(l).categoryId&&!value(l).matchId):[];
  // AI runs only on this click, 100 lines per request; each suggestion is saved on its line and still needs the user's approval.
  const suggest=async()=>{
@@ -78,7 +107,7 @@ export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=
     const {data:reply,error}=await supabase.functions.invoke('statement-categories',{body:{empresa_id:empresaId!,rows:batch.map(l=>{const hint=[l.categoria_origem||twin(l)?.categoria_origem,value(l).contact].filter(Boolean).join(' · ').slice(0,300);return {id:l.id,description:l.descricao.slice(0,500),type:l.tipo,...(hint?{hint}:{})};})}});
     if(error||reply?.error)throw new Error('');
     const byCategory=new Map<string,string[]>();
-    for(const s of (reply?.suggestions||[]) as {id:string;category_id:string}[])if(batch.some(l=>l.id===s.id&&categorias.some(c=>c.id===s.category_id&&c.classificacao===l.tipo)))byCategory.set(s.category_id,[...(byCategory.get(s.category_id)||[]),s.id]);
+    for(const s of (reply?.suggestions||[]) as {id:string;category_id:string}[])if(batch.some(l=>l.id===s.id&&options.some(c=>c.id===s.category_id&&c.classificacao===l.tipo)))byCategory.set(s.category_id,[...(byCategory.get(s.category_id)||[]),s.id]);
     for(const [categoria_id,ids] of byCategory){const {error:failed}=await supabase.from('extrato_transacoes').update({categoria_id}).eq('empresa_id',empresaId!).eq('status','pendente').in('id',ids);if(failed)throw new Error('');found+=ids.length;}
    }
    toast.success(found?`AI suggested a category for ${found} of ${targets.length} lines. Review them before approving.`:'AI could not find a clear category for these lines.');
@@ -112,12 +141,22 @@ export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=
     {view==='pendente'&&<><td className="p-2"><select className={field+' w-64'} aria-label={`Record ${l.descricao} as`} disabled={busy} value={v.matchId?`m:${v.matchId}`:v.categoryId} onChange={e=>{const chosenValue=e.target.value;if(chosenValue.startsWith('m:'))edit(l.id,{matchId:chosenValue.slice(2)});else{edit(l.id,{matchId:'',categoryId:chosenValue});void remember(l,{categoria_id:chosenValue||null});}}}>
       <option value="">Choose…</option>
       {!!matches.length&&<optgroup label="Already in the system">{matches.slice(0,10).map(m=><option key={m.id} value={`m:${m.id}`}>{m.descricao.slice(0,60)} ({m.data_realizada?'paid '+usDay(m.data_realizada):'open'})</option>)}</optgroup>}
-      <optgroup label="New entry in category">{categorias.filter(c=>c.classificacao===l.tipo).map(c=><option key={c.id} value={c.id}>{c.codigo} — {c.nome}</option>)}</optgroup>
-     </select></td>
+      <optgroup label="New entry in category">{options.filter(c=>c.classificacao===l.tipo).map(c=><option key={c.id} value={c.id}>{c.codigo} — {c.nome}</option>)}</optgroup>
+     </select><Button type="button" variant="ghost" size="sm" className="mt-1 h-7 px-2 text-xs" aria-label={`Create category for ${l.descricao}`} disabled={busy} onClick={()=>{setCategoryLine(l);setCategoryName('');setCategoryParent('');}}>+ New category</Button></td>
      <td className="p-2"><input className={field+' w-40'} aria-label={`Contact for ${l.descricao}`} translate="no" disabled={busy||!!v.matchId} value={v.contact} onChange={e=>edit(l.id,{contact:e.target.value})} onBlur={e=>{if((l.fornecedor_cliente||'')!==e.target.value.trim())void remember(l,{fornecedor_cliente:e.target.value.trim()||null});}}/></td></>}
    </tr>;})}</tbody></table></div>
    {shown.length>limit&&<Button variant="outline" onClick={()=>setLimit(limit+100)}>Show 100 more ({shown.length-limit} hidden)</Button>}
    </>}
   </CardContent>
+  <Dialog open={!!categoryLine} onOpenChange={open=>{if(!open&&!creatingCategory)setCategoryLine(null);}}>
+   <DialogContent>
+    <DialogHeader><DialogTitle>{categoryLine?.tipo==='entrada'?'Create income category':'Create expense category'}</DialogTitle><DialogDescription>Create a main category or place it under an existing one. Its code is assigned automatically.</DialogDescription></DialogHeader>
+    <form className="space-y-4" onSubmit={e=>{e.preventDefault();void createCategory();}}>
+     <div className="space-y-2"><Label htmlFor="new-statement-category">Category name</Label><Input id="new-statement-category" translate="no" autoFocus required maxLength={120} value={categoryName} disabled={creatingCategory} onChange={e=>setCategoryName(e.target.value)} placeholder="e.g. Equipment rental"/></div>
+     <div className="space-y-2"><Label htmlFor="new-statement-parent">Parent category (optional)</Label><select id="new-statement-parent" className={field+' w-full'} value={categoryParent} disabled={creatingCategory} onChange={e=>setCategoryParent(e.target.value)}><option value="">No parent — create a main category</option>{options.filter(c=>c.tipo==='mae'&&c.classificacao===categoryLine?.tipo).map(c=><option key={c.id} value={c.id}>{c.codigo} — {c.nome}</option>)}</select></div>
+     <DialogFooter><Button type="button" variant="outline" disabled={creatingCategory} onClick={()=>setCategoryLine(null)}>Cancel</Button><Button type="submit" disabled={creatingCategory||!categoryName.trim()}>{creatingCategory?'Creating…':'Create category'}</Button></DialogFooter>
+    </form>
+   </DialogContent>
+  </Dialog>
  </Card>;
 }

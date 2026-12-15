@@ -49,7 +49,8 @@ export default function DFC() {
   const {
     categorias,
     getCategoriasForSelect,
-    getNomeCategoriaMae
+    getNomeCategoriaMae,
+    refetch: refetchCategorias
   } = useCategoriasFinanceiras();
   const {
     lancamentos,
@@ -1747,7 +1748,7 @@ export default function DFC() {
 
           <TabsContent value="extrato" className="space-y-4">
             <QuickBooksPanel />
-            <StatementReconciliation categorias={categorias} onReconciled={refetch} />
+            <StatementReconciliation categorias={categorias} onReconciled={refetch} onCategoriesChanged={refetchCategorias} />
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between mb-4">

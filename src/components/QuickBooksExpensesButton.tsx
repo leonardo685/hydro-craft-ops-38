@@ -16,7 +16,7 @@ export function QuickBooksExpensesButton({onReconciled}:{onReconciled:()=>void})
  const {empresaAtual}=useEmpresa();const empresaId=empresaAtual?.id;
  const enabled=!!empresaId&&supportsQuickBooks(empresaAtual?.nome);
  const [open,setOpen]=useState(false);
- const {categorias}=useCategoriasFinanceiras();
+ const {categorias,refetch:refetchCategories}=useCategoriasFinanceiras();
  // Shares the 'extrato-transacoes' prefix so syncing or approving refreshes the number.
  const waiting=useQuery({queryKey:['extrato-transacoes',empresaId,'quickbooks-waiting'],enabled,queryFn:async()=>{
   const {count,error}=await supabase.from('extrato_transacoes').select('id',{count:'exact',head:true}).eq('empresa_id',empresaId!).eq('origem',QUICKBOOKS).eq('status','pendente');
@@ -27,7 +27,7 @@ export function QuickBooksExpensesButton({onReconciled}:{onReconciled:()=>void})
   <Dialog open={open} onOpenChange={setOpen}>
    <DialogContent className="max-h-[90vh] max-w-6xl overflow-y-auto">
     <DialogHeader><DialogTitle>QuickBooks expenses</DialogTitle><DialogDescription>Connect QuickBooks, bring in new expenses and approve them into your cash flow.</DialogDescription></DialogHeader>
-    {open&&<><QuickBooksPanel/><StatementReconciliation quickbooksOnly categorias={categorias} onReconciled={onReconciled}/></>}
+    {open&&<><QuickBooksPanel/><StatementReconciliation quickbooksOnly categorias={categorias} onReconciled={onReconciled} onCategoriesChanged={refetchCategories}/></>}
    </DialogContent>
   </Dialog>
  </>;
