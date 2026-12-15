@@ -6,7 +6,12 @@
 - [x] Adapted checking + credit-card PDF tables to all ten supplied Wells Fargo statements; extracted totals match each statement's summary. Card payments/transfers unselected by default.
 - [x] Review screen, duplicate checks, free category/contact suggestions from earlier entries and optional AI suggestions; approved standard expense categories retained.
 - [x] 18 focused tests, Deno check, deployed authenticated category function, browser check with actual November credit PDF (mocked account/session data; no financial writes).
-- [ ] Real import into the company's ledger — user chooses categories and confirms inside the app. No supplied transactions were imported automatically.
+- [x] All 565 lines of the ten supplied statements saved as pending reconciliation (totals equal the statements); card lines under the new "Wells Fargo Credit Card" account. Nothing reached the ledger.
+- [x] Reconciliation panel in Cash Flow → Account Statement: record in a category, match an existing entry, ignore or restore; statement import now saves to this queue.
+- [ ] The user reconciles the saved lines in the app (their decision per line).
+
+## QuickBooks integration — requested 15 Dec
+- [ ] Find out what the user wants synced and connect their QuickBooks account.
 
 ## Customer dashboard link, password sign-up and login alerts
 - [x] Personalized, replaceable dashboard link per customer, with Send/Copy on the customer page.
