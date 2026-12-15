@@ -19,7 +19,7 @@
 - Print generated document bytes through `src/lib/print-pdf.ts`, reserving the window on click; reuse the existing PDF generators so printed and downloaded documents stay identical.
 - Record separate Quote/Invoice last-sent timestamps in the email edge function only after SMTP accepts the message; validate company-owned document IDs first and mark every selected invoice, so sent badges persist without confusing prior Quote sends with Invoice sends.
 - Compose commercial email subjects in the edge function's subject helper from company-scoped saved quotes; gate Shipping Order by the company capability in both frontend and edge helpers so entry invoices cannot be mislabeled and quote prefixes cannot duplicate it.- Follow Up is gated by `supportsFollowUp` and handled server-side by the `follow-up` edge function: it validates membership/company, publishes through the service-role-only `publicar_follow_up` transaction, claims notifications before SMTP, and serves the public timeline with published-only signed URLs from the private `follow-up-media` bucket, so drafts, recipients and other companies never leak.
-- Shared SMTP transport and logo live in `supabase/functions/_shared/`; reuse them instead of duplicating mail code.
+- Reuse the SMTP transport and logo in `supabase/functions/_shared/`.
 
 - The MEC HYDRO seal assistant (`vedacoes-chat` edge function) reads the Hercules catalog from its bundled `catalog.json` (parsed from the uploaded PDF), gated by `supportsSealAssistant`; regenerate the JSON when the catalog changes instead of storing it in tables. Resolve chat profile previews through `src/lib/seal-profile.ts` and its asset map using exact style and catalog page, so continuation pages and shared-page styles use the correct index-column drawing without falling back to product photos.
 - Customer open-invoice statements reuse `src/lib/open-invoices.ts`, matching Commercial's To Be Received rule (finalized, invoice entry not paid) so totals agree.
@@ -48,4 +48,4 @@
 - Statement/QuickBooks double entries are resolved at display time by `quickbooksPairs` in `src/lib/quickbooks.ts` (same direction, exact amount, within 4 days, one-to-one), so the result does not depend on which source arrived first; gate the feature with `supportsQuickBooks`.
 - App-origin allowlisting for links and redirects lives in `supabase/functions/_shared/origin.ts`; never redirect to a caller-supplied origin.
 - Never run `deno check --node-modules-dir=auto` in the project (it rewrites `node_modules`); check edge functions from a `/tmp` copy.
-- Duplicate-income review: `src/lib/income-review.ts` validates AI findings; removal only via the security-invoker `corrigir_entrada_duplicada` transaction, so AI output never writes to the ledger. Gate: `supportsIncomeReview`.
+- Duplicate incomes: AI findings never write to the ledger; remove only via `corrigir_entrada_duplicada` (`src/lib/income-review.ts`).
