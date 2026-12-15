@@ -5,7 +5,12 @@
 - [x] Link, exchange, sync, disconnect and signed-webhook functions deployed.
 - [x] Category/supplier pre-selection from earlier approvals, saved suppliers and AI; standard expense categories created.
 - [x] Bank Feed page (Financeiro menu) with Link Bank Account, account mapping, review, batch approve and ignore.
-- [ ] Plaid Client ID, Secret and environment — waiting on the user's Plaid account; then a real link + sync run.
+- [x] User declined Plaid (too expensive): feature hidden and left dormant, no credentials requested.
+
+## Better bank statement import — MEC HYDRO USA
+- [ ] Read US statements (dates MM/DD/YYYY, $1,234.56, Wells Fargo CSV, OFX/QFX/QBO, PDF) without waiting for month end.
+- [ ] Pre-select category and supplier on import (earlier entries, suppliers, AI).
+- [ ] Tests and check; adjust to the user's real statement file when they send it.
 
 ## Customer dashboard link, password sign-up and login alerts
 - [x] Personalized, replaceable dashboard link per customer, with Send/Copy on the customer page.
