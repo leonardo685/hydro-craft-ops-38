@@ -32,7 +32,7 @@ export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=
  const view=VIEWS.some(v=>v[0]===params.get('stmt'))?params.get('stmt')!:'pendente';
  const account=params.get('stmtAccount')||'',search=params.get('stmtQ')||'';
  const setParam=(key:string,value:string)=>setParams(prev=>{const next=new URLSearchParams(prev);if(value)next.set(key,value);else next.delete(key);return next;},{replace:true});
- const [edits,setEdits]=useState<Record<string,Edit>>({}),[picked,setPicked]=useState<Set<string>>(new Set()),[limit,setLimit]=useState(100),[busy,setBusy]=useState(false);
+ const [edits,setEdits]=useState<Record<string,Edit>>({}),[picked,setPicked]=useState<Set<string>>(new Set()),[limit,setLimit]=useState(100),[busy,setBusy]=useState(false),[thinking,setThinking]=useState('');
  const lines=useQuery({queryKey:['extrato-transacoes',empresaId],enabled,queryFn:()=>all<Line>((from,to)=>supabase.from('extrato_transacoes').select('id,conta_bancaria,origem,data,descricao,valor,tipo,transferencia,categoria_id,fornecedor_cliente,status,lancamento_id,categoria_origem').eq('empresa_id',empresaId!).order('data').order('id').range(from,to))});
  const ledger=useQuery({queryKey:['extrato-lancamentos',empresaId],enabled,queryFn:()=>all<LedgerEntry>((from,to)=>supabase.from('lancamentos_financeiros').select('id,tipo,descricao,valor,data_realizada,data_esperada').eq('empresa_id',empresaId!).order('id').range(from,to))});
  const data=useMemo(()=>lines.data||[],[lines.data]);
@@ -67,6 +67,24 @@ export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=
   return status==='ignorado'?`${ids.length} lines ignored`:`${ids.length} lines returned to reconciliation`;
  });
  const remember=async(l:Line,patch:{categoria_id?:string|null;fornecedor_cliente?:string|null})=>{const {error}=await supabase.from('extrato_transacoes').update(patch).eq('id',l.id).eq('empresa_id',empresaId!);if(error)toast.error('Your choice could not be saved yet; it will still be used if you reconcile now.');};
+ const uncategorized=view==='pendente'?shown.filter(l=>!l.transferencia&&!isCopy(l)&&!value(l).categoryId&&!value(l).matchId):[];
+ // AI runs only on this click, 100 lines per request; each suggestion is saved on its line and still needs the user's approval.
+ const suggest=async()=>{
+  if(busy||!uncategorized.length)return;setBusy(true);let found=0;const targets=uncategorized;
+  try{
+   for(let i=0;i<targets.length;i+=100){
+    setThinking(`Suggesting… ${Math.min(i+100,targets.length)} of ${targets.length}`);
+    const batch=targets.slice(i,i+100);
+    const {data:reply,error}=await supabase.functions.invoke('statement-categories',{body:{empresa_id:empresaId!,rows:batch.map(l=>{const hint=[l.categoria_origem||twin(l)?.categoria_origem,value(l).contact].filter(Boolean).join(' · ').slice(0,300);return {id:l.id,description:l.descricao.slice(0,500),type:l.tipo,...(hint?{hint}:{})};})}});
+    if(error||reply?.error)throw new Error('');
+    const byCategory=new Map<string,string[]>();
+    for(const s of (reply?.suggestions||[]) as {id:string;category_id:string}[])if(batch.some(l=>l.id===s.id&&categorias.some(c=>c.id===s.category_id&&c.classificacao===l.tipo)))byCategory.set(s.category_id,[...(byCategory.get(s.category_id)||[]),s.id]);
+    for(const [categoria_id,ids] of byCategory){const {error:failed}=await supabase.from('extrato_transacoes').update({categoria_id}).eq('empresa_id',empresaId!).eq('status','pendente').in('id',ids);if(failed)throw new Error('');found+=ids.length;}
+   }
+   toast.success(found?`AI suggested a category for ${found} of ${targets.length} lines. Review them before approving.`:'AI could not find a clear category for these lines.');
+  }catch{toast.error(found?`AI suggested ${found} categories before stopping. Try again for the rest.`:'Category suggestions are unavailable right now. Nothing was changed.');}
+  finally{setThinking('');setBusy(false);await client.invalidateQueries({queryKey:['extrato-transacoes',empresaId]});}
+ };
  const count=(status:string)=>scope.filter(l=>l.status===status).length;
  const total=(tipo:string)=>dollars(shown.filter(l=>l.tipo===tipo).reduce((s,l)=>s+Number(l.valor),0));
  return <Card>
@@ -80,7 +98,7 @@ export function StatementReconciliation({categorias,onReconciled,quickbooksOnly=
    </div>
    {lines.isLoading?<p className="text-sm text-muted-foreground">Loading statement lines…</p>:lines.isError?<p role="alert" className="text-sm text-destructive">The statement lines could not be loaded. Refresh the page to try again.</p>:!shown.length?<p className="text-sm text-muted-foreground">{quickbooksOnly&&view==='pendente'?'No QuickBooks expenses are waiting. Use Sync now above to check for new ones.':'No lines here.'}</p>:<>
    {view!=='conciliado'&&<div className="flex flex-wrap items-center gap-2">
-    {view==='pendente'?<><Button disabled={busy||!chosen.length} onClick={reconcile}>{busy?'Processing…':`${quickbooksOnly?'Approve':'Reconcile'} ${chosen.length} selected`}</Button><Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('ignorado')}>Ignore selected</Button>{!!qbCopies.length&&<Button variant="outline" disabled={busy} onClick={()=>mark('ignorado',qbCopies)}>Ignore {qbCopies.length} QuickBooks copies</Button>}<p className="text-xs text-muted-foreground">Ignore transfers and card payments, or anything already in your cash flow. A purchase that came from both a statement and QuickBooks is recorded once: its QuickBooks copy is left unselected.</p></>:<Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('pendente')}>Return {chosen.length} to reconciliation</Button>}
+    {view==='pendente'?<><Button disabled={busy||!chosen.length} onClick={reconcile}>{busy?'Processing…':`${quickbooksOnly?'Approve':'Reconcile'} ${chosen.length} selected`}</Button><Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('ignorado')}>Ignore selected</Button>{!!uncategorized.length&&<Button variant="secondary" disabled={busy} onClick={suggest}>{thinking||`Suggest categories with AI (${uncategorized.length})`}</Button>}{!!qbCopies.length&&<Button variant="outline" disabled={busy} onClick={()=>mark('ignorado',qbCopies)}>Ignore {qbCopies.length} QuickBooks copies</Button>}<p className="text-xs text-muted-foreground">Ignore transfers and card payments, or anything already in your cash flow. A purchase that came from both a statement and QuickBooks is recorded once: its QuickBooks copy is left unselected. AI suggestions use AI credits and only fill in the category; nothing is recorded until you {quickbooksOnly?'approve':'reconcile'}.</p></>:<Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('pendente')}>Return {chosen.length} to reconciliation</Button>}
    </div>}
    <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left">
     {view!=='conciliado'&&<th className="p-2"><Checkbox aria-label="Select all lines" checked={!!selectable.length&&selectable.every(l=>picked.has(l.id))} onCheckedChange={v=>setPicked(v?new Set(selectable.map(l=>l.id)):new Set())}/></th>}
