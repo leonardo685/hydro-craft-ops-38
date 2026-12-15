@@ -1210,6 +1210,92 @@ export type Database = {
           },
         ]
       }
+      extrato_transacoes: {
+        Row: {
+          categoria_id: string | null
+          chave: string
+          conciliado_em: string | null
+          conciliado_por: string | null
+          conta_bancaria: string
+          created_at: string
+          data: string
+          descricao: string
+          empresa_id: string
+          fornecedor_cliente: string | null
+          id: string
+          lancamento_id: string | null
+          origem: string
+          status: string
+          tipo: string
+          transferencia: boolean
+          updated_at: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          categoria_id?: string | null
+          chave: string
+          conciliado_em?: string | null
+          conciliado_por?: string | null
+          conta_bancaria: string
+          created_at?: string
+          data: string
+          descricao: string
+          empresa_id: string
+          fornecedor_cliente?: string | null
+          id?: string
+          lancamento_id?: string | null
+          origem: string
+          status?: string
+          tipo: string
+          transferencia?: boolean
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          categoria_id?: string | null
+          chave?: string
+          conciliado_em?: string | null
+          conciliado_por?: string | null
+          conta_bancaria?: string
+          created_at?: string
+          data?: string
+          descricao?: string
+          empresa_id?: string
+          fornecedor_cliente?: string | null
+          id?: string
+          lancamento_id?: string | null
+          origem?: string
+          status?: string
+          tipo?: string
+          transferencia?: boolean
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extrato_transacoes_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_transacoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "extrato_transacoes_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "lancamentos_financeiros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follow_up_media: {
         Row: {
           created_at: string
@@ -3547,6 +3633,10 @@ export type Database = {
           ordem_id: string
           signed_at: string
         }[]
+      }
+      conciliar_extrato: {
+        Args: { p_empresa_id: string; p_itens: Json }
+        Returns: number
       }
       cotacao_fornecedor_id_por_token: {
         Args: Record<PropertyKey, never>
