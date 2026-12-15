@@ -234,6 +234,17 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
     doc.text(s, x, y, right ? { align: "right" } : undefined);
   };
 
+  // Bound only the printed Brazilian subject; never mutate the saved proposal.
+  const boundedLines = (text: string, width: number, maxLines: number): string[] => {
+    const lines: string[] = doc.splitTextToSize(text, width);
+    if (lines.length <= maxLines) return lines;
+    const visible = lines.slice(0, maxLines);
+    let last = visible[maxLines - 1].trimEnd();
+    while (last && doc.getTextWidth(`${last}...`) > width) last = last.slice(0, -1).trimEnd();
+    visible[maxLines - 1] = `${last}...`;
+    return visible;
+  };
+
   const scopeLabel = T.scope.toUpperCase();
   const ensure = async (need: number, footerLabel = scopeLabel) => {
     if (y + need > H - 22) { y = await newPage(footerLabel); }
@@ -317,10 +328,10 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
   const titulo = tr(o.assunto_proposta || o.equipamento || T.defaultTitle);
   const tituloFormatado = titulo.charAt(0).toUpperCase() + titulo.slice(1);
   const linhaTitulo = temPedido ? `P.O: ${numeroPedido} - ${tituloFormatado}` : tituloFormatado;
-  doc.setFont("helvetica", "bold"); doc.setFontSize(22); doc.setTextColor(...DARK);
-  const tl = doc.splitTextToSize(linhaTitulo, CW * 0.6);
+  doc.setFont("helvetica", "bold"); doc.setFontSize(isMec ? 22 : 18); doc.setTextColor(...DARK);
+  const tl = isMec ? doc.splitTextToSize(linhaTitulo, CW * 0.6) : boundedLines(linhaTitulo, CW, 3);
   doc.text(tl, M, y);
-  y += tl.length * 9 + 1;
+  y += tl.length * (isMec ? 9 : 7.5) + 1;
 
   const data = new Date(o.data_orcamento || o.created_at || Date.now()).toLocaleDateString(locale, {
     day: "numeric", month: "long", year: "numeric",
@@ -356,7 +367,9 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
   y += 9; rule(y); y += 10;
 
   const itens = p.itens || [];
-  await ensure(105, docLabel);
+  // Brazil's bounded heading reserves space for the commercial block on page 1.
+  // Keep the existing US pagination unchanged.
+  if (isMec) await ensure(105, docLabel);
 
   const valorOriginal = Number(o.valor || 0);
   const descontoPct = Math.min(100, Math.max(0, Number(o.desconto_percentual) || 0));
@@ -369,7 +382,7 @@ export async function gerarOrcamentoModernoPDF(p: ModernOrcamentoParams) {
     doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(...DARK);
     doc.text(money(multiQty.unitPrice), M, y);
     const qtyText = multiQty.description ? `${multiQty.quantity} × ${tr(multiQty.description)}` : String(multiQty.quantity);
-    const qtyLines = doc.splitTextToSize(qtyText, CW - 58);
+    const qtyLines = isMec ? doc.splitTextToSize(qtyText, CW - 58) : boundedLines(qtyText, CW - 58, 2);
     doc.text(qtyLines, M + 58, y);
     y += Math.max(1, qtyLines.length) * 5 + 5;
   }

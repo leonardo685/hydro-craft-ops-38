@@ -68,3 +68,7 @@
 - [x] Translate eligible shared Input/Textarea free text automatically on blur, preserving proper names and numerical values.
 - [x] Test company locking, field exclusions and translation safety; deploy and verify public preview, 284 app tests and real AI translation.
 - [ ] (blocked: authenticated session unavailable for user-managed Supabase) Verify every internal screen and real saved record; full coverage of historical free text, imports and all PDF/email paths is not confirmed.
+
+## Brazilian quote commercial first page
+- [x] Reproduce quote 0370/26 pagination and bound the printed subject without changing saved data or US layout.
+- [x] Verify first-page totals and terms with long subjects, discounts and quantities; visually inspect generated PDF.

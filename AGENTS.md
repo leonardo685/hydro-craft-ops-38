@@ -33,3 +33,5 @@
 
 - MEC HYDRO language is company-locked by LanguageContext; static audited copy uses CompanyText/companyUiText and companyUiFormat inserts identity values after translation, preserving Brazilian copy and proper names.
 - Shared Input/Textarea translate eligible free text on blur through authenticated, membership-scoped translate-company-text; exclude identities/contact data, preserve numerical values, reject stale responses and block saves during pending/failed translation to avoid untranslated or overwritten records.
+
+- Bound the Brazilian printed proposal subject and multi-unit heading in the shared modern PDF generator; reserve page 1 for commercial totals and terms without mutating saved text or changing US pagination.
