@@ -1,11 +1,12 @@
 # Current tasks
 
 ## Customer dashboard link, password sign-up and login alerts
-- [ ] Personalized, replaceable dashboard link per customer, with Send/Copy on the customer page.
-- [ ] Customer registers email + password through the link (email confirmed), signs in and resets password; each customer sees only their dashboard.
-- [ ] Staff can open each customer's dashboard from the customer page and see recent logins.
-- [ ] Login alert email to bruno.forte@mechydro.com (answer to the question) on every customer login.
-- [ ] Tests, deploy, and verify the public page.
+- [x] Personalized, replaceable dashboard link per customer, with Send/Copy on the customer page.
+- [x] Customer registers email + password through the link (email confirmed), signs in and resets password; each customer sees only their dashboard.
+- [x] Staff can open each customer's dashboard from the customer page and see recent logins.
+- [x] Login alert email to bruno.forte@mechydro.com (answer to the question) on every customer login.
+- [x] Tests, deploy, and verify the public page.
+- [ ] Real end-to-end run (send link, register, confirm, sign in, alert email) — needs a signed-in staff session and a real mailbox; the user must try it after publishing.
 
 ## Quote zeroing fix, invoice PDF layout, and example customer portal login
 - [x] Identify root cause of quote 0069/26 price zeroing and protect quote editing/saving from stale state, duplicate clicks, and accidental zeroing.

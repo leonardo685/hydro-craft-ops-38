@@ -55,6 +55,7 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/cotacao/:token" element={<CotacaoPublica />} />
             <Route path="/customer-portal" element={<CustomerPortal />} />
+            <Route path="/customer-portal/:token" element={<CustomerPortal />} />
             <Route path="/assinatura-entrega/:token" element={<AssinaturaEntrega />} />
             <Route path="/rastreamento/:numeroOrdem" element={<RastreamentoPublico />} />
             <Route path="/pagamento-sucesso" element={<PagamentoStatus sucesso />} />

@@ -35,3 +35,7 @@
 - Shared Input/Textarea translate eligible free text on blur through authenticated, membership-scoped translate-company-text; exclude identities/contact data, preserve numerical values, reject stale responses and block saves during pending/failed translation to avoid untranslated or overwritten records.
 
 - Bound the Brazilian printed proposal subject and multi-unit heading in the shared modern PDF generator; reserve page 1 for commercial totals and terms without mutating saved text or changing US pagination.
+
+- Customer dashboard links are `<link row id>.<HMAC>` signed in `customer-portal/links.ts` with a server-only key; nothing secret is stored, replacing the row revokes the URL, and emailed links pass through `safeOrigin` so they only point at the app's own addresses.
+- Customer password accounts never use admin-minted sign-in links: the `customer-portal` function emails its own hashed one-time tokens (`customer_portal_tokens`) to confirm an email or reset a password, typed passwords apply only to brand-new accounts, and access is granted (`claim`) only to a signed-in email with `email_confirmed_at`, so a link holder can never take over or impersonate another email.
+- Staff dashboard preview, link and send actions verify `user_empresas` membership server-side and use the service-role-only `customer_portal_report_for_customer`; customer login alerts are recorded in `customer_portal_logins` only on real sign-ins and emailed to `empresas.configuracoes.customer_portal_notify_email`, falling back to the company email.
