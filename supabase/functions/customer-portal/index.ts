@@ -4,7 +4,7 @@ import { enrichPortalMedia, type PortalAccount } from './media.ts';
 import { verifiedPortalEmail, portalReportArgs } from './access.ts';
 import { signLinkToken, verifyLinkToken, safeOrigin, isEnglishCompany, esc, loginAlertRecipient, createMailToken, hashMailToken } from './links.ts';
 import { sendSmtp } from '../_shared/smtp.ts';
-import { attachComments, hideInternalNumbers, activityEmail, type Activity } from './activity.ts';
+import { attachComments, hideInternalNumbers, activityEmail, onDashboard, type Activity } from './activity.ts';
 
 const cors={ 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version', 'Access-Control-Allow-Methods':'POST, OPTIONS' };
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors,'Content-Type':'application/json'}});
@@ -14,6 +14,7 @@ const Body=z.discriminatedUnion('action',[
   z.object({action:z.literal('link'),empresa_id:uuid,cliente_id:uuid,origin,replace:z.boolean().optional()}),
   z.object({action:z.literal('send'),empresa_id:uuid,cliente_id:uuid,origin,emails:z.array(email).min(1).max(10)}),
   z.object({action:z.literal('preview'),empresa_id:uuid,cliente_id:uuid}),
+  z.object({action:z.literal('reply'),empresa_id:uuid,cliente_id:uuid,ordem_id:uuid,body:z.string().trim().min(1).max(2000)}),
   z.object({action:z.literal('invite'),token}),
   z.object({action:z.literal('register'),token,email,password,origin}),
   z.object({action:z.literal('confirm'),code}),
@@ -45,7 +46,7 @@ async function staffCustomer(admin:Admin,req:Request,empresaId:string,clienteId:
   if(!member?.length)return null;
   const {data:customer}=await admin.from('clientes').select('id,nome,empresa_id').eq('id',clienteId).eq('empresa_id',empresaId).maybeSingle();
   const {data:company}=await admin.from('empresas').select('id,nome,logo_url').eq('id',empresaId).maybeSingle();
-  return customer&&company?{userId:auth.user.id,customer,company}:null;
+  return customer&&company?{userId:auth.user.id,email:(auth.user.email||'').toLowerCase(),customer,company}:null;
 }
 
 async function customerLink(admin:Admin,empresaId:string,clienteId:string,userId:string,replace=false){
@@ -154,7 +155,7 @@ Deno.serve(async req=>{
     if(!parsed.success) return json({error:'Invalid request.',details:parsed.error.flatten().fieldErrors},400);
     const body=parsed.data;
 
-    if(body.action==='link'||body.action==='send'||body.action==='preview'){
+    if(body.action==='link'||body.action==='send'||body.action==='preview'||body.action==='reply'){
       const staff=await staffCustomer(admin,req,body.empresa_id,body.cliente_id);
       if(!staff) return json({error:'Not authorized.'},403);
       if(body.action==='preview'){
@@ -165,6 +166,15 @@ Deno.serve(async req=>{
         try { await attachComments(admin,accounts); } catch { console.error('Customer portal comments unavailable'); }
         hideInternalNumbers(accounts);
         return json({accounts});
+      }
+      if(body.action==='reply'){
+        // A team comment may only go on a job this customer already sees on the dashboard.
+        const {data,error}=await admin.rpc('customer_portal_report_for_customer',{p_empresa_id:body.empresa_id,p_cliente_id:body.cliente_id});
+        if(error) return json({error:'Unable to save the comment. Please try again.'},500);
+        if(!onDashboard((data||[]) as PortalAccount[],body.empresa_id,body.ordem_id)) return json({error:"This job is not on this customer's dashboard."},404);
+        const {data:saved,error:failed}=await admin.from('customer_portal_comments').insert({empresa_id:body.empresa_id,cliente_id:body.cliente_id,ordem_servico_id:body.ordem_id,author_email:staff.email||'team',body:body.body,from_staff:true}).select('id,body,author_email,created_at,from_staff').single();
+        if(failed||!saved){ console.error('Team comment failed',failed?.code); return json({error:'Unable to save the comment. Please try again.'},500); }
+        return json({comment:saved});
       }
       const {row,token:value}=await customerLink(admin,body.empresa_id,body.cliente_id,staff.userId,body.action==='link'&&body.replace===true);
       const link=`${safeOrigin(body.origin)}/customer-portal/${value}`;

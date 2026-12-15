@@ -1,5 +1,5 @@
 export interface CustomerIdentity { id: string; nome: string; empresa_id?: string | null }
-export interface CustomerComment { id: string; body: string; author_email: string; created_at: string }
+export interface CustomerComment { id: string; body: string; author_email: string; created_at: string; from_staff?: boolean }
 export interface CustomerOrder {
   id: string; numero_ordem: string; equipamento: string; status: string;
   cliente_id?: string | null; cliente_nome?: string; receipt_customer_id?: string | null;

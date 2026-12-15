@@ -8,7 +8,7 @@ import { Copy, Eye, Loader2, Plus, RefreshCw, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { CustomerOrderList } from './CustomerOrderList';
 import { portalCall, portalRecipients, validPortalEmail } from '@/lib/customer-portal-link';
-import type { CustomerOrder } from '@/lib/customer-orders';
+import type { CustomerComment, CustomerOrder } from '@/lib/customer-orders';
 import type { ReportCompany } from '@/lib/customer-report-pdf';
 
 type Customer = { id: string; nome: string; email?: string | null; emails_adicionais?: string[] | null };
@@ -17,7 +17,7 @@ type Account = { media_unavailable?: boolean; customer: { id: string; nome: stri
 const when = (value: string, english: boolean) => new Date(value).toLocaleString(english ? 'en-US' : 'pt-BR', { dateStyle: 'medium', timeStyle: 'short' });
 
 /** Send/copy the customer's personal dashboard link and open the dashboard exactly as the customer sees it. */
-export function CustomerDashboardTools({ customer, companyId, english }: { customer: Customer; companyId: string; english: boolean }) {
+export function CustomerDashboardTools({ customer, companyId, english, onReply }: { customer: Customer; companyId: string; english: boolean; onReply?: (order: CustomerOrder, body: string) => Promise<CustomerComment> }) {
   const L = (en: string, pt: string) => (english ? en : pt);
   const scope = { empresa_id: companyId, cliente_id: customer.id };
   const [sendOpen, setSendOpen] = useState(false), [viewOpen, setViewOpen] = useState(false), [busy, setBusy] = useState(false);
@@ -64,6 +64,12 @@ export function CustomerDashboardTools({ customer, companyId, english }: { custo
     if (error || !data?.accounts?.[0]) setViewError(true); else setAccount(data.accounts[0]);
   };
 
+  // A comment written in the preview is a team comment; the customer never sees the team member's email.
+  const reply = onReply && (async (order: CustomerOrder, body: string) => {
+    const saved = await onReply(order, body);
+    setAccount(prev => prev && { ...prev, orders: prev.orders.map(o => o.id === order.id ? { ...o, comments: [...(o.comments || []), { ...saved, author_email: '' }] } : o) });
+  });
+
   return <>
     <Button variant="outline" title={L('Send this customer their personal dashboard link', 'Enviar ao cliente o link pessoal do dashboard')} onClick={() => void openSend()}><Send className="h-4 w-4 mr-2" />{L('Send Dashboard Link', 'Enviar link do dashboard')}</Button>
     <Button variant="outline" title={L('See the dashboard exactly as this customer sees it', 'Ver o dashboard como o cliente vê')} onClick={() => void openView()}><Eye className="h-4 w-4 mr-2" />{L('View Dashboard', 'Ver dashboard')}</Button>
@@ -84,10 +90,10 @@ export function CustomerDashboardTools({ customer, companyId, english }: { custo
     </DialogContent></Dialog>
 
     <Dialog open={viewOpen} onOpenChange={setViewOpen}><DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
-      <DialogHeader><DialogTitle>{L('Customer Dashboard', 'Dashboard do cliente')} — {customer.nome}</DialogTitle><DialogDescription>{L('This is what the customer sees after signing in.', 'É isto que o cliente vê depois de entrar.')}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{L('Customer Dashboard', 'Dashboard do cliente')} — {customer.nome}</DialogTitle><DialogDescription>{L('This is what the customer sees after signing in. A comment you write here is posted by your team.', 'É isto que o cliente vê depois de entrar. Um comentário escrito aqui é publicado pela sua equipe.')}</DialogDescription></DialogHeader>
       {viewError ? <p role="alert">{L('Unable to load the dashboard.', 'Não foi possível carregar o dashboard.')}</p>
         : !account ? <div className="py-16 flex justify-center"><Loader2 className="h-6 w-6 animate-spin" /></div>
-        : <>{account.media_unavailable && <p role="alert" className="text-muted-foreground">{L('Some photos or videos could not be loaded.', 'Algumas fotos ou vídeos não carregaram.')}</p>}<CustomerOrderList company={account.company} customerName={account.customer.nome} orders={account.orders} english={english} /></>}
+        : <>{account.media_unavailable && <p role="alert" className="text-muted-foreground">{L('Some photos or videos could not be loaded.', 'Algumas fotos ou vídeos não carregaram.')}</p>}<CustomerOrderList company={account.company} customerName={account.customer.nome} orders={account.orders} english={english} onComment={reply} /></>}
     </DialogContent></Dialog>
   </>;
 }

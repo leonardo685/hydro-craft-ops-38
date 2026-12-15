@@ -29,3 +29,16 @@ it('opens the dashboard of this customer for staff',async()=>{
   expect(await screen.findByRole('button',{name:'Quote 0069/26'})).toBeInTheDocument();
   expect(mocks.calls).toContainEqual({action:'preview',empresa_id:'e1',cliente_id:'c1'});
 });
+
+it('lets staff write a team comment from the dashboard preview without showing their email',async()=>{
+  const onReply=vi.fn(async()=>({id:'m1',body:'Parts arrive Monday',author_email:'tech@mechydro.com',created_at:'2026-12-15T21:00:00Z',from_staff:true}));
+  render(<CustomerDashboardTools customer={customer} companyId="e1" english onReply={onReply}/>);
+  fireEvent.click(screen.getByRole('button',{name:'View Dashboard'}));
+  fireEvent.click(await screen.findByRole('button',{name:'Quote 0069/26'}));
+  fireEvent.change(screen.getByLabelText('Add a comment'),{target:{value:'Parts arrive Monday'}});
+  fireEvent.click(screen.getByRole('button',{name:'Send comment'}));
+  expect(await screen.findByText('Parts arrive Monday')).toBeInTheDocument();
+  expect(onReply).toHaveBeenCalledWith(expect.objectContaining({id:'o1'}),'Parts arrive Monday');
+  expect(screen.getByText(/Mec Hydro Hydraulics/)).toBeInTheDocument();
+  expect(screen.queryByText(/tech@mechydro\.com/)).toBeNull();
+});

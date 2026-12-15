@@ -887,6 +887,7 @@ export type Database = {
           cliente_id: string
           created_at: string
           empresa_id: string
+          from_staff: boolean
           id: string
           notified: boolean
           ordem_servico_id: string
@@ -898,6 +899,7 @@ export type Database = {
           cliente_id: string
           created_at?: string
           empresa_id: string
+          from_staff?: boolean
           id?: string
           notified?: boolean
           ordem_servico_id: string
@@ -908,6 +910,7 @@ export type Database = {
           cliente_id?: string
           created_at?: string
           empresa_id?: string
+          from_staff?: boolean
           id?: string
           notified?: boolean
           ordem_servico_id?: string

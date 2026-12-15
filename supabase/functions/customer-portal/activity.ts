@@ -3,7 +3,18 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import type { PortalAccount } from './media.ts';
 import { esc } from './links.ts';
 
-export type PortalComment = { id: string; body: string; author_email: string; created_at: string };
+export type PortalComment = { id: string; body: string; author_email: string; created_at: string; from_staff?: boolean };
+
+/** What the customer receives for one comment: a team member's email stays inside the company. */
+export function portalComment(row: PortalComment & { ordem_servico_id?: string }): PortalComment {
+  const { ordem_servico_id: _order, ...comment } = row;
+  return comment.from_staff ? { ...comment, author_email: '' } : comment;
+}
+
+/** True when the job is one this customer of this company sees on the dashboard. */
+export function onDashboard(accounts: PortalAccount[], companyId: string, orderId: string) {
+  return accounts.some(a => a.company?.id === companyId && (a.orders || []).some(o => o.id === orderId));
+}
 
 /** Customers identify their work by the quote number; the internal order number never leaves the server. */
 export function hideInternalNumbers(accounts: PortalAccount[]) {
@@ -18,14 +29,13 @@ export async function attachComments(admin: SupabaseClient, accounts: PortalAcco
     const ids = (account.orders || []).map(o => o.id).filter(Boolean);
     if (!companyId || !customerId || !ids.length) continue;
     for (let start = 0; start < ids.length; start += 50) {
-      const { data, error } = await admin.from('customer_portal_comments').select('id,ordem_servico_id,body,author_email,created_at')
+      const { data, error } = await admin.from('customer_portal_comments').select('id,ordem_servico_id,body,author_email,created_at,from_staff')
         .eq('empresa_id', companyId).eq('cliente_id', customerId).in('ordem_servico_id', ids.slice(start, start + 50)).order('created_at').limit(1000);
       if (error) throw error;
       for (const row of data || []) {
         const order = account.orders.find(o => o.id === row.ordem_servico_id);
         if (!order) continue;
-        const { ordem_servico_id: _order, ...comment } = row;
-        ((order.comments ||= []) as PortalComment[]).push(comment as PortalComment);
+        ((order.comments ||= []) as PortalComment[]).push(portalComment(row as PortalComment));
       }
     }
   }
