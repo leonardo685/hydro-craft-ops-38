@@ -880,6 +880,98 @@ export type Database = {
           },
         ]
       }
+      customer_portal_links: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          created_by: string | null
+          empresa_id: string
+          id: string
+          last_sent_at: string | null
+          last_sent_to: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          created_by?: string | null
+          empresa_id: string
+          id?: string
+          last_sent_at?: string | null
+          last_sent_to?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          created_by?: string | null
+          empresa_id?: string
+          id?: string
+          last_sent_at?: string | null
+          last_sent_to?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_portal_links_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_portal_links_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_portal_logins: {
+        Row: {
+          cliente_id: string
+          created_at: string
+          email: string
+          empresa_id: string
+          id: string
+          notified: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          cliente_id: string
+          created_at?: string
+          email: string
+          empresa_id: string
+          id?: string
+          notified?: boolean
+        }
+        Update: {
+          cliente_id?: string
+          created_at?: string
+          email?: string
+          empresa_id?: string
+          id?: string
+          notified?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_portal_logins_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_portal_logins_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_portal_tokens: {
         Row: {
           consumed_at: string | null
@@ -3187,6 +3279,10 @@ export type Database = {
         Returns: boolean
       }
       customer_portal_report: { Args: { p_email: string }; Returns: Json }
+      customer_portal_report_for_customer: {
+        Args: { p_cliente_id: string; p_empresa_id: string }
+        Returns: Json
+      }
       excluir_orcamento_rejeitado: {
         Args: { p_empresa_id: string; p_orcamento_id: string }
         Returns: string

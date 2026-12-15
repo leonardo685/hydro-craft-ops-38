@@ -1,5 +1,12 @@
 # Current tasks
 
+## Customer dashboard link, password sign-up and login alerts
+- [ ] Personalized, replaceable dashboard link per customer, with Send/Copy on the customer page.
+- [ ] Customer registers email + password through the link (email confirmed), signs in and resets password; each customer sees only their dashboard.
+- [ ] Staff can open each customer's dashboard from the customer page and see recent logins.
+- [ ] Login alert email to bruno.forte@mechydro.com (answer to the question) on every customer login.
+- [ ] Tests, deploy, and verify the public page.
+
 ## Quote zeroing fix, invoice PDF layout, and example customer portal login
 - [x] Identify root cause of quote 0069/26 price zeroing and protect quote editing/saving from stale state, duplicate clicks, and accidental zeroing.
 - [x] Move parts list back to Technical Scope in modern quote/invoice PDFs so price appears first, showing unit price + quantity before total only when quantity > 1.
