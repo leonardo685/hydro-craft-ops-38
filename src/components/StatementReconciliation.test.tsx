@@ -62,3 +62,13 @@ it('creates a subcategory under the chosen parent with the next code',async()=>{
  expect(mock.inserts[0].v).toMatchObject({codigo:'8.1',nome:'Off-road Diesel',tipo:'filha',categoria_mae_id:'fuel',classificacao:'saida'});
  expect(mock.rpc).not.toHaveBeenCalled();
 });
+it('selects only the lines that already have a category, leaving uncategorized lines and transfers out',async()=>{
+ mock.lines=[line('HOME DEPOT','Nov.pdf'),line('SHELL','Nov.pdf',{valor:20,categoria_id:'fuel'}),line('WF PAYMENT','Nov.pdf',{valor:30,transferencia:true,categoria_id:'fuel'}),line('CHEVRON','Nov.pdf',{valor:40,categoria_id:'fuel'})];
+ show();
+ fireEvent.click(await screen.findByRole('button',{name:'Select categorized (2)'}));
+ expect(screen.getByRole('button',{name:'Reconcile 2 selected'})).toBeEnabled();
+ expect(screen.getByRole('checkbox',{name:'Select SHELL'})).toBeChecked();
+ expect(screen.getByRole('checkbox',{name:'Select CHEVRON'})).toBeChecked();
+ expect(screen.getByRole('checkbox',{name:'Select HOME DEPOT'})).not.toBeChecked();
+ expect(screen.getByRole('checkbox',{name:'Select WF PAYMENT'})).not.toBeChecked();
+});
