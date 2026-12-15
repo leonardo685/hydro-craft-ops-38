@@ -5,7 +5,7 @@ import { CustomerDashboardTools } from './CustomerDashboardTools';
 const mocks=vi.hoisted(()=>({calls:[] as any[]}));
 vi.mock('@/lib/customer-portal-link',async(original)=>({...(await original() as object),portalCall:vi.fn(async(body:any)=>{
   mocks.calls.push(body);
-  if(body.action==='preview')return {data:{accounts:[{customer:{id:'c1',nome:'Optimus Steel'},company:{id:'e1',nome:'Mec Hydro Hydraulics'},orders:[{id:'o1',numero_ordem:'MH-040-26',equipamento:'Slag Pusher',status:'em_producao'}]}]}};
+  if(body.action==='preview')return {data:{accounts:[{customer:{id:'c1',nome:'Optimus Steel'},company:{id:'e1',nome:'Mec Hydro Hydraulics'},orders:[{id:'o1',numero_ordem:'',quote_numero:'0069/26',equipamento:'Slag Pusher',status:'em_producao'}]}]}};
   return {data:{link:'https://fixzys.lovable.app/customer-portal/personal-token'}};
 })}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{from:()=>{const c:any={};for(const m of ['select','eq'])c[m]=()=>c;c.then=(resolve:any)=>Promise.resolve({data:[{email:'rafael@customer.com',ativo:true}],error:null}).then(resolve);return c;}}}));
@@ -26,6 +26,6 @@ it('sends the personal dashboard link only to the emails chosen, scoped to this 
 it('opens the dashboard of this customer for staff',async()=>{
   render(<CustomerDashboardTools customer={customer} companyId="e1" english/>);
   fireEvent.click(screen.getByRole('button',{name:'View Dashboard'}));
-  expect(await screen.findByRole('button',{name:'MH-040-26'})).toBeInTheDocument();
+  expect(await screen.findByRole('button',{name:'Quote 0069/26'})).toBeInTheDocument();
   expect(mocks.calls).toContainEqual({action:'preview',empresa_id:'e1',cliente_id:'c1'});
 });

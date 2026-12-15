@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CustomerOrderList } from '@/components/customers/CustomerOrderList';
 import { companyLanguage } from '@/lib/company-features';
-import { type CustomerOrder } from '@/lib/customer-orders';
+import { type CustomerComment, type CustomerOrder } from '@/lib/customer-orders';
 import { type ReportCompany } from '@/lib/customer-report-pdf';
 import { portalCall, portalPasswordError } from '@/lib/customer-portal-link';
 import { Loader2, Mail, LogOut, RefreshCw } from 'lucide-react';
@@ -102,6 +102,19 @@ export default function CustomerPortal(){
     if(error)throw error;setSent(true);
   }catch{setError('Unable to send a sign-in email. Please try again later.');}finally{setBusy(false);}};
 
+  const patchOrders=(change:(o:CustomerOrder)=>CustomerOrder)=>setAccounts(prev=>prev.map(a=>`${a.company.id}:${a.customer.id}`===selected?{...a,orders:a.orders.map(change)}:a));
+  const comment=async(o:CustomerOrder,body:string)=>{
+    const result=await portalCall<{comment:CustomerComment}>({action:'comment',ordem_id:o.id,body});
+    if(result.error||!result.data?.comment)throw new Error(result.error||'');
+    const saved=result.data.comment;patchOrders(x=>x.id===o.id?{...x,comments:[...(x.comments||[]),saved]}:x);
+  };
+  const approve=async(o:CustomerOrder,purchaseOrder:string)=>{
+    const result=await portalCall<{quote_numero:string;numero_pedido:string|null}>({action:'approve',ordem_id:o.id,numero_pedido:purchaseOrder});
+    if(result.error||!result.data)throw new Error(result.error||'');
+    const saved=result.data;
+    // Every order under the same quote is approved together.
+    patchOrders(x=>x.quote_numero===saved.quote_numero?{...x,quote_status:'aprovado',numero_pedido:saved.numero_pedido||x.numero_pedido,status:['pendente','em_andamento'].includes(x.status)?'aprovada':x.status}:x);
+  };
   const account=accounts.find(a=>`${a.company.id}:${a.customer.id}`===selected);
   const brand=account?.company||invite?.company;
   const titles:Record<Mode,string>={signin:L('Sign in','Entrar'),register:L('Create your access','Crie seu acesso'),forgot:L('Forgot password','Esqueci a senha'),reset:L('Choose a new password','Escolha uma nova senha')};
@@ -124,6 +137,6 @@ export default function CustomerPortal(){
           {mode==='signin'&&<Button type="button" variant="link" className="p-0 h-auto" onClick={()=>switchMode('forgot')}>{L('Forgot password','Esqueci a senha')}</Button>}
           {mode==='signin'&&<Button type="button" variant="link" className="p-0 h-auto" disabled={busy||!email.trim()} onClick={()=>void emailLink()}>{L('Email me a sign-in link instead','Receber um link de acesso por e-mail')}</Button>}
         </div>
-      </form>}{error&&<p role="alert" className="mt-4 text-destructive">{error}</p>}</div>:error?<div role="alert" className="space-y-4"><p>{error}</p><Button variant="outline" onClick={()=>void load()}><RefreshCw className="h-4 w-4 mr-2"/>Retry</Button></div>:account?<div className="space-y-7">{notice&&<p role="status" className="rounded-md bg-muted p-3 text-sm">{notice}</p>}<div className="flex flex-wrap justify-between gap-4 items-center"><h2 className="text-3xl font-semibold break-words">{account.customer.nome}</h2>{accounts.length>1&&<Select value={selected} onValueChange={setSelected}><SelectTrigger className="w-full sm:w-72" aria-label="Customer account"><SelectValue/></SelectTrigger><SelectContent>{accounts.map(a=><SelectItem key={`${a.company.id}:${a.customer.id}`} value={`${a.company.id}:${a.customer.id}`}>{a.customer.nome} · {a.company.nome}</SelectItem>)}</SelectContent></Select>}<Button variant="ghost" size="icon" title="Refresh orders" aria-label="Refresh orders" onClick={()=>void load()}><RefreshCw className="h-5 w-5"/></Button></div>{account.media_unavailable&&<p role="alert" className="text-muted-foreground">{companyLanguage(account.company.nome)==='en'?'Some photos or videos could not be loaded. Use Refresh orders to try again.':companyUiText("Algumas fotos ou vídeos não carregaram. Atualize as ordens para tentar novamente.")}</p>}<CustomerOrderList company={account.company} customerName={account.customer.nome} orders={account.orders} english={companyLanguage(account.company.nome)==='en'}/></div>:<div className="py-14 text-center">{notice&&<p role="status" className="mb-5 text-sm">{notice}</p>}<h2 className="text-2xl font-semibold">Access not enabled</h2><p className="text-muted-foreground mt-3">Contact your service provider to enable access for your email.</p></div>}</main>
+      </form>}{error&&<p role="alert" className="mt-4 text-destructive">{error}</p>}</div>:error?<div role="alert" className="space-y-4"><p>{error}</p><Button variant="outline" onClick={()=>void load()}><RefreshCw className="h-4 w-4 mr-2"/>Retry</Button></div>:account?<div className="space-y-7">{notice&&<p role="status" className="rounded-md bg-muted p-3 text-sm">{notice}</p>}<div className="flex flex-wrap justify-between gap-4 items-center"><h2 className="text-3xl font-semibold break-words">{account.customer.nome}</h2>{accounts.length>1&&<Select value={selected} onValueChange={setSelected}><SelectTrigger className="w-full sm:w-72" aria-label="Customer account"><SelectValue/></SelectTrigger><SelectContent>{accounts.map(a=><SelectItem key={`${a.company.id}:${a.customer.id}`} value={`${a.company.id}:${a.customer.id}`}>{a.customer.nome} · {a.company.nome}</SelectItem>)}</SelectContent></Select>}<Button variant="ghost" size="icon" title="Refresh orders" aria-label="Refresh orders" onClick={()=>void load()}><RefreshCw className="h-5 w-5"/></Button></div>{account.media_unavailable&&<p role="alert" className="text-muted-foreground">{companyLanguage(account.company.nome)==='en'?'Some photos or videos could not be loaded. Use Refresh orders to try again.':companyUiText("Algumas fotos ou vídeos não carregaram. Atualize as ordens para tentar novamente.")}</p>}<CustomerOrderList company={account.company} customerName={account.customer.nome} orders={account.orders} english={companyLanguage(account.company.nome)==='en'} onComment={comment} onApprove={approve}/></div>:<div className="py-14 text-center">{notice&&<p role="status" className="mb-5 text-sm">{notice}</p>}<h2 className="text-2xl font-semibold">Access not enabled</h2><p className="text-muted-foreground mt-3">Contact your service provider to enable access for your email.</p></div>}</main>
   </div>;
 }

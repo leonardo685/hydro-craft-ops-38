@@ -880,6 +880,62 @@ export type Database = {
           },
         ]
       }
+      customer_portal_comments: {
+        Row: {
+          author_email: string
+          body: string
+          cliente_id: string
+          created_at: string
+          empresa_id: string
+          id: string
+          notified: boolean
+          ordem_servico_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_email: string
+          body: string
+          cliente_id: string
+          created_at?: string
+          empresa_id: string
+          id?: string
+          notified?: boolean
+          ordem_servico_id: string
+        }
+        Update: {
+          author_email?: string
+          body?: string
+          cliente_id?: string
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          notified?: boolean
+          ordem_servico_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_portal_comments_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_portal_comments_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_portal_comments_ordem_servico_id_fkey"
+            columns: ["ordem_servico_id"]
+            isOneToOne: false
+            referencedRelation: "ordens_servico"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_portal_links: {
         Row: {
           cliente_id: string
@@ -3735,7 +3791,28 @@ export type Database = {
         Args: { p_email: string; p_token_hash: string }
         Returns: boolean
       }
+      customer_portal_add_comment: {
+        Args: { p_body: string; p_email: string; p_ordem_id: string }
+        Returns: Json
+      }
+      customer_portal_approve_quote: {
+        Args: { p_email: string; p_numero_pedido: string; p_ordem_id: string }
+        Returns: Json
+      }
       customer_portal_auth_user: { Args: { p_email: string }; Returns: string }
+      customer_portal_order_scope: {
+        Args: { p_email: string; p_ordem_id: string }
+        Returns: {
+          cliente_id: string
+          cliente_nome: string
+          empresa_id: string
+          empresa_nome: string
+          equipamento: string
+          orcamento_id: string
+          quote_numero: string
+          quote_status: string
+        }[]
+      }
       customer_portal_report: { Args: { p_email: string }; Returns: Json }
       customer_portal_report_for_customer: {
         Args: { p_cliente_id: string; p_empresa_id: string }

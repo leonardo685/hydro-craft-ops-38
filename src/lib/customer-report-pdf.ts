@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { customerOrderStatus, customerStatusLabels, customerStatusLabelsPt, customerDate, type CustomerOrder } from './customer-orders';
+import { customerOrderStatus, customerOrderTitle, customerStatusLabels, customerStatusLabelsPt, customerDate, type CustomerOrder } from './customer-orders';
 export interface ReportCompany { nome: string; logo_url?: string | null; email?: string | null; telefone?: string | null }
 export async function buildCustomerReport(company: ReportCompany, customerName: string, orders: CustomerOrder[], english = true): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -46,9 +46,9 @@ export async function buildCustomerReport(company: ReportCompany, customerName: 
     ensure(125);
     page.drawLine({start:{x:40,y:y+5},end:{x:555,y:y+5},thickness:.6,color:lineColor});
     y-=14;
-    text(`${o.numero_ordem.startsWith('OS-') ? '—' : o.numero_ordem}  |  ${labels[customerOrderStatus(o)]}`,12,true);
+    text(`${customerOrderTitle(o,english)}  |  ${labels[customerOrderStatus(o)]}`,12,true);
     text(o.equipamento,11,true);
-    text(`${english ? 'Serial / Tag' : 'Série / Tag'}: ${o.numero_serie || '—'}    P.O.: ${o.numero_pedido || '—'}    Quote: ${o.quote_numero || '—'}`);
+    text(`${english ? 'Serial / Tag' : 'Série / Tag'}: ${o.numero_serie || '—'}    P.O.: ${o.numero_pedido || '—'}`);
     text(`${english ? 'Received' : 'Recebida'}: ${customerDate(o.data_entrada,english)}    ${english ? 'Completed' : 'Concluída'}: ${customerDate(o.data_finalizacao,english)}    ${english ? 'Delivered' : 'Entregue'}: ${customerDate(o.data_documento_entrega,english)}`);
     if (o.tempo_estimado) text(`${english ? 'Expected completion' : 'Previsão'}: ${o.tempo_estimado}`);
     if(o.descricao_problema) { text(english ? 'Findings' : 'Problemas apresentados',10,true); text(o.descricao_problema); }

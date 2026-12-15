@@ -4,6 +4,7 @@ import { enrichPortalMedia, type PortalAccount } from './media.ts';
 import { verifiedPortalEmail, portalReportArgs } from './access.ts';
 import { signLinkToken, verifyLinkToken, safeOrigin, isEnglishCompany, esc, loginAlertRecipient, createMailToken, hashMailToken } from './links.ts';
 import { sendSmtp } from '../_shared/smtp.ts';
+import { attachComments, hideInternalNumbers, activityEmail, type Activity } from './activity.ts';
 
 const cors={ 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version', 'Access-Control-Allow-Methods':'POST, OPTIONS' };
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors,'Content-Type':'application/json'}});
@@ -19,6 +20,8 @@ const Body=z.discriminatedUnion('action',[
   z.object({action:z.literal('recover'),email,token:token.optional(),origin}),
   z.object({action:z.literal('reset'),code,password}),
   z.object({action:z.literal('claim'),token}),
+  z.object({action:z.literal('comment'),ordem_id:uuid,body:z.string().trim().min(1).max(2000)}),
+  z.object({action:z.literal('approve'),ordem_id:uuid,numero_pedido:z.string().trim().max(60).optional()}),
 ]);
 type Admin=SupabaseClient;
 const env=(name:string)=>Deno.env.get(name)||'';
@@ -106,6 +109,23 @@ async function notifyLogins(admin:Admin,accounts:PortalAccount[],userEmail:strin
   }
 }
 
+/** Keeps slow email work from delaying the customer's answer. */
+async function background(work:Promise<unknown>){
+  const runtime=(globalThis as {EdgeRuntime?:{waitUntil?:(p:Promise<unknown>)=>void}}).EdgeRuntime;
+  if(runtime?.waitUntil)runtime.waitUntil(work);else await work;
+}
+/** Tells the company about a customer's comment or approval; a failed email never undoes the action. */
+async function notifyActivity(admin:Admin,kind:'comment'|'approval',info:Activity&{empresa_id:string;id?:string},userEmail:string){
+  try{
+    const {data:company}=await admin.from('empresas').select('nome,email,configuracoes').eq('id',info.empresa_id).maybeSingle();
+    const to=company&&loginAlertRecipient(company);
+    if(!company||!to)return;
+    const mail=activityEmail(kind,info,userEmail,isEnglishCompany(company.nome));
+    await mailer()(company.nome,[to],mail.subject,wrap(mail.html,company.nome));
+    if(kind==='comment'&&info.id)await admin.from('customer_portal_comments').update({notified:true}).eq('id',info.id);
+  }catch(e){console.error('Customer activity alert failed',e instanceof Error?e.message:'');}
+}
+
 async function report(admin:Admin,req:Request,url:string,login:boolean){
   const client=createClient(url,env('SUPABASE_ANON_KEY'),{auth:{persistSession:false}});
   const userEmail=await verifiedPortalEmail(client.auth,req.headers.get('Authorization'));
@@ -116,11 +136,9 @@ async function report(admin:Admin,req:Request,url:string,login:boolean){
   const accounts=(data || []) as PortalAccount[];
   try { await enrichPortalMedia(admin,accounts,url); }
   catch { for(const account of accounts)account.media_unavailable=true; console.error('Customer portal media unavailable'); }
-  if(login&&accounts.length){
-    const work=notifyLogins(admin,accounts,userEmail).catch(()=>{});
-    const runtime=(globalThis as {EdgeRuntime?:{waitUntil?:(p:Promise<unknown>)=>void}}).EdgeRuntime;
-    if(runtime?.waitUntil)runtime.waitUntil(work);else await work;
-  }
+  try { await attachComments(admin,accounts); } catch { console.error('Customer portal comments unavailable'); }
+  hideInternalNumbers(accounts);
+  if(login&&accounts.length) await background(notifyLogins(admin,accounts,userEmail).catch(()=>{}));
   return json({accounts});
 }
 
@@ -144,6 +162,8 @@ Deno.serve(async req=>{
         if(error) return json({error:'Unable to load the dashboard.'},500);
         const accounts=(data||[]) as PortalAccount[];
         try { await enrichPortalMedia(admin,accounts,url); } catch { for(const a of accounts)a.media_unavailable=true; }
+        try { await attachComments(admin,accounts); } catch { console.error('Customer portal comments unavailable'); }
+        hideInternalNumbers(accounts);
         return json({accounts});
       }
       const {row,token:value}=await customerLink(admin,body.empresa_id,body.cliente_id,staff.userId,body.action==='link'&&body.replace===true);
@@ -189,6 +209,27 @@ Deno.serve(async req=>{
         catch(e){ console.error('Recovery email failed',e instanceof Error?e.message:''); return json({error:'Unable to send the email.'},502); }
       }
       return json({success:true}); // same answer whether or not the email has an account
+    }
+
+    if(body.action==='comment'||body.action==='approve'){
+      // Only the verified signed-in email decides which order may be touched; the database checks ownership again.
+      const client=createClient(url,env('SUPABASE_ANON_KEY'),{auth:{persistSession:false}});
+      const userEmail=await verifiedPortalEmail(client.auth,req.headers.get('Authorization'));
+      if(!userEmail) return json({error:'Please sign in.'},401);
+      const {data,error}=body.action==='comment'
+        ?await admin.rpc('customer_portal_add_comment',{p_email:userEmail,p_ordem_id:body.ordem_id,p_body:body.body})
+        :await admin.rpc('customer_portal_approve_quote',{p_email:userEmail,p_ordem_id:body.ordem_id,p_numero_pedido:body.numero_pedido||''});
+      if(error||!data){
+        if(error?.code==='42501') return json({error:'This order is not available for your account.'},403);
+        if(error?.code==='P0002') return json({error:'This quote is no longer awaiting approval.'},409);
+        console.error('Customer activity failed',error?.code);
+        return json({error:'Unable to complete the request. Please try again.'},500);
+      }
+      const info=data as Activity&{empresa_id:string;id?:string;created_at?:string;author_email?:string};
+      await background(notifyActivity(admin,body.action==='comment'?'comment':'approval',info,userEmail));
+      return body.action==='comment'
+        ?json({comment:{id:info.id,body:info.body,author_email:info.author_email,created_at:info.created_at}})
+        :json({success:true,quote_numero:info.quote_numero,numero_pedido:info.numero_pedido});
     }
 
     const invite=await invitation(admin,body.token);

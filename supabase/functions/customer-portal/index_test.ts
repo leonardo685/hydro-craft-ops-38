@@ -33,7 +33,8 @@ Deno.test('portal handler retrieves reports using the verified email, never call
       body: JSON.stringify({ p_email: 'other@example.com', p_user_id: 'other-user' }),
     }));
     assertEquals(response.status, 200);
-    assertEquals(await response.json(), { accounts });
+    // The internal order number is never sent to the customer.
+    assertEquals(await response.json(), { accounts: [{ customer: { id: 'customer', nome: 'Customer' }, orders: [{ numero_ordem: '' }] }] });
     assertEquals(calls.length, 1);
   } finally {
     fetchMock.restore();

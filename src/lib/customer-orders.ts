@@ -1,4 +1,5 @@
 export interface CustomerIdentity { id: string; nome: string; empresa_id?: string | null }
+export interface CustomerComment { id: string; body: string; author_email: string; created_at: string }
 export interface CustomerOrder {
   id: string; numero_ordem: string; equipamento: string; status: string;
   cliente_id?: string | null; cliente_nome?: string; receipt_customer_id?: string | null;
@@ -9,7 +10,17 @@ export interface CustomerOrder {
   laudo_tecnico?: string | null; laudo_tecnico_en?: string | null; descricao_problema?: string | null;
   solucao_proposta?: string | null; empresa_id?: string | null;
   media?: {kind:'photo'|'video';url:string;caption:string;source:string}[];
+  comments?: CustomerComment[];
   delivery?: {photo_url:string|null;signature_url:string|null;signed_at:string|null;delivered_at:string|null};
+}
+/** Customers know their work by the quote number; the order number is internal and shown to staff only. */
+export function customerOrderTitle(o: CustomerOrder, english = true, internal = false): string {
+  if (internal) return !o.numero_ordem || o.numero_ordem.startsWith('OS-') ? '—' : o.numero_ordem;
+  return o.quote_numero ? `${english ? 'Quote' : 'Orçamento'} ${o.quote_numero}` : english ? 'Quote not issued yet' : 'Orçamento ainda não emitido';
+}
+/** A customer may approve only a quote that exists and is still waiting for their answer. */
+export function customerCanApprove(o: CustomerOrder): boolean {
+  return !!o.quote_numero && o.quote_status === 'pendente' && customerOrderStatus(o) === 'awaiting_approval';
 }
 export const CUSTOMER_STATUSES = ['in_progress','awaiting_approval','waiting_delivery','waiting_shipping','waiting_pickup','delivered','rejected'] as const;
 export type CustomerStatus = typeof CUSTOMER_STATUSES[number];
