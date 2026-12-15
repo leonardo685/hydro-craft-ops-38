@@ -1,5 +1,5 @@
 /** Strict US statement readers: never substitute today's date or silently reinterpret US dollars. */
-export type StatementRow = { id: string; date: string; description: string; amount: number; type: 'entrada' | 'saida'; bankId?: string };
+export type StatementRow = { id: string; date: string; description: string; amount: number; type: 'entrada' | 'saida'; bankId?: string; transfer?: boolean };
 export type StatementResult = { rows: StatementRow[]; skipped: number; warnings: string[] };
 
 export function usMoney(value: unknown): number | null {
@@ -107,36 +107,77 @@ export function pdfLines(words: PdfWord[]): PdfWord[][] {
   return lines.map(l => l.sort((a,b) => a.x-b.x));
 }
 
-/** Only parses PDF tables with identifiable deposit/withdrawal columns. Ambiguous layouts must not silently become expenses. */
+/** Parses posted rows of Wells Fargo checking and card statements, preserving their printed columns. */
 export function parseUsPdf(pages: PdfWord[][], year?: number): StatementResult {
-  const all = pages.flatMap(pdfLines);
-  const years = new Set(all.flatMap(line => line.flatMap(w => w.text.match(/\b20\d{2}\b/g) || [])).map(Number));
-  const chosenYear = year || (years.size === 1 ? [...years][0] : undefined);
-  let depositX: number | undefined, debitX: number | undefined, balanceX: number | undefined;
+  const allText = pages.flatMap(pdfLines).map(l=>l.map(w=>w.text).join(' ')).join('\n');
+  const close = allText.match(/Statement Closing Date\s+(\d{2}\/\d{2}\/\d{2,4})/i);
+  const named = allText.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+(20\d{2})/i);
+  const closingDate = close ? usDate(close[1]) : null;
+  const chosenYear = year || (closingDate ? +closingDate.slice(0,4) : named ? +named[2] : undefined);
+  const closingMonth = closingDate ? +closingDate.slice(5,7) : null;
   const rows: StatementRow[] = []; let skipped = 0;
-  for (const line of all) {
-    const joined = line.map(w => w.text).join(' ');
-    const first = line[0];
-    const dated = !!first && /^\d{1,2}\/\d{1,2}(?:\/\d{2,4})?$/.test(first.text.trim());
-    if (!dated) for (const w of line) {
-      if (/deposit|credit|addition/i.test(w.text) && !/total|interest/i.test(joined)) depositX = w.x;
-      if (/withdrawal|debit|subtraction/i.test(w.text) && !/total/i.test(joined)) debitX = w.x;
-      if (/balance/i.test(w.text)) balanceX = w.x;
+  let depositX:number|undefined, debitX:number|undefined, balanceX:number|undefined, descriptionX:number|undefined;
+  let card = false;
+  let group: PdfWord[] = [];
+  const flush = () => {
+    if (!group.length) return;
+    const first=group[0]; const dateWords=group.filter(w=>/^\d{1,2}\/\d{1,2}(?:\/\d{2,4})?$/.test(w.text.trim()));
+    const dateText=(card && dateWords.length>1?dateWords[1]:first).text;
+    const month=+dateText.split('/')[0];
+    const date=usDate(dateText, chosenYear && closingMonth && month>closingMonth ? chosenYear-1 : chosenYear);
+    if(!date || depositX===undefined && debitX===undefined){ skipped++;group=[];return; }
+    const numericStart=Math.min(depositX??Infinity,debitX??Infinity)-25;
+    const amounts=group.filter(w=>w.x>=numericStart&&/^[($+-]?\d[\d,]*\.\d{2}\)?$/.test(w.text.trim()));
+    const candidates=amounts.filter(w=>balanceX===undefined || Math.abs(w.x-balanceX)>Math.min(depositX===undefined?Infinity:Math.abs(w.x-depositX),debitX===undefined?Infinity:Math.abs(w.x-debitX)));
+    const description=group.filter(w=>w.x>=(descriptionX??first.x+30)-2 && w.x<numericStart).map(w=>w.text).join(' ').trim();
+    if(candidates.length!==1 || !description){ skipped++;group=[];return; }
+    const money=candidates[0], amount=usMoney(money.text);
+    if(amount===null){skipped++;group=[];return;}
+    const debit=debitX!==undefined&&(depositX===undefined||Math.abs(money.x-debitX)<Math.abs(money.x-depositX));
+    const entry=row(date,description,debit?-Math.abs(amount):Math.abs(amount),`pdf-${rows.length}`);
+    if(card && /ONLINE (?:ACH )?PAYMENT|PAYMENT.*THANK YOU/i.test(description) || !card && /Online Transfer.*(?:to|from)|Signify.*Cash Card/i.test(description))entry.transfer=true;
+    rows.push(entry); group=[];
+  };
+  for(const page of pages){
+    let active=false;
+    for(const line of pdfLines(page)){
+      const joined=line.map(w=>w.text).join(' '), first=line[0];
+      const header=line.some(w=>/^Description$/i.test(w.text))&&line.some(w=>/^Credits?$/i.test(w.text));
+      if(header){
+        flush();active=true;
+        descriptionX=line.find(w=>/^Description$/i.test(w.text))!.x;
+        depositX=line.find(w=>/^Credits?$/i.test(w.text))?.x;
+        debitX=line.find(w=>/^(?:Debits?|Charges)$/i.test(w.text))?.x;
+        balanceX=line.find(w=>/^balance$/i.test(w.text))?.x;
+        card=line.some(w=>/^Post$/i.test(w.text));
+        continue;
+      }
+      if(/^Transaction Summary/i.test(joined)&&descriptionX!==undefined&&card){flush();active=true;continue;}
+      if(!active)continue;
+      if(/^(?:Totals|Total |The Ending Daily Balance|Fees Charged|Interest Charged|Continued on|TOTAL|Account transaction fees)/i.test(joined)){flush();active=false;continue;}
+      const dated=first&&/^\d{1,2}\/\d{1,2}(?:\/\d{2,4})?$/.test(first.text.trim());
+      if(dated){flush();group=[...line];}
+      else if(group.length && descriptionX!==undefined && line.some(w=>w.x>=descriptionX-2))group.push(...line);
     }
-    if (!dated) continue;
-    const date = usDate(first.text, chosenYear);
-    if (!date) { skipped++; continue; }
-    const amounts = line.slice(1).filter(w => /^[($+-]?\d[\d,]*\.\d{2}\)?$/.test(w.text.trim()));
-    if (!amounts.length || (depositX === undefined && debitX === undefined)) { skipped++; continue; }
-    const candidates = amounts.filter(w => balanceX === undefined || Math.abs(w.x-balanceX) > Math.min(depositX === undefined ? Infinity : Math.abs(w.x-depositX), debitX === undefined ? Infinity : Math.abs(w.x-debitX)));
-    if (candidates.length !== 1) { skipped++; continue; }
-    const money = candidates[0];
-    const isDebit = debitX !== undefined && (depositX === undefined || Math.abs(money.x-debitX) < Math.abs(money.x-depositX));
-    const amount = usMoney(money.text);
-    const description = line.slice(1).filter(w => !amounts.includes(w)).map(w => w.text).join(' ').trim();
-    if (amount === null || !description) { skipped++; continue; }
-    rows.push(row(date, description, isDebit ? -Math.abs(amount) : Math.abs(amount), `pdf-${rows.length}`));
+    flush();
   }
-  if (!rows.length) throw new Error('This PDF layout could not be read safely. Export CSV or OFX from the bank (any date range), or send us this PDF to adapt its layout. PDFs with short dates also need a statement year.');
-  return { rows, skipped, warnings: [...(skipped ? [`${skipped} dated rows could not be read safely. Compare with the original PDF.`] : []), 'PDF layouts vary by bank. Review all dates, amounts and expense/deposit types before importing.'] };
+  if(!rows.length)throw new Error('This PDF layout could not be read safely. Export CSV or OFX, or send this PDF to adapt its layout. PDFs with short dates need a statement year.');
+  // Reconcile the extracted rows against the statement's own activity summary whenever present.
+  // An incomplete or wrongly classified table must never silently reach the import screen.
+  const summary = (label: RegExp) => {
+    const match=allText.match(label);
+    return match ? Math.abs(usMoney(match[1]) ?? NaN) : null;
+  };
+  const deposits = card ? summary(/Credits\s*-?\s*\$?([\d,]+\.\d{2})/i) : summary(/Deposits\/Credits\s*\$?([\d,]+\.\d{2})/i);
+  const payments = card ? summary(/Payments\s*-?\s*\$?([\d,]+\.\d{2})/i) : 0;
+  const expenses = card ? summary(/Purchases & Other Charges\s*\+?\s*\$?([\d,]+\.\d{2})/i) : summary(/Withdrawals\/Debits\s*-?\s*\$?([\d,]+\.\d{2})/i);
+  const fees=card?(summary(/Fees Charged\s*\+?\s*\$?([\d,]+\.\d{2})/i)??0):0;
+  const interest=card?(summary(/Finance Charges\s*\+?\s*\$?([\d,]+\.\d{2})/i)??0):0;
+  const total=(type: StatementRow['type'])=>Math.round(rows.filter(r=>r.type===type).reduce((s,r)=>s+r.amount,0)*100)/100;
+  if(deposits!==null && Math.abs(total('entrada')-deposits-(payments??0))>0.01 || expenses!==null && Math.abs(total('saida')-expenses-fees-interest)>0.01) {
+    throw new Error('The extracted transactions do not match the totals printed on this statement. Nothing was imported. Use CSV/OFX or send this PDF for review.');
+  }
+  const warnings=skipped?[`${skipped} dated rows could not be read safely. Compare with the original PDF.`]:[];
+  if(rows.some(r=>r.transfer))warnings.push('Card payments / bank transfers are not selected by default. Recording both a card purchase and its payment as expenses would count it twice.');
+  return {rows,skipped,warnings};
 }

@@ -41,5 +41,5 @@
 - Staff dashboard preview, link and send actions verify `user_empresas` membership server-side and use the service-role-only `customer_portal_report_for_customer`; customer login alerts are recorded in `customer_portal_logins` only on real sign-ins and emailed to `empresas.configuracoes.customer_portal_notify_email`, falling back to the company email.
 
 
-- US statement import uses `USStatementImport` and strict readers in `src/lib/us-statement.ts`; `UploadExtratoModal` dispatches by company, leaving the Brazilian reader unchanged. Reject ambiguous dates/amounts, preserve PDF row/column positions and never substitute the current date.
+- US statement import uses `USStatementImport` and strict readers in `src/lib/us-statement.ts`; `UploadExtratoModal` dispatches by company, leaving the Brazilian reader unchanged. Reject ambiguous dates/amounts, preserve PDF row/column positions and never substitute the current date; reconcile Wells Fargo checking/card PDF totals against the printed activity summary and leave card payments/transfers unselected to avoid recording purchases twice.
 - Statement category suggestions reuse prior company-owned entries for free; optional `statement-categories` calls AI only after a user action, with verified membership and company-only category IDs. Bank files and balances stay in the browser.

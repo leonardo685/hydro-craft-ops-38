@@ -31,8 +31,25 @@ describe('bank table and OFX imports', () => {
 describe('PDF table columns',()=>{
  const w=(text:string,x:number,y:number)=>({text,x,y});
  it('distinguishes deposits and withdrawals and never imports the balance',()=>{
-  const r=parseUsPdf([[w('Deposits',350,700),w('Withdrawals',440,700),w('Balance',520,700),w('12/10',20,650),w('Shell',80,650),w('42.20',440,650),w('1,000.00',520,650),w('12/11',20,630),w('Deposit',80,630),w('800.00',350,630)]],2026);
+  const r=parseUsPdf([[w('Description',80,700),w('Credits',350,700),w('Debits',440,700),w('balance',520,700),w('12/10',20,650),w('Shell',80,650),w('42.20',440,650),w('1,000.00',520,650),w('12/11',20,630),w('Deposit',80,630),w('800.00',350,630)]],2026);
   expect(r.rows.map(t=>[t.date,t.amount,t.type])).toEqual([['2026-12-10',42.2,'saida'],['2026-12-11',800,'entrada']]);
  });
  it('rejects PDFs without identifiable debit/credit columns',()=>expect(()=>parseUsPdf([[w('12/10/2026',20,650),w('Shell',80,650),w('42.20',440,650)]])).toThrow());
+});
+
+
+describe('Wells Fargo card and statement totals',()=>{
+ const w=(text:string,x:number,y:number)=>({text,x,y});
+ const header=[w('Trans',37,700),w('Post',70,700),w('Description',203,700),w('Credits',470,700),w('Charges',534,700)];
+ it('reads posted date, resumes after the control-account total and excludes payment transfers from default selection',()=>{
+   const r=parseUsPdf([[w('Statement Closing Date 01/25/26',20,760),...header,
+     w('12/31',37,680),w('01/02',70,680),w('ONLINE PAYMENT THANK YOU',203,680),w('100.00',470,680),
+     w('TOTAL 000000 $100.00-',20,660),w('Transaction Summary For Example',20,640),
+     w('12/31',37,620),w('01/03',70,620),w('Tools Store',203,620),w('45.20',548,620)]]);
+   expect(r.rows.map(r=>[r.date,r.amount,r.type,r.transfer||false])).toEqual([['2026-01-02',100,'entrada',true],['2026-01-03',45.2,'saida',false]]);
+ });
+ it('refuses a partial PDF when its transaction totals disagree with its printed summary',()=>{
+   expect(()=>parseUsPdf([[w('Statement Closing Date 11/25/26',20,760),w('Purchases & Other Charges + $100.00',20,740),...header,
+      w('11/01',37,680),w('11/02',70,680),w('Tools Store',203,680),w('45.20',548,680)]])).toThrow('do not match the totals');
+ });
 });
