@@ -65,3 +65,8 @@ export function supportsStatementReconciliation(companyName: string | null | und
 export function supportsQuickBooks(companyName: string | null | undefined): boolean {
   return supportsStatementReconciliation(companyName);
 }
+
+/** AI review of incomes recorded twice follows the US statement reconciliation, whose bank matches it relies on. */
+export function supportsIncomeReview(companyName: string | null | undefined): boolean {
+  return !hasFiscalBilling(companyName);
+}

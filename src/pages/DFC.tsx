@@ -39,6 +39,7 @@ import { UploadExtratoModal } from "@/components/UploadExtratoModal";
 import { StatementReconciliation } from "@/components/StatementReconciliation";
 import { QuickBooksPanel } from "@/components/QuickBooksPanel";
 import { QuickBooksExpensesButton } from "@/components/QuickBooksExpensesButton";
+import { IncomeReviewButton } from "@/components/IncomeReviewButton";
 import { SolverLancamentosModal } from "@/components/SolverLancamentosModal";
 import { ResponsiveContainer, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Bar, Line } from "recharts";
 import { RefreshButton } from "@/components/RefreshButton";
@@ -1300,6 +1301,7 @@ export default function DFC() {
             <p className="text-muted-foreground"><CompanyText text={"Demonstração do Fluxo de Caixa com Extrato e Planejamento"} /></p>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <IncomeReviewButton lancamentos={lancamentos} onChanged={refetch} />
             <QuickBooksExpensesButton onReconciled={refetch} />
             <RefreshButton onRefresh={refetch} />
           </div>

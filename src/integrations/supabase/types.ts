@@ -3778,6 +3778,10 @@ export type Database = {
         Args: { p_empresa_id: string; p_itens: Json }
         Returns: number
       }
+      corrigir_entrada_duplicada: {
+        Args: { p_empresa_id: string; p_manter?: string; p_remover: string }
+        Returns: undefined
+      }
       cotacao_fornecedor_id_por_token: {
         Args: Record<PropertyKey, never>
         Returns: string
