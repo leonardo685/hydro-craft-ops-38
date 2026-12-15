@@ -14,7 +14,7 @@ const cats=[{id:'fuel',codigo:'8',nome:'Fuel & Vehicle',classificacao:'saida'}];
 beforeEach(()=>{mock.updates=[];mock.rpc.mockReset();mock.rpc.mockResolvedValue({data:1,error:null});});
 const show=()=>render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter><StatementReconciliation categorias={cats} onReconciled={()=>{}}/></MemoryRouter></QueryClientProvider>);
 it('records a purchase found on a statement and in QuickBooks once, with the QuickBooks category and supplier',async()=>{
- mock.lines=[line('SHELL OIL 123','Nov.pdf'),line('Shell — fuel','QuickBooks',{data:'2026-11-04',categoria_id:'fuel',fornecedor_cliente:'Shell',categoria_origem:'Automobile:Fuel'}),line('Only in QuickBooks','QuickBooks',{valor:15})];
+ mock.lines=[line('SHELL OIL 123','Nov.pdf'),line('Shell — fuel','QuickBooks',{data:'2026-11-04',categoria_id:'fuel',fornecedor_cliente:'Shell',categoria_origem:'Automobile:Fuel'}),line('Only in QuickBooks','QuickBooks',{valor:15,categoria_id:'fuel'})];
  show();
  expect(await screen.findByText('Already on a statement')).toBeInTheDocument();
  expect((screen.getByLabelText('Record SHELL OIL 123 as') as HTMLSelectElement).value).toBe('fuel');

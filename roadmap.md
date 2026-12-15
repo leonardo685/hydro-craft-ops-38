@@ -10,8 +10,12 @@
 - [x] Reconciliation panel in Cash Flow → Account Statement: record in a category, match an existing entry, ignore or restore; statement import now saves to this queue.
 - [ ] The user reconciles the saved lines in the app (their decision per line).
 
-## QuickBooks integration — requested 15 Dec
-- [ ] Find out what the user wants synced and connect their QuickBooks account.
+## QuickBooks integration — requested 15 Dec (expenses only)
+- [x] Secure connection service (sign-in at Intuit, sealed tokens, reconnect/disconnect) deployed; forged return and unauthenticated calls rejected.
+- [x] Purchases and paid bills arrive in the reconciliation queue with a suggested category and supplier; re-syncs add nothing twice.
+- [x] QuickBooks panel in Cash Flow → Account Statement; purchases found on both a statement and QuickBooks are recorded once.
+- [x] 7 service tests, 11 app tests, browser check with example data (no writes).
+- [ ] (waiting on the user) Add the Intuit Client ID and Client Secret, register the Redirect URI, then connect; first real sync not exercised.
 
 ## Customer dashboard link, password sign-up and login alerts
 - [x] Personalized, replaceable dashboard link per customer, with Send/Copy on the customer page.
