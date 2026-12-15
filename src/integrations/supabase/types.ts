@@ -2799,6 +2799,285 @@ export type Database = {
           },
         ]
       }
+      plaid_accounts: {
+        Row: {
+          available_balance: number | null
+          balance_updated_at: string | null
+          conta_bancaria_id: string | null
+          created_at: string
+          current_balance: number | null
+          empresa_id: string
+          id: string
+          iso_currency: string | null
+          item_id: string
+          mask: string | null
+          name: string
+          official_name: string | null
+          plaid_account_id: string
+          subtype: string | null
+          type: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          available_balance?: number | null
+          balance_updated_at?: string | null
+          conta_bancaria_id?: string | null
+          created_at?: string
+          current_balance?: number | null
+          empresa_id: string
+          id?: string
+          iso_currency?: string | null
+          item_id: string
+          mask?: string | null
+          name: string
+          official_name?: string | null
+          plaid_account_id: string
+          subtype?: string | null
+          type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          available_balance?: number | null
+          balance_updated_at?: string | null
+          conta_bancaria_id?: string | null
+          created_at?: string
+          current_balance?: number | null
+          empresa_id?: string
+          id?: string
+          iso_currency?: string | null
+          item_id?: string
+          mask?: string | null
+          name?: string
+          official_name?: string | null
+          plaid_account_id?: string
+          subtype?: string | null
+          type?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plaid_accounts_conta_bancaria_id_fkey"
+            columns: ["conta_bancaria_id"]
+            isOneToOne: false
+            referencedRelation: "contas_bancarias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plaid_accounts_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plaid_accounts_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "plaid_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plaid_item_secrets: {
+        Row: {
+          access_token_enc: string
+          item_id: string
+          sync_cursor: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_token_enc: string
+          item_id: string
+          sync_cursor?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_token_enc?: string
+          item_id?: string
+          sync_cursor?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plaid_item_secrets_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "plaid_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plaid_items: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          empresa_id: string
+          error_code: string | null
+          id: string
+          institution_id: string | null
+          institution_name: string | null
+          last_synced_at: string | null
+          plaid_item_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          empresa_id: string
+          error_code?: string | null
+          id?: string
+          institution_id?: string | null
+          institution_name?: string | null
+          last_synced_at?: string | null
+          plaid_item_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          empresa_id?: string
+          error_code?: string | null
+          id?: string
+          institution_id?: string | null
+          institution_name?: string | null
+          last_synced_at?: string | null
+          plaid_item_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plaid_items_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      plaid_transactions: {
+        Row: {
+          account_id: string
+          approved_at: string | null
+          approved_by: string | null
+          categoria_id: string | null
+          categoria_sugerida_id: string | null
+          created_at: string
+          data: string
+          descricao: string
+          empresa_id: string
+          fornecedor: string | null
+          fornecedor_sugerido: string | null
+          id: string
+          lancamento_id: string | null
+          merchant_name: string | null
+          pending: boolean
+          plaid_categoria: string | null
+          plaid_categoria_detalhe: string | null
+          plaid_transaction_id: string
+          removed_at: string | null
+          status: string
+          sugestao_origem: string | null
+          tipo: string
+          updated_at: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          approved_at?: string | null
+          approved_by?: string | null
+          categoria_id?: string | null
+          categoria_sugerida_id?: string | null
+          created_at?: string
+          data: string
+          descricao: string
+          empresa_id: string
+          fornecedor?: string | null
+          fornecedor_sugerido?: string | null
+          id?: string
+          lancamento_id?: string | null
+          merchant_name?: string | null
+          pending?: boolean
+          plaid_categoria?: string | null
+          plaid_categoria_detalhe?: string | null
+          plaid_transaction_id: string
+          removed_at?: string | null
+          status?: string
+          sugestao_origem?: string | null
+          tipo: string
+          updated_at?: string
+          valor: number
+        }
+        Update: {
+          account_id?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          categoria_id?: string | null
+          categoria_sugerida_id?: string | null
+          created_at?: string
+          data?: string
+          descricao?: string
+          empresa_id?: string
+          fornecedor?: string | null
+          fornecedor_sugerido?: string | null
+          id?: string
+          lancamento_id?: string | null
+          merchant_name?: string | null
+          pending?: boolean
+          plaid_categoria?: string | null
+          plaid_categoria_detalhe?: string | null
+          plaid_transaction_id?: string
+          removed_at?: string | null
+          status?: string
+          sugestao_origem?: string | null
+          tipo?: string
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plaid_transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "plaid_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plaid_transactions_categoria_id_fkey"
+            columns: ["categoria_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plaid_transactions_categoria_sugerida_id_fkey"
+            columns: ["categoria_sugerida_id"]
+            isOneToOne: false
+            referencedRelation: "categorias_financeiras"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plaid_transactions_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "plaid_transactions_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "lancamentos_financeiros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       precificacoes: {
         Row: {
           cliente_nome: string
@@ -3242,6 +3521,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aprovar_transacoes_plaid: {
+        Args: { p_empresa_id: string; p_itens: Json }
+        Returns: number
+      }
       atualizar_status_nota_fiscal: {
         Args: { nota_id: string }
         Returns: undefined
@@ -3335,6 +3618,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      ignorar_transacoes_plaid: {
+        Args: { p_empresa_id: string; p_ids: string[]; p_ignorar: boolean }
+        Returns: number
+      }
       limpar_itens_duplicados: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3375,6 +3662,14 @@ export type Database = {
       user_belongs_to_empresa: {
         Args: { _empresa_id: string }
         Returns: boolean
+      }
+      vincular_conta_plaid: {
+        Args: {
+          p_account_id: string
+          p_conta_bancaria_id: string
+          p_empresa_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
