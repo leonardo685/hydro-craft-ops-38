@@ -49,3 +49,11 @@ export function loginAlertRecipient(company: { email?: string | null; configurac
   const value = (typeof configured === 'string' && configured.trim()) || company.email?.trim() || '';
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? value.toLowerCase() : null;
 }
+
+/** One-time email tokens: only the hash is stored. */
+export function createMailToken() {
+  return b64url(crypto.getRandomValues(new Uint8Array(32)));
+}
+export async function hashMailToken(value: string) {
+  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(value))), b => b.toString(16).padStart(2, '0')).join('');
+}

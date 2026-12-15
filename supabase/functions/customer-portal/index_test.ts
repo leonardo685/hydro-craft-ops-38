@@ -15,7 +15,7 @@ Deno.test('portal handler retrieves reports using the verified email, never call
     const request = new Request(input, init);
     if (request.url.endsWith('/auth/v1/user')) {
       assertEquals(request.headers.get('Authorization'), 'Bearer customer-session');
-      return Response.json({ id: 'verified-user', email: 'customer@example.com' });
+      return Response.json({ id: 'verified-user', email: 'customer@example.com', email_confirmed_at: '2026-01-01T00:00:00Z' });
     }
     assertEquals(request.url, 'https://portal-test.supabase.co/rest/v1/rpc/customer_portal_report');
     const args = await request.json();

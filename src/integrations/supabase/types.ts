@@ -3278,6 +3278,7 @@ export type Database = {
         Args: { p_email: string; p_token_hash: string }
         Returns: boolean
       }
+      customer_portal_auth_user: { Args: { p_email: string }; Returns: string }
       customer_portal_report: { Args: { p_email: string }; Returns: Json }
       customer_portal_report_for_customer: {
         Args: { p_cliente_id: string; p_empresa_id: string }
