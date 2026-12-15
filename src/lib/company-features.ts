@@ -55,3 +55,8 @@ export function supportsFollowUp(companyName: string | null | undefined): boolea
 export function supportsSealAssistant(companyName: string | null | undefined): boolean {
   return !hasFiscalBilling(companyName);
 }
+
+/** Live bank feed (Plaid) with reviewed expense categorization is exclusive to MEC HYDRO (US). */
+export function supportsBankSync(companyName: string | null | undefined): boolean {
+  return !hasFiscalBilling(companyName);
+}

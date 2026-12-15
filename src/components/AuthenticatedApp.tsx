@@ -29,6 +29,7 @@ import DashboardServicos from "@/pages/DashboardServicos";
 import DRE from "@/pages/DRE";
 import DFC from "@/pages/DFC";
 import MetaGastos from "@/pages/MetaGastos";
+import BankFeed from "@/pages/BankFeed";
 import HistoricoLancamentos from "@/pages/HistoricoLancamentos";
 import AdminPermissions from "@/pages/AdminPermissions";
 import AdminHistoricoAcoes from "@/pages/AdminHistoricoAcoes";
@@ -70,6 +71,7 @@ export function AuthenticatedApp() {
           <Route path="/financeiro/dre" element={<ProtectedRoute requiredPermission="financeiro_dre"><DRE /></ProtectedRoute>} />
           <Route path="/financeiro/dfc" element={<ProtectedRoute requiredPermission="financeiro_dfc"><DFC /></ProtectedRoute>} />
           <Route path="/dfc" element={<ProtectedRoute requiredPermission="financeiro_dfc"><DFC /></ProtectedRoute>} />
+          <Route path="/financeiro/bank-feed" element={<ProtectedRoute requiredPermission="financeiro_dfc"><BankFeed /></ProtectedRoute>} />
           <Route path="/financeiro/meta-gastos" element={<ProtectedRoute requiredPermission="financeiro_metas"><MetaGastos /></ProtectedRoute>} />
           <Route path="/admin/permissions" element={<ProtectedRoute requiredPermission="admin_permissions"><AdminPermissions /></ProtectedRoute>} />
           <Route path="/admin/historico-acoes" element={<ProtectedRoute requiredPermission="admin_permissions"><AdminHistoricoAcoes /></ProtectedRoute>} />

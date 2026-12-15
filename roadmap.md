@@ -1,5 +1,12 @@
 # Current tasks
 
+## Live bank feed (Plaid) — MEC HYDRO USA
+- [x] Bank connection tables, encrypted token storage and review operations scoped by company.
+- [x] Link, exchange, sync, disconnect and signed-webhook functions deployed.
+- [x] Category/supplier pre-selection from earlier approvals, saved suppliers and AI; standard expense categories created.
+- [x] Bank Feed page (Financeiro menu) with Link Bank Account, account mapping, review, batch approve and ignore.
+- [ ] Plaid Client ID, Secret and environment — waiting on the user's Plaid account; then a real link + sync run.
+
 ## Customer dashboard link, password sign-up and login alerts
 - [x] Personalized, replaceable dashboard link per customer, with Send/Copy on the customer page.
 - [x] Customer registers email + password through the link (email confirmed), signs in and resets password; each customer sees only their dashboard.

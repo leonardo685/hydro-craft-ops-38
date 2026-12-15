@@ -54,7 +54,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useEmpresa } from "@/contexts/EmpresaContext";
 import { EmpresaSelector } from "@/components/EmpresaSelector";
-import { hasFiscalBilling } from "@/lib/company-features";
+import { hasFiscalBilling, supportsBankSync } from "@/lib/company-features";
 
 export function AppSidebar() {
   const location = useLocation();
@@ -128,6 +128,7 @@ export function AppSidebar() {
         { title: t('menu.dre'), url: "/financeiro/dre", permission: "financeiro_dre" },
         { title: t('menu.dfc'), url: "/financeiro/dfc", permission: "financeiro_dfc" },
         { title: t('menu.metaGastos'), url: "/financeiro/meta-gastos", permission: "financeiro_metas" },
+        ...(supportsBankSync(empresaAtual?.nome) ? [{ title: "Bank Feed", url: "/financeiro/bank-feed", permission: "financeiro_dfc" }] : []),
       ]
     },
   ];
