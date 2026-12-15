@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -53,18 +54,18 @@ export function CriarEmpresaModal({ open, onOpenChange, onSuccess }: CriarEmpres
       setProfiles(data || []);
     } catch (error) {
       console.error('Erro ao carregar perfis:', error);
-      toast.error('Erro ao carregar usuários');
+      toast.error(companyUiText("Erro ao carregar usuários"));
     }
   };
 
   const handleSubmit = async () => {
     if (!form.nome.trim()) {
-      toast.error('O nome da empresa é obrigatório');
+      toast.error(companyUiText("O nome da empresa é obrigatório"));
       return;
     }
 
     if (!form.owner_id) {
-      toast.error('Selecione o proprietário da empresa');
+      toast.error(companyUiText("Selecione o proprietário da empresa"));
       return;
     }
 
@@ -103,13 +104,13 @@ export function CriarEmpresaModal({ open, onOpenChange, onSuccess }: CriarEmpres
 
       if (vinculoError) throw vinculoError;
 
-      toast.success('Empresa criada com sucesso');
+      toast.success(companyUiText("Empresa criada com sucesso"));
       onOpenChange(false);
       resetForm();
       onSuccess?.();
     } catch (error: any) {
       console.error('Erro ao criar empresa:', error);
-      toast.error('Erro ao criar empresa');
+      toast.error(companyUiText("Erro ao criar empresa"));
     } finally {
       setLoading(false);
     }
@@ -136,29 +137,31 @@ export function CriarEmpresaModal({ open, onOpenChange, onSuccess }: CriarEmpres
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Building2 className="h-5 w-5" />
-            Nova Empresa
+            
+            <CompanyText text={"Nova Empresa"} />
           </DialogTitle>
           <DialogDescription>
-            Preencha os dados da nova empresa
+            
+            <CompanyText text={"Preencha os dados da nova empresa"} />
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2 col-span-2">
-            <Label>Nome da Empresa *</Label>
+            <Label><CompanyText text={"Nome da Empresa *"} /></Label>
             <Input 
               value={form.nome}
               onChange={(e) => setForm({ ...form, nome: e.target.value })}
-              placeholder="Nome fantasia"
+              placeholder={companyUiText("Nome fantasia")}
             />
           </div>
 
           <div className="space-y-2 col-span-2">
-            <Label>Razão Social</Label>
+            <Label><CompanyText text={"Razão Social"} /></Label>
             <Input 
               value={form.razao_social}
               onChange={(e) => setForm({ ...form, razao_social: e.target.value })}
-              placeholder="Razão social completa"
+              placeholder={companyUiText("Razão social completa")}
             />
           </div>
 
@@ -182,7 +185,7 @@ export function CriarEmpresaModal({ open, onOpenChange, onSuccess }: CriarEmpres
           </div>
 
           <div className="space-y-2">
-            <Label>Telefone</Label>
+            <Label><CompanyText text={"Telefone"} /></Label>
             <Input 
               value={form.telefone}
               onChange={(e) => setForm({ ...form, telefone: e.target.value })}
@@ -191,7 +194,7 @@ export function CriarEmpresaModal({ open, onOpenChange, onSuccess }: CriarEmpres
           </div>
 
           <div className="space-y-2">
-            <Label>CEP</Label>
+            <Label><CompanyText text={"CEP"} /></Label>
             <Input 
               value={form.cep}
               onChange={(e) => setForm({ ...form, cep: e.target.value })}
@@ -200,25 +203,25 @@ export function CriarEmpresaModal({ open, onOpenChange, onSuccess }: CriarEmpres
           </div>
 
           <div className="space-y-2 col-span-2">
-            <Label>Endereço</Label>
+            <Label><CompanyText text={"Endereço"} /></Label>
             <Input 
               value={form.endereco}
               onChange={(e) => setForm({ ...form, endereco: e.target.value })}
-              placeholder="Rua, número, complemento"
+              placeholder={companyUiText("Rua, número, complemento")}
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Cidade</Label>
+            <Label><CompanyText text={"Cidade"} /></Label>
             <Input 
               value={form.cidade}
               onChange={(e) => setForm({ ...form, cidade: e.target.value })}
-              placeholder="Cidade"
+              placeholder={companyUiText("Cidade")}
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Estado</Label>
+            <Label><CompanyText text={"Estado"} /></Label>
             <Input 
               value={form.estado}
               onChange={(e) => setForm({ ...form, estado: e.target.value })}
@@ -228,10 +231,10 @@ export function CriarEmpresaModal({ open, onOpenChange, onSuccess }: CriarEmpres
           </div>
 
           <div className="space-y-2 col-span-2">
-            <Label>Proprietário (Owner) *</Label>
+            <Label><CompanyText text={"Proprietário (Owner) *"} /></Label>
             <Select value={form.owner_id} onValueChange={(value) => setForm({ ...form, owner_id: value })}>
               <SelectTrigger>
-                <SelectValue placeholder="Selecione o proprietário" />
+                <SelectValue placeholder={companyUiText("Selecione o proprietário")} />
               </SelectTrigger>
               <SelectContent>
                 {profiles.map((profile) => (
@@ -245,17 +248,19 @@ export function CriarEmpresaModal({ open, onOpenChange, onSuccess }: CriarEmpres
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              O proprietário terá acesso total à empresa e poderá gerenciar usuários.
+              
+              <CompanyText text={"O proprietário terá acesso total à empresa e poderá gerenciar usuários."} />
             </p>
           </div>
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            
+            <CompanyText text={"Cancelar"} />
           </Button>
           <Button onClick={handleSubmit} disabled={loading}>
-            {loading ? 'Criando...' : 'Criar Empresa'}
+            {loading ? companyUiText("Criando...") : companyUiText("Criar Empresa")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { supabasePublico as supabase, setOrdemPublica } from "@/integrations/supabase/ordemPublicaClient";
@@ -65,7 +66,7 @@ export default function OrdemPorQRCode() {
   useEffect(() => {
     const buscarOrdem = async () => {
       if (!numeroOrdem) {
-        toast.error("Número da ordem não encontrado");
+        toast.error(companyUiText("Número da ordem não encontrado"));
         navigate("/");
         return;
       }
@@ -109,7 +110,7 @@ export default function OrdemPorQRCode() {
             return;
           }
 
-          toast.error("Ordem não encontrada");
+          toast.error(companyUiText("Ordem não encontrada"));
           navigate("/");
           return;
         }
@@ -131,7 +132,7 @@ export default function OrdemPorQRCode() {
 
       } catch (error) {
         console.error("Erro ao buscar ordem:", error);
-        toast.error("Erro ao buscar ordem de serviço");
+        toast.error(companyUiText("Erro ao buscar ordem de serviço"));
         navigate("/");
       }
     };
@@ -143,7 +144,7 @@ export default function OrdemPorQRCode() {
     <div className="flex items-center justify-center min-h-screen">
       <div className="text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-        <p className="mt-4 text-muted-foreground">Carregando ordem de serviço...</p>
+        <p className="mt-4 text-muted-foreground"><CompanyText text={"Carregando ordem de serviço..."} /></p>
       </div>
     </div>
   );

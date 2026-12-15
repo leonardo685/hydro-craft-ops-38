@@ -1,3 +1,4 @@
+import { companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -116,16 +117,16 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{en ? "Edit P.O." : "Editar P.O."} — {orcamento?.numero}</DialogTitle>
-          <DialogDescription>{en ? "Quotes are combined only when you explicitly attach them." : "Os orçamentos só são combinados quando você os anexa explicitamente."}</DialogDescription>
+          <DialogTitle>{en ? "Edit P.O." : companyUiText("Editar P.O.")} — {orcamento?.numero}</DialogTitle>
+          <DialogDescription>{en ? "Quotes are combined only when you explicitly attach them." : companyUiText("Os orçamentos só são combinados quando você os anexa explicitamente.")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>{en ? "P.O. number" : "Número do pedido"}</Label>
+            <Label>{en ? "P.O. number" : companyUiText("Número do pedido")}</Label>
             <Input value={numero} onChange={e => setNumero(e.target.value)} />
           </div>
           <div className="space-y-2">
-            <Label>{en ? "P.O. file" : "Arquivo do P.O."}</Label>
+            <Label>{en ? "P.O. file" : companyUiText("Arquivo do P.O.")}</Label>
             {arquivo ? (
               <div className="flex items-center justify-between rounded border p-2 text-sm">
                 <span className="truncate">{arquivo.name}</span>
@@ -134,27 +135,27 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
             ) : anexoAtual ? (
               <div className="flex items-center justify-between rounded border p-2 text-sm">
                 <a href={anexoAtual} target="_blank" rel="noreferrer" className="flex items-center gap-2 truncate text-primary underline">
-                  <FileText className="h-4 w-4" />{en ? "Current file" : "Arquivo atual"}
+                  <FileText className="h-4 w-4" />{en ? "Current file" : companyUiText("Arquivo atual")}
                 </a>
-                <Button variant="ghost" size="sm" onClick={() => setAnexoAtual(null)} title={en ? "Remove file" : "Remover arquivo"}><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                <Button variant="ghost" size="sm" onClick={() => setAnexoAtual(null)} title={en ? "Remove file" : companyUiText("Remover arquivo")}><Trash2 className="h-4 w-4 text-destructive" /></Button>
               </div>
-            ) : <p className="text-sm text-muted-foreground">{en ? "No file attached" : "Nenhum arquivo"}</p>}
+            ) : <p className="text-sm text-muted-foreground">{en ? "No file attached" : companyUiText("Nenhum arquivo")}</p>}
             <label className="flex cursor-pointer items-center gap-2 rounded border border-dashed p-3 text-sm text-muted-foreground hover:bg-muted">
-              <Upload className="h-4 w-4" />{en ? "Upload new PDF (replaces current)" : "Enviar novo PDF (substitui o atual)"}
+              <Upload className="h-4 w-4" />{en ? "Upload new PDF (replaces current)" : companyUiText("Enviar novo PDF (substitui o atual)")}
               <input type="file" accept="application/pdf" className="hidden" onChange={e => setArquivo(e.target.files?.[0] || null)} />
             </label>
           </div>
 
-          {carregando && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{en ? "Loading quotes…" : "Carregando orçamentos…"}</div>}
+          {carregando && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />{en ? "Loading quotes…" : companyUiText("Carregando orçamentos…")}</div>}
           {anexados.length > 0 && <div className="space-y-2 rounded-md border p-3">
-            <Label>{en ? "Apply this change to:" : "Aplicar esta alteração em:"}</Label>
-            <label className="flex items-start gap-2 text-sm"><input type="radio" className="mt-1" checked={escopo === 'all'} onChange={() => setEscopo('all')} />{en ? `All ${anexados.length + 1} attached orders` : `Todas as ${anexados.length + 1} ordens anexadas`}</label>
-            <label className="flex items-start gap-2 text-sm"><input type="radio" className="mt-1" checked={escopo === 'single'} onChange={() => setEscopo('single')} />{en ? "Only this order — detach it from the others" : "Somente esta ordem — desanexar das outras"}</label>
+            <Label>{en ? "Apply this change to:" : companyUiText("Aplicar esta alteração em:")}</Label>
+            <label className="flex items-start gap-2 text-sm"><input type="radio" className="mt-1" checked={escopo === 'all'} onChange={() => setEscopo('all')} />{en ? `All ${anexados.length + 1} attached orders` : companyUiFormat("Todas as {{0}} ordens anexadas", [anexados.length + 1])}</label>
+            <label className="flex items-start gap-2 text-sm"><input type="radio" className="mt-1" checked={escopo === 'single'} onChange={() => setEscopo('single')} />{en ? "Only this order — detach it from the others" : companyUiText("Somente esta ordem — desanexar das outras")}</label>
           </div>}
 
           {!carregando && candidatos.length > 0 && escopo === 'all' && <div className="space-y-2">
-            <Label>{en ? "Attach quotes to this P.O." : "Anexar orçamentos a este P.O."}</Label>
-            <p className="text-xs text-muted-foreground">{en ? "Matching or verbal P.O. text does not attach anything automatically. Select only the quotes you want." : "Texto de P.O. igual ou verbal não anexa nada automaticamente. Selecione somente os orçamentos desejados."}</p>
+            <Label>{en ? "Attach quotes to this P.O." : companyUiText("Anexar orçamentos a este P.O.")}</Label>
+            <p className="text-xs text-muted-foreground">{en ? "Matching or verbal P.O. text does not attach anything automatically. Select only the quotes you want." : companyUiText("Texto de P.O. igual ou verbal não anexa nada automaticamente. Selecione somente os orçamentos desejados.")}</p>
             <div className="max-h-52 space-y-1 overflow-y-auto rounded-md border p-2">
               {candidatos.map(item => <label key={item.id} className="flex cursor-pointer items-start gap-2 rounded p-1.5 text-sm hover:bg-muted">
                 <input type="checkbox" className="mt-1" checked={selecionados.includes(item.id)} onChange={event => setSelecionados(current => event.target.checked ? [...current, item.id] : current.filter(id => id !== item.id))} />
@@ -164,8 +165,8 @@ export function EditarPOModal({ open, onOpenChange, orcamento, empresaId, langua
           </div>}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>{en ? "Cancel" : "Cancelar"}</Button>
-          <Button onClick={salvar} disabled={salvando || carregando}>{salvando ? (en ? "Saving..." : "Salvando...") : (en ? "Save" : "Salvar")}</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{en ? "Cancel" : companyUiText("Cancelar")}</Button>
+          <Button onClick={salvar} disabled={salvando || carregando}>{salvando ? (en ? "Saving..." : companyUiText("Salvando...")) : (en ? "Save" : companyUiText("Salvar"))}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

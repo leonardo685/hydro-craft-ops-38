@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -66,18 +67,19 @@ export function DetalhesCategoriaDREModal({
         <div className="flex-1 overflow-auto">
           {lancamentos.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              Nenhum lançamento encontrado para esta categoria no período selecionado.
+              
+              <CompanyText text={"Nenhum lançamento encontrado para esta categoria no período selecionado."} />
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Descrição</TableHead>
-                  <TableHead>Fornecedor/Cliente</TableHead>
-                  <TableHead>Conta</TableHead>
+                  <TableHead><CompanyText text={"Data"} /></TableHead>
+                  <TableHead><CompanyText text={"Descrição"} /></TableHead>
+                  <TableHead><CompanyText text={"Fornecedor/Cliente"} /></TableHead>
+                  <TableHead><CompanyText text={"Conta"} /></TableHead>
                   <TableHead className="text-center">Status</TableHead>
-                  <TableHead className="text-right">Valor</TableHead>
+                  <TableHead className="text-right"><CompanyText text={"Valor"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -103,7 +105,7 @@ export function DetalhesCategoriaDREModal({
                     </TableCell>
                     <TableCell className="text-center">
                       <Badge variant={lancamento.pago ? "default" : "secondary"}>
-                        {lancamento.pago ? "Pago" : "Pendente"}
+                        {lancamento.pago ? companyUiText("Pago") : companyUiText("Pendente")}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right font-medium whitespace-nowrap">
@@ -119,7 +121,7 @@ export function DetalhesCategoriaDREModal({
         <div className="border-t pt-4 mt-4">
           <div className="flex justify-between items-center text-sm">
             <span className="text-muted-foreground">
-              {lancamentos.length} lançamento(s)
+              {lancamentos.length}  <CompanyText text={"lançamento(s)"} />
             </span>
             <span className="font-semibold">
               Total: {formatCurrency(lancamentos.reduce((acc, l) => acc + l.valor, 0))}

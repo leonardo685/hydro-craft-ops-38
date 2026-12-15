@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -182,7 +183,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
     try {
       for (const file of Array.from(files)) {
         if (!file.type.startsWith('image/')) {
-          toast.error(`${file.name} não é uma imagem válida`);
+          toast.error(companyUiFormat("{{0}} não é uma imagem válida", [file.name]));
           continue;
         }
 
@@ -212,12 +213,12 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
         if (dbError) throw dbError;
       }
 
-      toast.success(`${files.length} foto(s) enviada(s) com sucesso!`);
+      toast.success(companyUiFormat("{{0}} foto(s) enviada(s) com sucesso!", [files.length]));
       await carregarFotos();
       event.target.value = '';
     } catch (error) {
       console.error('Erro ao fazer upload:', error);
-      toast.error('Erro ao fazer upload das fotos');
+      toast.error(companyUiText("Erro ao fazer upload das fotos"));
     } finally {
       setFazendoUpload(false);
     }
@@ -238,11 +239,11 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
 
       if (dbError) throw dbError;
 
-      toast.success('Foto removida com sucesso!');
+      toast.success(companyUiText("Foto removida com sucesso!"));
       await carregarFotos();
     } catch (error) {
       console.error('Erro ao remover foto:', error);
-      toast.error('Erro ao remover foto');
+      toast.error(companyUiText("Erro ao remover foto"));
     }
   };
 
@@ -259,7 +260,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
       }
     } catch (error) {
       console.error('Erro ao visualizar foto:', error);
-      toast.error('Erro ao carregar foto');
+      toast.error(companyUiText("Erro ao carregar foto"));
     }
   };
 
@@ -268,7 +269,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
   const handleSalvar = async () => {
     const precoDesejado = precoEfetivo;
     if (precoDesejado <= 0) {
-      toast.error("Preço desejado deve ser maior que zero");
+      toast.error(companyUiText("Preço desejado deve ser maior que zero"));
       return;
     }
 
@@ -346,7 +347,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
 
       if (error) throw error;
 
-      toast.success("Precificação salva com sucesso!");
+      toast.success(companyUiText("Precificação salva com sucesso!"));
       
       // Recarregar histórico
       await carregarHistorico();
@@ -355,7 +356,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
       onClose();
     } catch (error) {
       console.error("Erro ao salvar precificação:", error);
-      toast.error("Erro ao salvar precificação");
+      toast.error(companyUiText("Erro ao salvar precificação"));
     } finally {
       setSalvando(false);
     }
@@ -364,11 +365,11 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
   const handleSalvarStandalone = async () => {
     const precoDesejado = precoEfetivo;
     if (precoDesejado <= 0) {
-      toast.error("Preço desejado deve ser maior que zero");
+      toast.error(companyUiText("Preço desejado deve ser maior que zero"));
       return;
     }
     if (!empresaAtual?.id) {
-      toast.error("Empresa não identificada");
+      toast.error(companyUiText("Empresa não identificada"));
       return;
     }
 
@@ -402,12 +403,12 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
       const { error } = await query;
       if (error) throw error;
 
-      toast.success("Precificação salva com sucesso!");
+      toast.success(companyUiText("Precificação salva com sucesso!"));
       onSave?.();
       onClose();
     } catch (error) {
       console.error("Erro ao salvar precificação:", error);
-      toast.error("Erro ao salvar precificação");
+      toast.error(companyUiText("Erro ao salvar precificação"));
     } finally {
       setSalvando(false);
     }
@@ -436,9 +437,9 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
     }
     const sucesso = await gerarPDFPrecificacao(dadosAtualizados);
     if (sucesso) {
-      toast.success("PDF gerado com sucesso!");
+      toast.success(companyUiText("PDF gerado com sucesso!"));
     } else {
-      toast.error("Erro ao gerar PDF");
+      toast.error(companyUiText("Erro ao gerar PDF"));
     }
   };
 
@@ -461,9 +462,9 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
 
     const sucesso = await gerarPDFPrecificacao(dadosRevisao);
     if (sucesso) {
-      toast.success(`PDF da REV ${revisao.numero_revisao} gerado com sucesso!`);
+      toast.success(companyUiFormat("PDF da REV {{0}} gerado com sucesso!", [revisao.numero_revisao]));
     } else {
-      toast.error("Erro ao gerar PDF");
+      toast.error(companyUiText("Erro ao gerar PDF"));
     }
   };
 
@@ -477,11 +478,11 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-2xl">{standalone ? "Precificação" : "Precificação do Orçamento"}</DialogTitle>
+          <DialogTitle className="text-2xl">{standalone ? companyUiText("Precificação") : companyUiText("Precificação do Orçamento")}</DialogTitle>
           <p className="text-sm text-muted-foreground">
             {standalone
               ? `${orcamento?.cliente_nome || ""}${orcamento?.equipamento ? ` - ${orcamento.equipamento}` : ""}`
-              : `Orçamento #${orcamento?.numero} - ${orcamento?.cliente_nome}`}
+              : companyUiFormat("Orçamento #{{0}} - {{1}}", [orcamento?.numero, orcamento?.cliente_nome])}
           </p>
         </DialogHeader>
 
@@ -500,7 +501,8 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
               className="flex-1"
               onClick={() => setRegime("lucro_real")}
             >
-              Lucro Real
+              
+              <CompanyText text={"Lucro Real"} />
             </Button>
           </div>
 
@@ -514,7 +516,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="bg-primary/5 border-primary">
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">💰 Preço Desejado</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"💰 Preço Desejado"} /></CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center gap-2">
@@ -535,12 +537,12 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
 
             <Card className={`border-2 ${getCorMargem()}`}>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">✨ Margem de Contribuição</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"✨ Margem de Contribuição"} /></CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="flex items-center justify-center gap-4">
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground mb-1">Valor</p>
+                    <p className="text-sm text-muted-foreground mb-1"><CompanyText text={"Valor"} /></p>
                     <p className="text-2xl font-bold">{formatarMoeda(margemContribuicao)}</p>
                   </div>
                   <div className="text-center">
@@ -555,7 +557,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
           {/* Controle de Desconto */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">🏷️ Desconto</CardTitle>
+              <CardTitle className="text-lg"><CompanyText text={"🏷️ Desconto"} /></CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-4">
@@ -571,7 +573,8 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
                   <p className="text-2xl font-bold">{formatarPercentual(descontoPercentual)}</p>
                   {descontoPercentual > 0 && (
                     <p className="text-sm text-muted-foreground">
-                      Preço original: {formatarMoeda(precoBase)}
+                      
+                      <CompanyText text={"Preço original:"} /> {formatarMoeda(precoBase)}
                     </p>
                   )}
                 </div>
@@ -590,12 +593,12 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
           {/* Impostos e Comissão */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">📊 Impostos e Comissão</CardTitle>
+              <CardTitle className="text-lg"><CompanyText text={"📊 Impostos e Comissão"} /></CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Impostos (%)</Label>
+                  <Label><CompanyText text={"Impostos (%)"} /></Label>
                   <Input
                     type="number"
                     value={impostosPercentual}
@@ -606,14 +609,14 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Valor Impostos</Label>
+                  <Label><CompanyText text={"Valor Impostos"} /></Label>
                   <Input value={formatarMoeda(impostosValor)} disabled className="bg-muted" />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Comissão (%)</Label>
+                  <Label><CompanyText text={"Comissão (%)"} /></Label>
                   <Input
                     type="number"
                     value={comissaoPercentual}
@@ -624,7 +627,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label>Valor Comissão</Label>
+                  <Label><CompanyText text={"Valor Comissão"} /></Label>
                   <Input value={formatarMoeda(comissaoValor)} disabled className="bg-muted" />
                 </div>
               </div>
@@ -635,24 +638,26 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">📈 Outros Percentuais</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"📈 Outros Percentuais"} /></CardTitle>
                 <Button size="sm" variant="outline" onClick={adicionarPercentualCustomizado}>
                   <Plus className="h-4 w-4 mr-1" />
-                  Adicionar
+                  
+                  <CompanyText text={"Adicionar"} />
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
               {percentuaisCustomizados.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Nenhum percentual adicional
+                  
+                  <CompanyText text={"Nenhum percentual adicional"} />
                 </p>
               ) : (
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {percentuaisCustomizados.map((item, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <Input
-                        placeholder="Descrição"
+                        placeholder={companyUiText("Descrição")}
                         value={item.descricao}
                         onChange={(e) => atualizarPercentualCustomizado(index, "descricao", e.target.value)}
                         className="flex-1"
@@ -686,7 +691,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
                     <span>{formatarPercentual(totalPercentuaisCustomizados)}</span>
                   </div>
                   <div className="flex justify-between items-center text-sm text-muted-foreground mt-1">
-                    <span>Valor equivalente:</span>
+                    <span><CompanyText text={"Valor equivalente:"} /></span>
                     <span>{formatarMoeda(valoresPercentuaisCustomizados)}</span>
                   </div>
                 </div>
@@ -698,31 +703,33 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">📦 Custos Variáveis</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"📦 Custos Variáveis"} /></CardTitle>
                 <Button size="sm" variant="outline" onClick={adicionarCustoVariavel}>
                   <Plus className="h-4 w-4 mr-1" />
-                  Adicionar
+                  
+                  <CompanyText text={"Adicionar"} />
                 </Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
               {custosVariaveis.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Nenhum custo variável adicionado
+                  
+                  <CompanyText text={"Nenhum custo variável adicionado"} />
                 </p>
               ) : (
                 <div className="space-y-2 max-h-60 overflow-y-auto">
                   {custosVariaveis.map((custo, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <Input
-                        placeholder="Descrição"
+                        placeholder={companyUiText("Descrição")}
                         value={custo.descricao}
                         onChange={(e) => atualizarCustoVariavel(index, "descricao", e.target.value)}
                         className="flex-1"
                       />
                       <Input
                         type="number"
-                        placeholder="Valor"
+                        placeholder={companyUiText("Valor")}
                         value={custo.valor}
                         onChange={(e) => atualizarCustoVariavel(index, "valor", Number(e.target.value))}
                         className="w-32"
@@ -743,7 +750,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
               )}
               <div className="pt-3 border-t">
                 <div className="flex justify-between items-center font-semibold">
-                  <span>Total Custos Variáveis:</span>
+                  <span><CompanyText text={"Total Custos Variáveis:"} /></span>
                   <span>{formatarMoeda(totalCustosVariaveis)}</span>
                 </div>
               </div>
@@ -761,7 +768,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-lg">📷 Fotos da Precificação</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"📷 Fotos da Precificação"} /></CardTitle>
                 <Button 
                   size="sm" 
                   variant="outline" 
@@ -769,7 +776,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
                   onClick={() => document.getElementById('upload-fotos-precificacao')?.click()}
                 >
                   <Upload className="h-4 w-4 mr-1" />
-                  {fazendoUpload ? 'Enviando...' : 'Adicionar Fotos'}
+                  {fazendoUpload ? companyUiText("Enviando...") : companyUiText("Adicionar Fotos")}
                 </Button>
                 <input
                   id="upload-fotos-precificacao"
@@ -784,11 +791,13 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
             <CardContent>
               {carregandoFotos ? (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Carregando fotos...
+                  
+                  <CompanyText text={"Carregando fotos..."} />
                 </p>
               ) : fotosPrecificacao.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Nenhuma foto adicionada. Clique em "Adicionar Fotos" para enviar imagens.
+                  
+                  <CompanyText text={"Nenhuma foto adicionada. Clique em \"Adicionar Fotos\" para enviar imagens."} />
                 </p>
               ) : (
                 <div className="space-y-2 max-h-40 overflow-y-auto">
@@ -832,12 +841,13 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
           {historicoPrecificacao.length > 0 && (
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-lg">📚 Histórico de Revisões</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"📚 Histórico de Revisões"} /></CardTitle>
               </CardHeader>
               <CardContent>
                 {carregandoHistorico ? (
                   <p className="text-sm text-muted-foreground text-center py-4">
-                    Carregando histórico...
+                    
+                    <CompanyText text={"Carregando histórico..."} />
                   </p>
                 ) : (
                   <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -856,9 +866,9 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
                             </span>
                           </div>
                           <div className="mt-1 text-sm">
-                            <span className="font-medium">Preço:</span> {formatarMoeda(revisao.preco_desejado)}
+                            <span className="font-medium"><CompanyText text={"Preço:"} /></span> {formatarMoeda(revisao.preco_desejado)}
                             <span className="mx-2">•</span>
-                            <span className="font-medium">Margem:</span> {formatarPercentual(revisao.percentual_margem)}
+                            <span className="font-medium"><CompanyText text={"Margem:"} /></span> {formatarPercentual(revisao.percentual_margem)}
                           </div>
                         </div>
                         <Button
@@ -867,7 +877,8 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
                           onClick={() => handleBaixarPDFRevisao(revisao)}
                         >
                           <FileDown className="h-4 w-4 mr-1" />
-                          Baixar PDF
+                          
+                          <CompanyText text={"Baixar PDF"} />
                         </Button>
                       </div>
                     ))}
@@ -883,14 +894,16 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
 
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={onClose}>
-            Cancelar
+            
+            <CompanyText text={"Cancelar"} />
           </Button>
           <Button variant="outline" onClick={handleExportarPDF}>
             <FileDown className="h-4 w-4 mr-2" />
-            Exportar PDF
+            
+            <CompanyText text={"Exportar PDF"} />
           </Button>
           <Button onClick={standalone ? handleSalvarStandalone : handleSalvar} disabled={salvando}>
-            {salvando ? "Salvando..." : "Salvar"}
+            {salvando ? companyUiText("Salvando...") : companyUiText("Salvar")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -899,7 +912,7 @@ export function PrecificacaoModal({ open, onClose, orcamento, onSave, standalone
       <Dialog open={!!fotoPreview} onOpenChange={() => setFotoPreview(null)}>
         <DialogContent className="max-w-4xl">
           <DialogHeader>
-            <DialogTitle>Visualizar Foto</DialogTitle>
+            <DialogTitle><CompanyText text={"Visualizar Foto"} /></DialogTitle>
           </DialogHeader>
           <div className="flex items-center justify-center p-4 bg-muted/30 rounded-lg">
             {fotoPreview && (

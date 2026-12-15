@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './AuthContext';
 import { Json } from '@/integrations/supabase/types';
 import { companyLanguage } from '@/lib/company-features';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface Empresa {
   id: string;
@@ -49,11 +50,16 @@ const EMPRESA_STORAGE_KEY = 'empresa_atual_id';
 
 export function EmpresaProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
+  const { setCompanyLanguage } = useLanguage();
   const [empresaAtual, setEmpresaAtual] = useState<Empresa | null>(null);
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
   const [userEmpresas, setUserEmpresas] = useState<UserEmpresa[]>([]);
   const [loading, setLoading] = useState(true);
   const [isOwner, setIsOwner] = useState(false);
+
+  useEffect(() => {
+    if (empresaAtual) setCompanyLanguage(empresaAtual.nome);
+  }, [empresaAtual, setCompanyLanguage]);
 
   const carregarEmpresas = useCallback(async () => {
     if (!user) {

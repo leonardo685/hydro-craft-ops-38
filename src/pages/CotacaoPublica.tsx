@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { createCotacaoPublicaClient } from "@/integrations/supabase/cotacaoPublicaClient";
@@ -126,7 +127,7 @@ export default function CotacaoPublica() {
         .filter(Boolean) as any[];
 
       if (rows.length === 0) {
-        toast.error("Preencha pelo menos um item");
+        toast.error(companyUiText("Preencha pelo menos um item"));
         setSaving(false);
         return;
       }
@@ -144,7 +145,7 @@ export default function CotacaoPublica() {
         })
         .eq("id", forn.id);
 
-      toast.success("Proposta enviada com sucesso!");
+      toast.success(companyUiText("Proposta enviada com sucesso!"));
       setForn({ ...forn, respondido_em: new Date().toISOString() });
     } catch (e: any) {
       toast.error("Erro ao enviar: " + e.message);
@@ -166,8 +167,8 @@ export default function CotacaoPublica() {
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardContent className="text-center py-12">
-            <p className="text-lg font-semibold mb-2">Link inválido</p>
-            <p className="text-sm text-muted-foreground">Esta cotação não existe ou expirou.</p>
+            <p className="text-lg font-semibold mb-2"><CompanyText text={"Link inválido"} /></p>
+            <p className="text-sm text-muted-foreground"><CompanyText text={"Esta cotação não existe ou expirou."} /></p>
           </CardContent>
         </Card>
       </div>
@@ -181,50 +182,51 @@ export default function CotacaoPublica() {
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <CardTitle>Cotação {cotacao.numero}</CardTitle>
+                <CardTitle><CompanyText text={"Cotação"} /> {cotacao.numero}</CardTitle>
                 <p className="text-sm text-muted-foreground mt-1">
                   {empresa?.razao_social || empresa?.nome || "Solicitação de cotação"}
                 </p>
               </div>
               {forn.respondido_em && (
                 <Badge variant="default" className="gap-1">
-                  <CheckCircle2 className="h-3 w-3" /> Já respondida
+                  <CheckCircle2 className="h-3 w-3" />  <CompanyText text={"Já respondida"} />
                 </Badge>
               )}
             </div>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div>
-              <span className="text-muted-foreground">Fornecedor: </span>
+              <span className="text-muted-foreground"><CompanyText text={"Fornecedor:"} /> </span>
               <span className="font-medium">{forn.fornecedor_nome}</span>
             </div>
             {cotacao.observacoes && (
               <div>
-                <span className="text-muted-foreground">Observações: </span>
+                <span className="text-muted-foreground"><CompanyText text={"Observações:"} /> </span>
                 {cotacao.observacoes}
               </div>
             )}
             <div className="text-xs text-muted-foreground">
-              Condição de pagamento esperada: {forn.prazo_pagamento_dias || 28} dias
-              {cotacao.prazo_resposta && ` · Responder até ${new Date(cotacao.prazo_resposta).toLocaleDateString("pt-BR")}`}
+              
+              <CompanyText text={"Condição de pagamento esperada:"} /> {forn.prazo_pagamento_dias || 28}  <CompanyText text={"dias"} />
+              {cotacao.prazo_resposta && companyUiFormat(" · Responder até {{0}}", [new Date(cotacao.prazo_resposta).toLocaleDateString("pt-BR")])}
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Itens — informe seu preço</CardTitle>
+            <CardTitle className="text-base"><CompanyText text={"Itens — informe seu preço"} /></CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Item</TableHead>
-                  <TableHead className="w-20 text-right">Qtd</TableHead>
-                  <TableHead className="w-40">Tipo</TableHead>
-                  <TableHead className="w-32">Preço unitário</TableHead>
-                  <TableHead className="w-28">Prazo (dias)</TableHead>
-                  <TableHead>Obs.</TableHead>
+                  <TableHead className="w-20 text-right"><CompanyText text={"Qtd"} /></TableHead>
+                  <TableHead className="w-40"><CompanyText text={"Tipo"} /></TableHead>
+                  <TableHead className="w-32"><CompanyText text={"Preço unitário"} /></TableHead>
+                  <TableHead className="w-28"><CompanyText text={"Prazo (dias)"} /></TableHead>
+                  <TableHead><CompanyText text={"Obs."} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -238,7 +240,7 @@ export default function CotacaoPublica() {
                       {isUsinagem && (
                         <div className="mt-2">
                           <Input
-                            placeholder="Descreva a usinagem proposta (ex: torneamento + retífica, material X)"
+                            placeholder={companyUiText("Descreva a usinagem proposta (ex: torneamento + retífica, material X)")}
                             value={prop?.descricao_alternativa || ""}
                             onChange={(e) => setProp(it.id, "descricao_alternativa", e.target.value)}
                           />
@@ -255,10 +257,10 @@ export default function CotacaoPublica() {
                         variant={isUsinagem ? "default" : "outline"}
                         className="w-full gap-1"
                         onClick={() => toggleUsinagem(it.id)}
-                        title="Marque se você não tem a peça pronta e propõe usinar"
+                        title={companyUiText("Marque se você não tem a peça pronta e propõe usinar")}
                       >
                         {isUsinagem ? <Wrench className="h-3 w-3" /> : <Package className="h-3 w-3" />}
-                        {isUsinagem ? "Usinagem" : "Peça pronta"}
+                        {isUsinagem ? companyUiText("Usinagem") : companyUiText("Peça pronta")}
                       </Button>
                     </TableCell>
                     <TableCell>
@@ -280,7 +282,7 @@ export default function CotacaoPublica() {
                     </TableCell>
                     <TableCell>
                       <Input
-                        placeholder="opcional"
+                        placeholder={companyUiText("opcional")}
                         value={propostas[it.id]?.obs || ""}
                         onChange={(e) => setProp(it.id, "obs", e.target.value)}
                       />
@@ -296,16 +298,16 @@ export default function CotacaoPublica() {
         <Card>
           <CardContent className="pt-6 space-y-4">
             <div>
-              <Label>Observações gerais (validade da proposta, frete, etc.)</Label>
+              <Label><CompanyText text={"Observações gerais (validade da proposta, frete, etc.)"} /></Label>
               <Textarea
                 value={obsGeral}
                 onChange={(e) => setObsGeral(e.target.value)}
                 rows={3}
-                placeholder="Ex: proposta válida por 15 dias, frete CIF, etc."
+                placeholder={companyUiText("Ex: proposta válida por 15 dias, frete CIF, etc.")}
               />
             </div>
             <Button onClick={handleEnviar} disabled={saving} className="w-full" size="lg">
-              {saving ? "Enviando..." : forn.respondido_em ? "Atualizar proposta" : "Enviar proposta"}
+              {saving ? companyUiText("Enviando...") : forn.respondido_em ? companyUiText("Atualizar proposta") : companyUiText("Enviar proposta")}
             </Button>
           </CardContent>
         </Card>

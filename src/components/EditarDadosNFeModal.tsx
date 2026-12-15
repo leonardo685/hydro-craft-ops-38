@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -67,25 +68,25 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Editar Dados da NFe</DialogTitle>
+          <DialogTitle><CompanyText text={"Editar Dados da NFe"} /></DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6 py-4">
           {/* Dados do Emitente */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-sm text-muted-foreground uppercase">Emitente</h3>
+            <h3 className="font-semibold text-sm text-muted-foreground uppercase"><CompanyText text={"Emitente"} /></h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="nomeEmitente">Nome/Razão Social</Label>
+                <Label htmlFor="nomeEmitente"><CompanyText text={"Nome/Razão Social"} /></Label>
                 <Input
                   id="nomeEmitente"
                   value={dadosEditados.nomeEmitente || ''}
                   onChange={(e) => handleChange('nomeEmitente', e.target.value)}
-                  placeholder="Nome do emitente"
+                  placeholder={companyUiText("Nome do emitente")}
                 />
               </div>
               <div>
-                <Label htmlFor="cnpjEmitente">CNPJ Emitente</Label>
+                <Label htmlFor="cnpjEmitente"><CompanyText text={"CNPJ Emitente"} /></Label>
                 <Input
                   id="cnpjEmitente"
                   value={dadosEditados.cnpjEmitente || ''}
@@ -98,19 +99,19 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
 
           {/* Dados do Destinatário */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-sm text-muted-foreground uppercase">Destinatário</h3>
+            <h3 className="font-semibold text-sm text-muted-foreground uppercase"><CompanyText text={"Destinatário"} /></h3>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label htmlFor="clienteNome">Nome/Razão Social</Label>
+                <Label htmlFor="clienteNome"><CompanyText text={"Nome/Razão Social"} /></Label>
                 <Input
                   id="clienteNome"
                   value={dadosEditados.clienteNome || ''}
                   onChange={(e) => handleChange('clienteNome', e.target.value)}
-                  placeholder="Nome do destinatário"
+                  placeholder={companyUiText("Nome do destinatário")}
                 />
               </div>
               <div>
-                <Label htmlFor="clienteCnpj">CNPJ Destinatário</Label>
+                <Label htmlFor="clienteCnpj"><CompanyText text={"CNPJ Destinatário"} /></Label>
                 <Input
                   id="clienteCnpj"
                   value={dadosEditados.clienteCnpj || ''}
@@ -123,10 +124,10 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
 
           {/* Dados da Nota */}
           <div className="space-y-3">
-            <h3 className="font-semibold text-sm text-muted-foreground uppercase">Dados da Nota</h3>
+            <h3 className="font-semibold text-sm text-muted-foreground uppercase"><CompanyText text={"Dados da Nota"} /></h3>
             <div className="grid grid-cols-4 gap-3">
               <div>
-                <Label htmlFor="numero">Número</Label>
+                <Label htmlFor="numero"><CompanyText text={"Número"} /></Label>
                 <Input
                   id="numero"
                   value={dadosEditados.numero || ''}
@@ -134,7 +135,7 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
                 />
               </div>
               <div>
-                <Label htmlFor="serie">Série</Label>
+                <Label htmlFor="serie"><CompanyText text={"Série"} /></Label>
                 <Input
                   id="serie"
                   value={dadosEditados.serie || ''}
@@ -142,7 +143,7 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
                 />
               </div>
               <div>
-                <Label htmlFor="dataEmissao">Data Emissão</Label>
+                <Label htmlFor="dataEmissao"><CompanyText text={"Data Emissão"} /></Label>
                 <Input
                   id="dataEmissao"
                   type="date"
@@ -151,7 +152,7 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
                 />
               </div>
               <div>
-                <Label htmlFor="valorTotal">Valor Total</Label>
+                <Label htmlFor="valorTotal"><CompanyText text={"Valor Total"} /></Label>
                 <Input
                   id="valorTotal"
                   type="number"
@@ -166,17 +167,19 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
           {/* Itens */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-sm text-muted-foreground uppercase">Itens da Nota</h3>
+              <h3 className="font-semibold text-sm text-muted-foreground uppercase"><CompanyText text={"Itens da Nota"} /></h3>
               <Button type="button" variant="outline" size="sm" onClick={adicionarItem}>
                 <Plus className="h-4 w-4 mr-1" />
-                Adicionar Item
+                
+                <CompanyText text={"Adicionar Item"} />
               </Button>
             </div>
             
             <div className="space-y-4">
               {(dadosEditados.itens || []).length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Nenhum item. Clique em "Adicionar Item" para incluir.
+                  
+                  <CompanyText text={"Nenhum item. Clique em \"Adicionar Item\" para incluir."} />
                 </p>
               )}
               {(dadosEditados.itens || []).map((item, index) => (
@@ -198,11 +201,11 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
                   
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label>Código</Label>
+                      <Label><CompanyText text={"Código"} /></Label>
                       <Input
                         value={item.codigo || ''}
                         onChange={(e) => handleItemChange(index, 'codigo', e.target.value)}
-                        placeholder="Código do produto"
+                        placeholder={companyUiText("Código do produto")}
                       />
                     </div>
                     <div>
@@ -216,18 +219,18 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
                   </div>
                   
                   <div>
-                    <Label>Descrição</Label>
+                    <Label><CompanyText text={"Descrição"} /></Label>
                     <Textarea
                       value={item.descricao || ''}
                       onChange={(e) => handleItemChange(index, 'descricao', e.target.value)}
-                      placeholder="Descrição completa do produto"
+                      placeholder={companyUiText("Descrição completa do produto")}
                       rows={2}
                     />
                   </div>
                   
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <Label>Quantidade</Label>
+                      <Label><CompanyText text={"Quantidade"} /></Label>
                       <Input
                         type="number"
                         value={item.quantidade || 0}
@@ -235,7 +238,7 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
                       />
                     </div>
                     <div>
-                      <Label>Valor Unitário</Label>
+                      <Label><CompanyText text={"Valor Unitário"} /></Label>
                       <Input
                         type="number"
                         step="0.01"
@@ -244,7 +247,7 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
                       />
                     </div>
                     <div>
-                      <Label>Valor Total</Label>
+                      <Label><CompanyText text={"Valor Total"} /></Label>
                       <Input
                         type="number"
                         step="0.01"
@@ -262,11 +265,13 @@ export function EditarDadosNFeModal({ open, onClose, dados, onSalvar }: EditarDa
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancelar
+            
+            <CompanyText text={"Cancelar"} />
           </Button>
           <Button onClick={handleSalvar}>
             <Save className="h-4 w-4 mr-2" />
-            Salvar Alterações
+            
+            <CompanyText text={"Salvar Alterações"} />
           </Button>
         </DialogFooter>
       </DialogContent>

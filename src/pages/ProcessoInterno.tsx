@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -170,8 +171,8 @@ export default function ProcessoInterno() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
           <div>
-            <h1 className="text-2xl font-bold">Processo Interno</h1>
-            <p className="text-sm text-muted-foreground">Ordem {numeroOrdem}</p>
+            <h1 className="text-2xl font-bold"><CompanyText text={"Processo Interno"} /></h1>
+            <p className="text-sm text-muted-foreground"><CompanyText text={"Ordem"} /> {numeroOrdem}</p>
           </div>
         </div>
 
@@ -185,9 +186,10 @@ export default function ProcessoInterno() {
           <Card>
             <CardContent className="py-12 text-center">
               <XCircle className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
-              <p className="font-medium">Nenhum registro encontrado</p>
+              <p className="font-medium"><CompanyText text={"Nenhum registro encontrado"} /></p>
               <p className="text-sm text-muted-foreground mt-1">
-                Não localizamos a ordem {numeroOrdem} em nenhuma área do sistema.
+                
+                <CompanyText text={"Não localizamos a ordem"} /> {numeroOrdem}  <CompanyText text={"em nenhuma área do sistema."} />
               </p>
             </CardContent>
           </Card>
@@ -200,13 +202,13 @@ export default function ProcessoInterno() {
                 <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                   {resumo.cliente && (
                     <div>
-                      <p className="text-muted-foreground">Cliente</p>
+                      <p className="text-muted-foreground"><CompanyText text={"Cliente"} /></p>
                       <p className="font-medium">{resumo.cliente}</p>
                     </div>
                   )}
                   {resumo.equipamento && (
                     <div>
-                      <p className="text-muted-foreground">Equipamento</p>
+                      <p className="text-muted-foreground"><CompanyText text={"Equipamento"} /></p>
                       <p className="font-medium">{resumo.equipamento}</p>
                     </div>
                   )}
@@ -216,7 +218,7 @@ export default function ProcessoInterno() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Status atual por área</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"Status atual por área"} /></CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {statusList.map((s, i) => {
@@ -252,12 +254,13 @@ export default function ProcessoInterno() {
 
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Histórico do processo</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"Histórico do processo"} /></CardTitle>
               </CardHeader>
               <CardContent>
                 {atividades.length === 0 ? (
                   <p className="text-sm text-muted-foreground py-4 text-center">
-                    Nenhuma atividade registrada ainda.
+                    
+                    <CompanyText text={"Nenhuma atividade registrada ainda."} />
                   </p>
                 ) : (
                   <div className="space-y-3">

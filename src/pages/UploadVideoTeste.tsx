@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,8 +41,8 @@ export default function UploadVideoTeste() {
         const maxSize = 500 * 1024 * 1024; // 500MB
         if (file.size > maxSize) {
           toast({
-            title: "Arquivo muito grande",
-            description: "O vídeo deve ter no máximo 500MB.",
+            title: companyUiText("Arquivo muito grande"),
+            description: companyUiText("O vídeo deve ter no máximo 500MB."),
             variant: "destructive",
           });
           return;
@@ -49,8 +50,8 @@ export default function UploadVideoTeste() {
         setVideoFile(file);
       } else {
         toast({
-          title: "Erro",
-          description: "Por favor, selecione apenas arquivos de vídeo",
+          title: companyUiText("Erro"),
+          description: companyUiText("Por favor, selecione apenas arquivos de vídeo"),
           variant: "destructive",
         });
       }
@@ -60,8 +61,8 @@ export default function UploadVideoTeste() {
   const handleSubmit = async () => {
     if (!videoFile || !testeId) {
       toast({
-        title: "Erro",
-        description: "Selecione um vídeo e informe o ID do teste",
+        title: companyUiText("Erro"),
+        description: companyUiText("Selecione um vídeo e informe o ID do teste"),
         variant: "destructive",
       });
       return;
@@ -80,8 +81,8 @@ export default function UploadVideoTeste() {
       if (error) throw error;
 
       toast({
-        title: "Sucesso",
-        description: "Vídeo enviado com sucesso!",
+        title: companyUiText("Sucesso"),
+        description: companyUiText("Vídeo enviado com sucesso!"),
       });
 
       setVideoFile(null);
@@ -94,8 +95,8 @@ export default function UploadVideoTeste() {
     } catch (error) {
       console.error('Erro ao enviar vídeo:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao enviar vídeo. Verifique o console para mais detalhes.",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao enviar vídeo. Verifique o console para mais detalhes."),
         variant: "destructive",
       });
     } finally {
@@ -111,46 +112,50 @@ export default function UploadVideoTeste() {
         className="mb-4"
       >
         <ArrowLeft className="mr-2 h-4 w-4" />
-        Voltar
+        
+        <CompanyText text={"Voltar"} />
       </Button>
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Video className="h-6 w-6" />
-            Upload de Vídeo para Teste MH-001-26
+            
+            <CompanyText text={"Upload de Vídeo para Teste MH-001-26"} />
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label htmlFor="testeId">ID do Teste</Label>
+            <Label htmlFor="testeId"><CompanyText text={"ID do Teste"} /></Label>
             <Input
               id="testeId"
               value={testeId}
               onChange={(e) => setTesteId(e.target.value)}
-              placeholder="ID do teste"
+              placeholder={companyUiText("ID do teste")}
             />
             <p className="text-xs text-muted-foreground mt-1">
-              ID já preenchido para MH-001-26
+              
+              <CompanyText text={"ID já preenchido para MH-001-26"} />
             </p>
           </div>
 
           {videoUrl && (
             <div className="bg-muted p-4 rounded-lg">
-              <p className="text-sm font-medium mb-2">Vídeo Atual:</p>
+              <p className="text-sm font-medium mb-2"><CompanyText text={"Vídeo Atual:"} /></p>
               <a 
                 href={videoUrl} 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="text-sm text-primary hover:underline flex items-center gap-2"
               >
-                Ver vídeo <ExternalLink className="h-3 w-3" />
+                
+                <CompanyText text={"Ver vídeo"} /> <ExternalLink className="h-3 w-3" />
               </a>
             </div>
           )}
 
           <div>
-            <Label htmlFor="videoFile">Vídeo (máx. 500MB)</Label>
+            <Label htmlFor="videoFile"><CompanyText text={"Vídeo (máx. 500MB)"} /></Label>
             <div className="mt-2 space-y-2">
               <div className="flex items-center gap-4">
                 <Input
@@ -170,7 +175,8 @@ export default function UploadVideoTeste() {
                 </div>
               )}
               <p className="text-xs text-muted-foreground">
-                Selecione o arquivo de vídeo que deseja fazer upload (ex: Vídeo_do_WhatsApp_de_2025-11-02_à_s_11.32.33_a5f8d660.mp4)
+                
+                <CompanyText text={"Selecione o arquivo de vídeo que deseja fazer upload (ex: Vídeo_do_WhatsApp_de_2025-11-02_à_s_11.32.33_a5f8d660.mp4)"} />
               </p>
             </div>
           </div>
@@ -180,19 +186,20 @@ export default function UploadVideoTeste() {
             disabled={uploading || !videoFile || !testeId}
             className="w-full"
           >
-            {uploading ? "Enviando..." : "Enviar Vídeo"}
+            {uploading ? companyUiText("Enviando...") : companyUiText("Enviar Vídeo")}
           </Button>
 
           <div className="bg-blue-50 dark:bg-blue-950 p-4 rounded-lg border border-blue-200 dark:border-blue-800">
             <p className="text-sm font-medium text-blue-900 dark:text-blue-100 mb-2">
-              Instruções:
+              
+              <CompanyText text={"Instruções:"} />
             </p>
             <ol className="text-xs text-blue-800 dark:text-blue-200 space-y-1 list-decimal list-inside">
-              <li>Clique em "Escolher arquivo" acima</li>
-              <li>Selecione o vídeo que você quer fazer upload</li>
-              <li>Clique em "Enviar Vídeo"</li>
-              <li>Aguarde o upload completar</li>
-              <li>Acesse o laudo público em /laudo-publico/MH-013-25 para ver o vídeo</li>
+              <li><CompanyText text={"Clique em \"Escolher arquivo\" acima"} /></li>
+              <li><CompanyText text={"Selecione o vídeo que você quer fazer upload"} /></li>
+              <li><CompanyText text={"Clique em \"Enviar Vídeo\""} /></li>
+              <li><CompanyText text={"Aguarde o upload completar"} /></li>
+              <li><CompanyText text={"Acesse o laudo público em /laudo-publico/MH-013-25 para ver o vídeo"} /></li>
             </ol>
           </div>
         </CardContent>

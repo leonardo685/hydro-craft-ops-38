@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState } from 'react';
 import {
   Dialog,
@@ -47,7 +48,7 @@ export function PagamentoStripeModal({ open, onOpenChange, orcamento }: Pagament
 
   const copiar = (url: string) => {
     navigator.clipboard.writeText(url);
-    toast.success('Link copiado');
+    toast.success(companyUiText("Link copiado"));
   };
 
   const handleGerar = async () => {
@@ -63,27 +64,28 @@ export function PagamentoStripeModal({ open, onOpenChange, orcamento }: Pagament
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5" />
-            Pagamento online — Proposta {orcamento?.numero}
+            
+            <CompanyText text={"Pagamento online — Proposta"} /> {orcamento?.numero}
           </DialogTitle>
           <DialogDescription>
-            Gere um link seguro para o cliente pagar com cartão de crédito ou transferência
-            bancária americana (ACH). A confirmação dá baixa automática no financeiro.
+            
+            <CompanyText text={"Gere um link seguro para o cliente pagar com cartão de crédito ou transferência bancária americana (ACH). A confirmação dá baixa automática no financeiro."} />
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="rounded-md border p-4 text-sm">
             <p>
-              <span className="font-medium">Cliente:</span> {orcamento?.cliente_nome}
+              <span className="font-medium"><CompanyText text={"Cliente:"} /></span> {orcamento?.cliente_nome}
             </p>
             <p>
-              <span className="font-medium">Valor:</span> $&nbsp;
+              <span className="font-medium"><CompanyText text={"Valor:"} /></span> $&nbsp;
               {Number(orcamento?.valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
             </p>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email-pagamento">E-mail do cliente (opcional)</Label>
+            <Label htmlFor="email-pagamento"><CompanyText text={"E-mail do cliente (opcional)"} /></Label>
             <Input
               id="email-pagamento"
               type="email"
@@ -100,23 +102,25 @@ export function PagamentoStripeModal({ open, onOpenChange, orcamento }: Pagament
               ) : (
                 <CreditCard className="h-4 w-4 mr-2" />
               )}
-              Gerar link de pagamento
+              
+              <CompanyText text={"Gerar link de pagamento"} />
             </Button>
             {pagamentoPendente?.checkout_url && (
               <Button variant="outline" onClick={() => copiar(pagamentoPendente.checkout_url!)}>
                 <Copy className="h-4 w-4 mr-2" />
-                Copiar último link
+                
+                <CompanyText text={"Copiar último link"} />
               </Button>
             )}
-            <Button variant="ghost" size="icon" onClick={refetch} title="Atualizar">
+            <Button variant="ghost" size="icon" onClick={refetch} title={companyUiText("Atualizar")}>
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </Button>
           </div>
 
           <div className="space-y-2">
-            <p className="text-sm font-medium">Pagamentos desta proposta</p>
+            <p className="text-sm font-medium"><CompanyText text={"Pagamentos desta proposta"} /></p>
             {pagamentos.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nenhum pagamento gerado ainda.</p>
+              <p className="text-sm text-muted-foreground"><CompanyText text={"Nenhum pagamento gerado ainda."} /></p>
             ) : (
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {pagamentos.map((p) => (
@@ -133,8 +137,8 @@ export function PagamentoStripeModal({ open, onOpenChange, orcamento }: Pagament
                       </div>
                       <p className="text-muted-foreground mt-1">
                         {new Date(p.created_at).toLocaleString('pt-BR')}
-                        {p.paid_at && ` • pago em ${new Date(p.paid_at).toLocaleString('pt-BR')}`}
-                        {p.metodo && ` • ${p.metodo === 'card' ? 'cartão' : 'transferência'}`}
+                        {p.paid_at && companyUiFormat(" • pago em {{0}}", [new Date(p.paid_at).toLocaleString('pt-BR')])}
+                        {p.metodo && ` • ${p.metodo === 'card' ? companyUiText("cartão") : companyUiText("transferência")}`}
                       </p>
                     </div>
                     {p.checkout_url && p.status === 'pendente' && (

@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -69,10 +70,12 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-primary" />
-            DANFE - Pré-visualização
+            
+            <CompanyText text={"DANFE - Pré-visualização"} />
           </DialogTitle>
           <DialogDescription>
-            Documento Auxiliar da Nota Fiscal Eletrônica
+            
+            <CompanyText text={"Documento Auxiliar da Nota Fiscal Eletrônica"} />
           </DialogDescription>
         </DialogHeader>
 
@@ -80,12 +83,12 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
             {/* Cabeçalho DANFE */}
             <div className="bg-primary text-primary-foreground rounded-lg p-4 text-center">
               <h2 className="text-xl font-bold">DANFE</h2>
-              <p className="text-sm opacity-90">Documento Auxiliar da Nota Fiscal Eletrônica</p>
+              <p className="text-sm opacity-90"><CompanyText text={"Documento Auxiliar da Nota Fiscal Eletrônica"} /></p>
             </div>
 
             {/* Chave de Acesso */}
             <div className="bg-muted rounded-lg p-4">
-              <p className="text-xs font-semibold text-muted-foreground mb-1">CHAVE DE ACESSO</p>
+              <p className="text-xs font-semibold text-muted-foreground mb-1"><CompanyText text={"CHAVE DE ACESSO"} /></p>
               <p className="font-mono text-sm break-all">{formatChaveAcesso(dados.chaveAcesso)}</p>
             </div>
 
@@ -96,15 +99,15 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
                 <p className="text-lg font-bold text-primary">{dados.numero || '-'}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-muted-foreground">SÉRIE</p>
+                <p className="text-xs font-semibold text-muted-foreground"><CompanyText text={"SÉRIE"} /></p>
                 <p className="text-lg font-medium">{dados.serie || '-'}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-muted-foreground">DATA EMISSÃO</p>
+                <p className="text-xs font-semibold text-muted-foreground"><CompanyText text={"DATA EMISSÃO"} /></p>
                 <p className="text-lg font-medium">{formatDate(dados.dataEmissao)}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold text-muted-foreground">MODELO</p>
+                <p className="text-xs font-semibold text-muted-foreground"><CompanyText text={"MODELO"} /></p>
                 <p className="text-lg font-medium">{dados.modelo || 'NFe'}</p>
               </div>
             </div>
@@ -112,11 +115,11 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
             {/* Emitente */}
             <div className="border rounded-lg overflow-hidden">
               <div className="bg-muted px-4 py-2">
-                <p className="text-sm font-semibold">EMITENTE / REMETENTE</p>
+                <p className="text-sm font-semibold"><CompanyText text={"EMITENTE / REMETENTE"} /></p>
               </div>
               <div className="p-4 space-y-2">
                 <div className="flex gap-2">
-                  <span className="text-sm font-medium text-muted-foreground">Razão Social:</span>
+                  <span className="text-sm font-medium text-muted-foreground"><CompanyText text={"Razão Social:"} /></span>
                   <span className="text-sm">{dados.nomeEmitente || '-'}</span>
                 </div>
                 <div className="flex gap-2">
@@ -129,11 +132,11 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
             {/* Destinatário */}
             <div className="border rounded-lg overflow-hidden">
               <div className="bg-muted px-4 py-2">
-                <p className="text-sm font-semibold">DESTINATÁRIO</p>
+                <p className="text-sm font-semibold"><CompanyText text={"DESTINATÁRIO"} /></p>
               </div>
               <div className="p-4 space-y-2">
                 <div className="flex gap-2">
-                  <span className="text-sm font-medium text-muted-foreground">Nome/Razão Social:</span>
+                  <span className="text-sm font-medium text-muted-foreground"><CompanyText text={"Nome/Razão Social:"} /></span>
                   <span className="text-sm">{dados.clienteNome || '-'}</span>
                 </div>
                 <div className="flex gap-2">
@@ -146,18 +149,18 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
             {/* Produtos/Serviços */}
             <div className="border rounded-lg overflow-hidden">
               <div className="bg-muted px-4 py-2">
-                <p className="text-sm font-semibold">PRODUTOS / SERVIÇOS</p>
+                <p className="text-sm font-semibold"><CompanyText text={"PRODUTOS / SERVIÇOS"} /></p>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50">
                     <tr>
-                      <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">CÓDIGO</th>
-                      <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">DESCRIÇÃO</th>
+                      <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground"><CompanyText text={"CÓDIGO"} /></th>
+                      <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground"><CompanyText text={"DESCRIÇÃO"} /></th>
                       <th className="text-left px-3 py-2 text-xs font-semibold text-muted-foreground">NCM</th>
-                      <th className="text-center px-3 py-2 text-xs font-semibold text-muted-foreground">QTD</th>
-                      <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">VL. UNIT.</th>
-                      <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground">VL. TOTAL</th>
+                      <th className="text-center px-3 py-2 text-xs font-semibold text-muted-foreground"><CompanyText text={"QTD"} /></th>
+                      <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground"><CompanyText text={"VL. UNIT."} /></th>
+                      <th className="text-right px-3 py-2 text-xs font-semibold text-muted-foreground"><CompanyText text={"VL. TOTAL"} /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -175,7 +178,8 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
                     ) : (
                       <tr>
                         <td colSpan={6} className="px-3 py-4 text-center text-muted-foreground italic">
-                          Nenhum item encontrado
+                          
+                          <CompanyText text={"Nenhum item encontrado"} />
                         </td>
                       </tr>
                     )}
@@ -187,17 +191,18 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
             {/* Total */}
             <div className="border rounded-lg overflow-hidden">
               <div className="bg-muted px-4 py-2">
-                <p className="text-sm font-semibold">TOTAIS</p>
+                <p className="text-sm font-semibold"><CompanyText text={"TOTAIS"} /></p>
               </div>
               <div className="p-4 flex justify-end items-center gap-4">
-                <span className="text-sm font-medium text-muted-foreground">VALOR TOTAL DA NOTA:</span>
+                <span className="text-sm font-medium text-muted-foreground"><CompanyText text={"VALOR TOTAL DA NOTA:"} /></span>
                 <span className="text-2xl font-bold text-primary">{formatCurrency(valorTotal)}</span>
               </div>
             </div>
 
             {/* Rodapé informativo */}
             <p className="text-xs text-muted-foreground text-center italic">
-              Documento gerado automaticamente pelo sistema - Não é documento fiscal válido
+              
+              <CompanyText text={"Documento gerado automaticamente pelo sistema - Não é documento fiscal válido"} />
             </p>
           </div>
 
@@ -206,11 +211,13 @@ export function PreviewDanfeModal({ open, onClose, dados }: PreviewDanfeModalPro
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             <X className="h-4 w-4 mr-2" />
-            Fechar
+            
+            <CompanyText text={"Fechar"} />
           </Button>
           <Button onClick={handleDownload}>
             <Download className="h-4 w-4 mr-2" />
-            Baixar PDF
+            
+            <CompanyText text={"Baixar PDF"} />
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -161,7 +162,8 @@ export function CriarOrdemModal({ open, onClose, notaFiscal }: CriarOrdemModalPr
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Plus className="h-5 w-5" />
-            Criar Ordem de Serviço - {isNotaAgrupada ? notaFiscal.numero_nota : `NF ${notaFiscal.numero}`}
+            
+            <CompanyText text={"Criar Ordem de Serviço -"} /> {isNotaAgrupada ? notaFiscal.numero_nota : `NF ${notaFiscal.numero}`}
           </DialogTitle>
         </DialogHeader>
 
@@ -170,14 +172,14 @@ export function CriarOrdemModal({ open, onClose, notaFiscal }: CriarOrdemModalPr
             <Info className="h-4 w-4" />
             <AlertDescription>
               <div className="space-y-1">
-                <p><strong>Cliente:</strong> {notaFiscal.nome_emitente || notaFiscal.cliente_nome}</p>
+                <p><strong><CompanyText text={"Cliente:"} /></strong> {notaFiscal.nome_emitente || notaFiscal.cliente_nome}</p>
                 {!isNotaAgrupada && (
                   <>
-                    <p><strong>Série:</strong> {notaFiscal.serie}</p>
-                    <p><strong>Data de Emissão:</strong> {new Date(notaFiscal.data_emissao).toLocaleDateString('pt-BR')}</p>
+                    <p><strong><CompanyText text={"Série:"} /></strong> {notaFiscal.serie}</p>
+                    <p><strong><CompanyText text={"Data de Emissão:"} /></strong> {new Date(notaFiscal.data_emissao).toLocaleDateString('pt-BR')}</p>
                   </>
                 )}
-                <p><strong>Itens disponíveis:</strong> {itensDisponiveis.length} de {itensParaExibir.length}</p>
+                <p><strong><CompanyText text={"Itens disponíveis:"} /></strong> {itensDisponiveis.length} de {itensParaExibir.length}</p>
               </div>
             </AlertDescription>
           </Alert>
@@ -185,7 +187,8 @@ export function CriarOrdemModal({ open, onClose, notaFiscal }: CriarOrdemModalPr
           <Alert variant="default" className="bg-blue-50 border-blue-200 dark:bg-blue-950/20 dark:border-blue-900">
             <ExternalLink className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <AlertDescription className="text-blue-700 dark:text-blue-300">
-              Selecione um item para abrir o formulário completo com dados técnicos e campo de OS Anterior.
+              
+              <CompanyText text={"Selecione um item para abrir o formulário completo com dados técnicos e campo de OS Anterior."} />
             </AlertDescription>
           </Alert>
 
@@ -196,7 +199,8 @@ export function CriarOrdemModal({ open, onClose, notaFiscal }: CriarOrdemModalPr
               onClick={handleAdicionarNovoItem}
             >
               <Plus className="h-4 w-4 mr-2" />
-              Adicionar Novo Item
+              
+              <CompanyText text={"Adicionar Novo Item"} />
             </Button>
           </div>
 
@@ -208,18 +212,18 @@ export function CriarOrdemModal({ open, onClose, notaFiscal }: CriarOrdemModalPr
                     <TableHead className="w-[50px]">Sel.</TableHead>
                     {isNotaAgrupada ? (
                       <>
-                        <TableHead className="w-[120px]">Nº Ordem</TableHead>
-                        <TableHead>Tipo de Equipamento</TableHead>
-                        <TableHead className="w-[120px]">Nº Série</TableHead>
-                        <TableHead className="w-[140px]">Data de Entrada</TableHead>
+                        <TableHead className="w-[120px]"><CompanyText text={"Nº Ordem"} /></TableHead>
+                        <TableHead><CompanyText text={"Tipo de Equipamento"} /></TableHead>
+                        <TableHead className="w-[120px]"><CompanyText text={"Nº Série"} /></TableHead>
+                        <TableHead className="w-[140px]"><CompanyText text={"Data de Entrada"} /></TableHead>
                       </>
                     ) : (
                       <>
-                        <TableHead className="w-[120px]">Código</TableHead>
-                        <TableHead>Descrição</TableHead>
-                        <TableHead className="w-[80px]">Qtd</TableHead>
-                        <TableHead className="w-[110px]">Valor Unit.</TableHead>
-                        <TableHead className="w-[110px]">Valor Total</TableHead>
+                        <TableHead className="w-[120px]"><CompanyText text={"Código"} /></TableHead>
+                        <TableHead><CompanyText text={"Descrição"} /></TableHead>
+                        <TableHead className="w-[80px]"><CompanyText text={"Qtd"} /></TableHead>
+                        <TableHead className="w-[110px]"><CompanyText text={"Valor Unit."} /></TableHead>
+                        <TableHead className="w-[110px]"><CompanyText text={"Valor Total"} /></TableHead>
                         <TableHead className="w-[130px]">Status</TableHead>
                       </>
                     )}
@@ -271,17 +275,19 @@ export function CriarOrdemModal({ open, onClose, notaFiscal }: CriarOrdemModalPr
                               ) : ordensCriadas > 0 ? (
                                 <div className="flex flex-col gap-1">
                                   <Badge variant="secondary" className="gap-1 text-xs">
-                                    {ordensCriadas}/{quantidadeTotal} criadas
+                                    {ordensCriadas}/{quantidadeTotal}  <CompanyText text={"criadas"} />
                                   </Badge>
                                   <Badge variant="outline" className="gap-1 text-muted-foreground text-xs">
                                     <FileText className="h-3 w-3" />
-                                    Disponível
+                                    
+                                    <CompanyText text={"Disponível"} />
                                   </Badge>
                                 </div>
                               ) : (
                                 <Badge variant="outline" className="gap-1 text-muted-foreground">
                                   <FileText className="h-3 w-3" />
-                                  Disponível
+                                  
+                                  <CompanyText text={"Disponível"} />
                                 </Badge>
                               )}
                             </TableCell>
@@ -297,7 +303,8 @@ export function CriarOrdemModal({ open, onClose, notaFiscal }: CriarOrdemModalPr
 
           <div className="flex gap-2">
             <Button variant="outline" onClick={handleFechar} className="flex-1">
-              Cancelar
+              
+              <CompanyText text={"Cancelar"} />
             </Button>
             {itensDisponiveis.length > 0 && (
               <Button
@@ -306,7 +313,8 @@ export function CriarOrdemModal({ open, onClose, notaFiscal }: CriarOrdemModalPr
                 className="flex-1"
               >
                 <ExternalLink className="h-4 w-4 mr-2" />
-                Abrir Formulário Completo
+                
+                <CompanyText text={"Abrir Formulário Completo"} />
               </Button>
             )}
           </div>

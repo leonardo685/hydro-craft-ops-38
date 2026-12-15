@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Suppliers from './Suppliers';
 const mocks=vi.hoisted(()=>({writes:[] as any[],filters:[] as any[],rows:[{id:'vendor1',nome:'Vendor One',email:'sales@vendor.com',emails_adicionais:['orders@vendor.com']}]}));
 vi.mock('@/contexts/EmpresaContext',()=>({useEmpresa:()=>({empresaAtual:{id:'company'}})}));
-vi.mock('@/contexts/LanguageContext',()=>({useLanguage:()=>({language:'en'})}));
+vi.mock('@/contexts/LanguageContext',()=>({useOptionalLanguage:()=>({language:'en'}),useLanguage:()=>({language:'en'})}));
 vi.mock('@/components/layout/AppLayout',()=>({AppLayout:({children}:any)=><div>{children}</div>}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{from:()=>{const c:any={};let writing=false;for(const method of ['select','eq','order','range','single'])c[method]=(...args:any[])=>{if(method==='eq')mocks.filters.push(args);return c;};for(const method of ['insert','update'])c[method]=(payload:any)=>{writing=true;mocks.writes.push({method,payload});return c;};c.then=(resolve:any)=>Promise.resolve({data:writing?{id:'vendor1'}:mocks.rows,error:null}).then(resolve);return c;}}}));
 function show(path='/suppliers'){render(<QueryClientProvider client={new QueryClient({defaultOptions:{queries:{retry:false}}})}><MemoryRouter initialEntries={[path]}><Routes><Route path="/suppliers" element={<Suppliers/>}/><Route path="/suppliers/:id" element={<Suppliers/>}/></Routes></MemoryRouter></QueryClientProvider>);}

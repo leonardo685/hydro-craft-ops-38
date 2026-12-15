@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { expectedPaymentDate, quoteServiceCategoryId } from '@/lib/delivery-billing';
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -156,7 +157,7 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
         if (cancelled) await instance.stop().catch(() => {});
       } catch (err) {
         console.error("Erro ao iniciar câmera:", err);
-        toast.error("Não foi possível acessar a câmera. Use a busca manual.");
+        toast.error(companyUiText("Não foi possível acessar a câmera. Use a busca manual."));
       }
     };
     start();
@@ -210,7 +211,7 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
       }
 
       if (!ordem && !orcamentoId) {
-        toast.error(`Ordem ${numero} não encontrada`);
+        toast.error(companyUiFormat("Ordem {{0}} não encontrada", [numero]));
         return;
       }
 
@@ -228,7 +229,7 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
       });
     } catch (err) {
       console.error(err);
-      toast.error("Erro ao buscar ordem");
+      toast.error(companyUiText("Erro ao buscar ordem"));
     } finally {
       setLoading(false);
     }
@@ -266,15 +267,15 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
   };
 
   const abrirLaudo = () => {
-    if (!info?.temLaudo) return toast.error("Laudo indisponível");
+    if (!info?.temLaudo) return toast.error(companyUiText("Laudo indisponível"));
     window.open(`/laudo-publico/${info.numero}`, "_blank");
   };
   const abrirOrcamento = () => {
-    if (!info?.orcamentoId) return toast.error("Orçamento indisponível");
+    if (!info?.orcamentoId) return toast.error(companyUiText("Orçamento indisponível"));
     ir(`/orcamentos/novo?editId=${info.orcamentoId}`);
   };
   const abrirOS = () => {
-    if (!info?.ordemId) return toast.error("Ordem de serviço indisponível");
+    if (!info?.ordemId) return toast.error(companyUiText("Ordem de serviço indisponível"));
     ir(`/visualizar-ordem-servico/${info.ordemId}`);
   };
 
@@ -282,8 +283,8 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file || !info?.ordemId || !empresaAtual?.id) return;
-    if (!file.type.startsWith("image/")) return toast.error("Envie apenas uma foto do serviço entregue");
-    if (file.size > 20 * 1024 * 1024) return toast.error("Arquivo muito grande (máx. 20MB)");
+    if (!file.type.startsWith("image/")) return toast.error(companyUiText("Envie apenas uma foto do serviço entregue"));
+    if (file.size > 20 * 1024 * 1024) return toast.error(companyUiText("Arquivo muito grande (máx. 20MB)"));
     setUploading(true);
     try {
       const empresaId = empresaAtual.id;
@@ -382,11 +383,11 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{info ? `Ordem ${info.numero}` : "Ler QR Code do equipamento"}</DialogTitle>
+          <DialogTitle>{info ? companyUiFormat("Ordem {{0}}", [info.numero]) : companyUiText("Ler QR Code do equipamento")}</DialogTitle>
           <DialogDescription>
             {info
               ? [info.cliente, info.equipamento].filter(Boolean).join(" • ") || "Escolha o que deseja abrir"
-              : "Enquadre a etiqueta, tire uma foto para ler o QR Code ou digite o número da ordem."}
+              : companyUiText("Enquadre a etiqueta, tire uma foto para ler o QR Code ou digite o número da ordem.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -401,13 +402,14 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
               sub={uploading ? "Enviando..." : info.documentoEntrega ? "Já enviado — toque para substituir" : "Anexar foto (da galeria ou tirar agora) e finalizar a entrega"}
               disponivel={!!info.ordemId}
               onClick={() => {
-                if (!info.ordemId) return toast.error("Ordem de serviço indisponível");
+                if (!info.ordemId) return toast.error(companyUiText("Ordem de serviço indisponível"));
                 if (!uploading) fileRef.current?.click();
               }}
             />
             {info.documentoEntrega && (
               <a href={info.documentoEntrega} target="_blank" rel="noreferrer" className="block text-center text-sm text-primary underline">
-                Ver foto da entrega
+                
+                <CompanyText text={"Ver foto da entrega"} />
               </a>
             )}
             <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={enviarDocumento} />
@@ -437,10 +439,10 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
             </>}
             <div className="flex gap-2 pt-2">
               <Button variant="outline" className="flex-1" onClick={() => setInfo(null)}>
-                <ArrowLeft className="w-4 h-4 mr-1" /> Ler outro
+                <ArrowLeft className="w-4 h-4 mr-1" />  <CompanyText text={"Ler outro"} />
               </Button>
               <Button variant="ghost" className="flex-1" onClick={() => ir(`/processo-interno/${info.numero}`)}>
-                <Activity className="w-4 h-4 mr-1" /> Histórico
+                <Activity className="w-4 h-4 mr-1" />  <CompanyText text={"Histórico"} />
               </Button>
             </div>
           </div>
@@ -454,15 +456,15 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
               className="w-full"
               onClick={capturarELerFoto}
               disabled={capturingPhoto || loading}
-              title="Tirar foto da etiqueta e tentar ler o QR Code"
-              aria-label="Tirar foto e ler QR Code"
+              title={companyUiText("Tirar foto da etiqueta e tentar ler o QR Code")}
+              aria-label={companyUiText("Tirar foto e ler QR Code")}
             >
               {capturingPhoto ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Camera className="w-4 h-4 mr-2" />}
-              {capturingPhoto ? "Lendo foto..." : "Tirar foto e ler QR Code"}
+              {capturingPhoto ? companyUiText("Lendo foto...") : companyUiText("Tirar foto e ler QR Code")}
             </Button>
             {loading && (
               <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="w-4 h-4 animate-spin" /> Buscando...
+                <Loader2 className="w-4 h-4 animate-spin" />  <CompanyText text={"Buscando..."} />
               </div>
             )}
             <form onSubmit={(e) => { e.preventDefault(); if (manual.trim()) buscar(manual); }} className="flex gap-2">

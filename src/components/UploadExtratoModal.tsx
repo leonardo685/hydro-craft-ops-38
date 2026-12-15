@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,7 @@ export function UploadExtratoModal({
 
     // Validar tamanho (10MB)
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("Arquivo muito grande", {
+      toast.error(companyUiText("Arquivo muito grande"), {
         description: "O arquivo deve ter no máximo 10MB"
       });
       return;
@@ -72,7 +73,7 @@ export function UploadExtratoModal({
     // Validar formato
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (!['xlsx', 'xls', 'pdf', 'csv'].includes(ext || '')) {
-      toast.error("Formato inválido", {
+      toast.error(companyUiText("Formato inválido"), {
         description: "Por favor, envie um arquivo XLSX, XLS, CSV ou PDF"
       });
       return;
@@ -926,7 +927,7 @@ export function UploadExtratoModal({
     if (!arquivo) return;
     
     if (!bancoSelecionado) {
-      toast.error("Selecione o banco", {
+      toast.error(companyUiText("Selecione o banco"), {
         description: "É necessário selecionar a conta bancária antes de processar"
       });
       return;
@@ -960,28 +961,28 @@ export function UploadExtratoModal({
       
       setTransacoes(transacoesComBanco);
       setEtapa('categorizar');
-      toast.success("Extrato processado", {
-        description: `${transacoesParsed.length} transações encontradas`
+      toast.success(companyUiText("Extrato processado"), {
+        description: companyUiFormat("{{0}} transações encontradas", [transacoesParsed.length])
       });
     } catch (error) {
       console.error('Erro ao processar arquivo:', error);
       
       if (error instanceof Error) {
         if (error.message === 'ARQUIVO_PROTEGIDO_SENHA') {
-          toast.error("Arquivo protegido por senha", {
+          toast.error(companyUiText("Arquivo protegido por senha"), {
             description: "Remova a senha do arquivo Excel e tente novamente. A biblioteca não suporta arquivos protegidos."
           });
         } else if (error.message.includes('Nenhuma transação válida')) {
-          toast.error("Estrutura inválida", {
+          toast.error(companyUiText("Estrutura inválida"), {
             description: error.message
           });
         } else {
-          toast.error("Erro ao processar arquivo", {
+          toast.error(companyUiText("Erro ao processar arquivo"), {
             description: error.message || "Verifique se o arquivo está no formato correto"
           });
         }
       } else {
-        toast.error("Erro ao processar arquivo", {
+        toast.error(companyUiText("Erro ao processar arquivo"), {
           description: "Verifique se o arquivo está no formato correto"
         });
       }
@@ -1016,7 +1017,7 @@ export function UploadExtratoModal({
     // Validar
     const invalidas = selecionadas.filter(t => !t.categoria || !t.contaBancaria);
     if (invalidas.length > 0) {
-      toast.error("Categorização incompleta", {
+      toast.error(companyUiText("Categorização incompleta"), {
         description: "Todas as transações selecionadas devem ter categoria e conta bancária"
       });
       return;
@@ -1029,7 +1030,7 @@ export function UploadExtratoModal({
     }
 
     if (!empresaAtual?.id) {
-      toast.error("Erro de configuração", {
+      toast.error(companyUiText("Erro de configuração"), {
         description: "Nenhuma empresa selecionada. Por favor, selecione uma empresa primeiro."
       });
       return;
@@ -1058,8 +1059,8 @@ export function UploadExtratoModal({
 
       if (error) throw error;
 
-      toast.success("Extrato importado", {
-        description: `${selecionadas.length} transações adicionadas com sucesso`
+      toast.success(companyUiText("Extrato importado"), {
+        description: companyUiFormat("{{0}} transações adicionadas com sucesso", [selecionadas.length])
       });
 
       // Reset e fechar
@@ -1070,7 +1071,7 @@ export function UploadExtratoModal({
       onOpenChange(false);
     } catch (error) {
       console.error('Erro ao importar:', error);
-      toast.error("Erro ao importar transações");
+      toast.error(companyUiText("Erro ao importar transações"));
     } finally {
       setProcessando(false);
     }
@@ -1092,9 +1093,10 @@ export function UploadExtratoModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Lançamento por Extrato</DialogTitle>
+          <DialogTitle><CompanyText text={"Lançamento por Extrato"} /></DialogTitle>
           <DialogDescription>
-            Importe transações de qualquer banco em XLSX, CSV ou PDF. Suporta: Sicredi, C6 Bank, Nubank, Itaú, Bradesco, Santander e outros.
+            
+            <CompanyText text={"Importe transações de qualquer banco em XLSX, CSV ou PDF. Suporta: Sicredi, C6 Bank, Nubank, Itaú, Bradesco, Santander e outros."} />
           </DialogDescription>
         </DialogHeader>
 
@@ -1106,24 +1108,28 @@ export function UploadExtratoModal({
             </div>
             
             <div className="text-center space-y-2">
-              <h3 className="font-semibold text-lg">Selecione o arquivo do extrato</h3>
+              <h3 className="font-semibold text-lg"><CompanyText text={"Selecione o arquivo do extrato"} /></h3>
               <p className="text-sm text-muted-foreground">
-                Formatos aceitos: XLSX, XLS, CSV ou PDF (máx. 10MB)<br/>
-                Funciona com extratos de qualquer banco brasileiro
+                
+                <CompanyText text={"Formatos aceitos: XLSX, XLS, CSV ou PDF (máx. 10MB)"} /><br/>
+                
+                <CompanyText text={"Funciona com extratos de qualquer banco brasileiro"} />
               </p>
               <p className="text-xs text-destructive mt-2">
-                ⚠️ Arquivos Excel protegidos por senha não são suportados
+                
+                <CompanyText text={"⚠️ Arquivos Excel protegidos por senha não são suportados"} />
               </p>
             </div>
 
             <div className="w-full max-w-md space-y-4">
               <div>
                 <label className="text-sm font-medium mb-2 block">
-                  Conta Bancária / Banco
+                  
+                  <CompanyText text={"Conta Bancária / Banco"} />
                 </label>
                 <Select value={bancoSelecionado} onValueChange={setBancoSelecionado}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecione o banco..." />
+                    <SelectValue placeholder={companyUiText("Selecione o banco...")} />
                   </SelectTrigger>
                   <SelectContent>
                     {contasBancarias.map(conta => (
@@ -1139,7 +1145,7 @@ export function UploadExtratoModal({
                 <div className="border-2 border-dashed rounded-lg p-8 hover:border-primary transition-colors text-center">
                   <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
                   <p className="text-sm">
-                    {arquivo ? arquivo.name : 'Clique para selecionar ou arraste o arquivo'}
+                    {arquivo ? arquivo.name : companyUiText("Clique para selecionar ou arraste o arquivo")}
                   </p>
                 </div>
                 <input
@@ -1156,10 +1162,12 @@ export function UploadExtratoModal({
               <div className="flex gap-2">
                 <Button onClick={processar} disabled={loading || !bancoSelecionado}>
                   {loading && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  Processar Extrato
+                  
+                  <CompanyText text={"Processar Extrato"} />
                 </Button>
                 <Button variant="outline" onClick={() => setArquivo(null)}>
-                  Cancelar
+                  
+                  <CompanyText text={"Cancelar"} />
                 </Button>
               </div>
             )}
@@ -1171,15 +1179,17 @@ export function UploadExtratoModal({
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <AlertCircle className="h-4 w-4" />
-                <span>Categorize as transações antes de importar</span>
+                <span><CompanyText text={"Categorize as transações antes de importar"} /></span>
               </div>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" onClick={resetar}>
-                  Voltar
+                  
+                  <CompanyText text={"Voltar"} />
                 </Button>
                 <Button size="sm" onClick={importarTransacoes} disabled={processando || selecionadas.length === 0}>
                   {processando && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  Importar {selecionadas.length} Transações
+                  
+                  <CompanyText text={"Importar"} /> {selecionadas.length}  <CompanyText text={"Transações"} />
                 </Button>
               </div>
             </div>
@@ -1196,13 +1206,13 @@ export function UploadExtratoModal({
                         />
                       </TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Data</TableHead>
-                      <TableHead>Descrição</TableHead>
-                      <TableHead>Tipo</TableHead>
-                      <TableHead>Valor</TableHead>
-                      <TableHead className="min-w-[200px]">Categoria</TableHead>
-                      <TableHead className="min-w-[180px]">Conta Bancária</TableHead>
-                      <TableHead className="min-w-[180px]">Fornecedor/Cliente</TableHead>
+                      <TableHead><CompanyText text={"Data"} /></TableHead>
+                      <TableHead><CompanyText text={"Descrição"} /></TableHead>
+                      <TableHead><CompanyText text={"Tipo"} /></TableHead>
+                      <TableHead><CompanyText text={"Valor"} /></TableHead>
+                      <TableHead className="min-w-[200px]"><CompanyText text={"Categoria"} /></TableHead>
+                      <TableHead className="min-w-[180px]"><CompanyText text={"Conta Bancária"} /></TableHead>
+                      <TableHead className="min-w-[180px]"><CompanyText text={"Fornecedor/Cliente"} /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1231,21 +1241,24 @@ export function UploadExtratoModal({
                           <TableCell>
                             {!isDuplicata ? (
                               <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-700 dark:text-green-400">
-                                🟢 Novo
+                                
+                                <CompanyText text={"🟢 Novo"} />
                               </span>
                             ) : isConfirmada ? (
                               <span 
                                 className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-destructive/10 text-destructive cursor-help"
-                                title={`Duplicata confirmada - ${isDuplicata.registros.length} registro(s) similar(es) encontrado(s)`}
+                                title={companyUiFormat("Duplicata confirmada - {{0}} registro(s) similar(es) encontrado(s)", [isDuplicata.registros.length])}
                               >
-                                🔴 Duplicata
+                                
+                                <CompanyText text={"🔴 Duplicata"} />
                               </span>
                             ) : (
                               <span 
                                 className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 cursor-help"
-                                title={`Possível duplicata - ${isDuplicata.registros.length} registro(s) similar(es) encontrado(s)`}
+                                title={companyUiFormat("Possível duplicata - {{0}} registro(s) similar(es) encontrado(s)", [isDuplicata.registros.length])}
                               >
-                                🟡 Possível
+                                
+                                <CompanyText text={"🟡 Possível"} />
                               </span>
                             )}
                           </TableCell>
@@ -1266,7 +1279,7 @@ export function UploadExtratoModal({
                               ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
                               : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
                           }`}>
-                            {transacao.tipo === 'entrada' ? 'Entrada' : 'Saída'}
+                            {transacao.tipo === 'entrada' ? companyUiText("Entrada") : companyUiText("Saída")}
                           </span>
                         </TableCell>
                         <TableCell className="font-medium">
@@ -1278,7 +1291,7 @@ export function UploadExtratoModal({
                             onValueChange={(val) => atualizarTransacao(transacao.id, 'categoria', val)}
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Selecionar..." />
+                              <SelectValue placeholder={companyUiText("Selecionar...")} />
                             </SelectTrigger>
                             <SelectContent>
                               {categorias
@@ -1302,7 +1315,7 @@ export function UploadExtratoModal({
                             onValueChange={(val) => atualizarTransacao(transacao.id, 'contaBancaria', val)}
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Selecionar..." />
+                              <SelectValue placeholder={companyUiText("Selecionar...")} />
                             </SelectTrigger>
                             <SelectContent>
                               {contasBancarias.map(conta => (
@@ -1319,7 +1332,7 @@ export function UploadExtratoModal({
                             onValueChange={(val) => atualizarTransacao(transacao.id, 'fornecedorCliente', val)}
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Opcional..." />
+                              <SelectValue placeholder={companyUiText("Opcional...")} />
                             </SelectTrigger>
                             <SelectContent>
                               {fornecedoresClientes.map(fc => (
@@ -1340,15 +1353,15 @@ export function UploadExtratoModal({
 
             <div className="flex justify-between items-center px-4 py-3 bg-muted/50 rounded-lg">
               <div className="text-sm">
-                <span className="font-medium">{selecionadas.length}</span> transações selecionadas
+                <span className="font-medium">{selecionadas.length}</span>  <CompanyText text={"transações selecionadas"} />
               </div>
               <div className="flex gap-4 text-sm">
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">Entradas:</span>
+                  <span className="text-muted-foreground"><CompanyText text={"Entradas:"} /></span>
                   <span className="font-medium text-green-600">$ {totalEntradas.toFixed(2)}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-muted-foreground">Saídas:</span>
+                  <span className="text-muted-foreground"><CompanyText text={"Saídas:"} /></span>
                   <span className="font-medium text-red-600">$ {totalSaidas.toFixed(2)}</span>
                 </div>
               </div>

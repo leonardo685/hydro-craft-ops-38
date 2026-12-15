@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,11 +103,11 @@ export default function EmitirNotaModal({
   const handleAdicionarEmail = async () => {
     const emailTrimmed = novoEmail.trim().toLowerCase();
     if (!emailTrimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
-      toast({ title: "Email inválido", description: "Informe um email válido", variant: "destructive" });
+      toast({ title: companyUiText("Email inválido"), description: companyUiText("Informe um email válido"), variant: "destructive" });
       return;
     }
     if (emailsDisponiveis.includes(emailTrimmed)) {
-      toast({ title: "Email já cadastrado", description: "Este email já está na lista", variant: "destructive" });
+      toast({ title: companyUiText("Email já cadastrado"), description: companyUiText("Este email já está na lista"), variant: "destructive" });
       return;
     }
     if (clienteEncontrado) {
@@ -122,7 +123,7 @@ export default function EmitirNotaModal({
 
   const handleEnviarPorEmail = async () => {
     if (emailsSelecionados.length === 0) {
-      toast({ title: "Selecione emails", description: "Selecione pelo menos um email destinatário", variant: "destructive" });
+      toast({ title: companyUiText("Selecione emails"), description: companyUiText("Selecione pelo menos um email destinatário"), variant: "destructive" });
       return;
     }
     setEnviandoEmail(true);
@@ -166,13 +167,13 @@ export default function EmitirNotaModal({
       });
       const sucesso = response.ok;
       if (sucesso) {
-        toast({ title: "Email enviado!", description: `Nota fiscal enviada para ${emailsSelecionados.length} destinatário(s)` });
+        toast({ title: companyUiText("Email enviado!"), description: companyUiFormat("Nota fiscal enviada para {{0}} destinatário(s)", [emailsSelecionados.length]) });
         setMostrarEmailSection(false);
       } else {
-        toast({ title: "Erro", description: "Falha ao enviar webhook de email", variant: "destructive" });
+        toast({ title: companyUiText("Erro"), description: companyUiText("Falha ao enviar webhook de email"), variant: "destructive" });
       }
     } catch {
-      toast({ title: "Erro", description: "Erro ao enviar email", variant: "destructive" });
+      toast({ title: companyUiText("Erro"), description: companyUiText("Erro ao enviar email"), variant: "destructive" });
     } finally {
       setEnviandoEmail(false);
     }
@@ -231,8 +232,8 @@ export default function EmitirNotaModal({
     if (file) {
       if (file.type !== 'application/pdf') {
         toast({
-          title: "Formato inválido",
-          description: "Por favor, selecione apenas arquivos PDF",
+          title: companyUiText("Formato inválido"),
+          description: companyUiText("Por favor, selecione apenas arquivos PDF"),
           variant: "destructive"
         });
         return;
@@ -240,8 +241,8 @@ export default function EmitirNotaModal({
       if (file.size > 10 * 1024 * 1024) {
         // 10MB
         toast({
-          title: "Arquivo muito grande",
-          description: "O arquivo deve ter no máximo 10MB",
+          title: companyUiText("Arquivo muito grande"),
+          description: companyUiText("O arquivo deve ter no máximo 10MB"),
           variant: "destructive"
         });
         return;
@@ -284,14 +285,14 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       toast({
-        title: "Copiado!",
-        description: "Texto copiado para área de transferência"
+        title: companyUiText("Copiado!"),
+        description: companyUiText("Texto copiado para área de transferência")
       });
     } catch (error) {
       console.error('Erro ao copiar:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao copiar para área de transferência",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao copiar para área de transferência"),
         variant: "destructive"
       });
     }
@@ -313,8 +314,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
         document.body.removeChild(a);
         
         toast({
-          title: "Download iniciado",
-          description: "O PDF do pedido está sendo baixado"
+          title: companyUiText("Download iniciado"),
+          description: companyUiText("O PDF do pedido está sendo baixado")
         });
       } catch (error) {
         console.error('Erro ao baixar PDF:', error);
@@ -332,8 +333,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
     // Validar campos obrigatórios
     if (!numeroNF.trim()) {
       toast({
-        title: "Número da NF obrigatório",
-        description: "Por favor, informe o número da nota fiscal",
+        title: companyUiText("Número da NF obrigatório"),
+        description: companyUiText("Por favor, informe o número da nota fiscal"),
         variant: "destructive"
       });
       return;
@@ -341,8 +342,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
 
     if (!anexoNota) {
       toast({
-        title: "Arquivo obrigatório",
-        description: "Por favor, anexe o PDF da nota fiscal",
+        title: companyUiText("Arquivo obrigatório"),
+        description: companyUiText("Por favor, anexe o PDF da nota fiscal"),
         variant: "destructive"
       });
       return;
@@ -398,8 +399,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
     // Validar campos obrigatórios
     if (!lancamentoForm.valor || !lancamentoForm.descricao || !lancamentoForm.categoria) {
       toast({
-        title: "Campos obrigatórios",
-        description: "Preencha todos os campos obrigatórios",
+        title: companyUiText("Campos obrigatórios"),
+        description: companyUiText("Preencha todos os campos obrigatórios"),
         variant: "destructive"
       });
       return;
@@ -407,8 +408,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
 
     if (parcelado && numeroParcelas < 2) {
       toast({
-        title: "Número de parcelas inválido",
-        description: "Para faturamento parcelado, informe pelo menos 2 parcelas",
+        title: companyUiText("Número de parcelas inválido"),
+        description: companyUiText("Para faturamento parcelado, informe pelo menos 2 parcelas"),
         variant: "destructive"
       });
       return;
@@ -485,8 +486,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
         }
 
         toast({
-          title: "Nota fiscal emitida!",
-          description: `Nota fiscal ${numeroNF} emitida com ${numeroParcelas} parcelas`
+          title: companyUiText("Nota fiscal emitida!"),
+          description: companyUiFormat("Nota fiscal {{0}} emitida com {{1}} parcelas", [numeroNF, numeroParcelas])
         });
       } else {
         // Faturamento à vista (fluxo original)
@@ -534,8 +535,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
         }
 
         toast({
-          title: "Nota fiscal emitida!",
-          description: `Nota fiscal ${numeroNF} emitida e lançamento criado com sucesso`
+          title: companyUiText("Nota fiscal emitida!"),
+          description: companyUiFormat("Nota fiscal {{0}} emitida e lançamento criado com sucesso", [numeroNF])
         });
       }
 
@@ -592,8 +593,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
     } catch (error) {
       console.error('Erro ao finalizar:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao emitir nota fiscal e criar lançamento",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao emitir nota fiscal e criar lançamento"),
         variant: "destructive"
       });
     } finally {
@@ -673,7 +674,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
             <DialogHeader className="pb-4">
               <div className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-red-500" />
-                <DialogTitle className="text-lg font-semibold">Emitir Nota de Faturamento</DialogTitle>
+                <DialogTitle className="text-lg font-semibold"><CompanyText text={"Emitir Nota de Faturamento"} /></DialogTitle>
               </div>
               <Button variant="ghost" size="sm" className="absolute right-4 top-4 p-0 h-6 w-6" onClick={handleFechar}>
                 <X className="h-4 w-4" />
@@ -686,7 +687,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 <div className="flex items-center gap-3">
                   <CalendarIcon className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-sm text-muted-foreground">Data de Entrada</p>
+                    <p className="text-sm text-muted-foreground"><CompanyText text={"Data de Entrada"} /></p>
                     <p className="font-semibold">{formatarData(orcamento.data_criacao)}</p>
                   </div>
                 </div>
@@ -694,7 +695,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 <div className="flex items-center gap-3">
                   <User className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-sm text-muted-foreground">Cliente</p>
+                    <p className="text-sm text-muted-foreground"><CompanyText text={"Cliente"} /></p>
                     <p className="font-semibold">{orcamento.cliente_nome}</p>
                   </div>
                 </div>
@@ -702,7 +703,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 <div className="flex items-center gap-3">
                   <FileImage className="h-5 w-5 text-muted-foreground" />
                   <div className="flex-1">
-                    <p className="text-sm text-muted-foreground">Nº do Pedido</p>
+                    <p className="text-sm text-muted-foreground"><CompanyText text={"Nº do Pedido"} /></p>
                     <p className="font-semibold">{dadosAprovacao.numeroPedido}</p>
                   </div>
                   {dadosAprovacao.anexoUrl && (
@@ -713,7 +714,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                       className="flex items-center gap-2"
                     >
                       <Download className="h-4 w-4" />
-                      Baixar Pedido (PDF)
+                      
+                      <CompanyText text={"Baixar Pedido (PDF)"} />
                     </Button>
                   )}
                 </div>
@@ -721,7 +723,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 <div className="flex items-center gap-3">
                   <DollarSign className="h-5 w-5 text-muted-foreground" />
                   <div>
-                    <p className="text-sm text-muted-foreground">Tipo de Ordem</p>
+                    <p className="text-sm text-muted-foreground"><CompanyText text={"Tipo de Ordem"} /></p>
                     <p className="font-semibold">{tipoOrdemNome}</p>
                   </div>
                 </div>
@@ -729,22 +731,24 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
 
               {/* Texto da nota */}
               <div className="space-y-3">
-                <Label className="text-base font-semibold">Texto da Nota de Faturamento:</Label>
+                <Label className="text-base font-semibold"><CompanyText text={"Texto da Nota de Faturamento:"} /></Label>
                 <Textarea value={textoNota} readOnly className="min-h-[120px] border-2 border-red-200 bg-red-50/30 resize-none" />
                 
                 <Button variant="outline" onClick={copiarParaAreaTransferencia} className="w-full flex items-center gap-2">
                   <Copy className="h-4 w-4" />
-                  {copied ? "Copiado!" : "Copiar para Área de Transferência"}
+                  {copied ? companyUiText("Copiado!") : companyUiText("Copiar para Área de Transferência")}
                 </Button>
               </div>
             </div>
 
             <div className="flex gap-3 pt-6">
               <Button variant="outline" onClick={handleFechar} className="flex-1">
-                Cancelar
+                
+                <CompanyText text={"Cancelar"} />
               </Button>
               <Button onClick={handleConfirmarDados} className="flex-1 bg-red-500 hover:bg-red-600 text-white">
-                Continuar
+                
+                <CompanyText text={"Continuar"} />
               </Button>
             </div>
           </>
@@ -754,17 +758,19 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
             <DialogHeader className="pb-4">
               <div className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-red-500" />
-                <DialogTitle className="text-lg font-semibold">Dados da Nota Fiscal</DialogTitle>
+                <DialogTitle className="text-lg font-semibold"><CompanyText text={"Dados da Nota Fiscal"} /></DialogTitle>
               </div>
               <DialogDescription>
-                Informe o número da nota fiscal e anexe o PDF
+                
+                <CompanyText text={"Informe o número da nota fiscal e anexe o PDF"} />
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="numeroNF" className="text-base font-semibold">
-                  Número da Nota Fiscal *
+                  
+                  <CompanyText text={"Número da Nota Fiscal *"} />
                 </Label>
                 <Input
                   id="numeroNF"
@@ -778,7 +784,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
 
               <div className="space-y-2">
                 <Label htmlFor="pdf" className="text-base font-semibold">
-                  Anexar PDF da Nota Fiscal *
+                  
+                  <CompanyText text={"Anexar PDF da Nota Fiscal *"} />
                 </Label>
                 <div className="flex items-center gap-4">
                   <Input
@@ -796,7 +803,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  Formato: PDF • Tamanho máximo: 10MB
+                  
+                  <CompanyText text={"Formato: PDF • Tamanho máximo: 10MB"} />
                 </p>
               </div>
 
@@ -804,10 +812,10 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 <div className="flex gap-3">
                   <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
                   <div className="space-y-1">
-                    <p className="text-sm font-medium text-blue-900">Informações importantes</p>
+                    <p className="text-sm font-medium text-blue-900"><CompanyText text={"Informações importantes"} /></p>
                     <p className="text-sm text-blue-700">
-                      O número da nota fiscal informado será usado na descrição do lançamento financeiro
-                      e na conta a receber.
+                      
+                      <CompanyText text={"O número da nota fiscal informado será usado na descrição do lançamento financeiro e na conta a receber."} />
                     </p>
                   </div>
                 </div>
@@ -819,18 +827,21 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 <div className="space-y-3 p-4 border rounded-lg bg-muted/30">
                   <Label className="text-sm font-semibold flex items-center gap-2">
                     <Mail className="h-4 w-4" />
-                    Selecionar destinatários
+                    
+                    <CompanyText text={"Selecionar destinatários"} />
                   </Label>
                   
                   {emailsDisponiveis.length === 0 && !clienteEncontrado && (
                     <p className="text-sm text-muted-foreground">
-                      Cliente não encontrado no cadastro. Adicione um email abaixo.
+                      
+                      <CompanyText text={"Cliente não encontrado no cadastro. Adicione um email abaixo."} />
                     </p>
                   )}
 
                   {emailsDisponiveis.length === 0 && clienteEncontrado && (
                     <p className="text-sm text-muted-foreground">
-                      Nenhum email cadastrado para este cliente. Adicione abaixo.
+                      
+                      <CompanyText text={"Nenhum email cadastrado para este cliente. Adicione abaixo."} />
                     </p>
                   )}
 
@@ -858,11 +869,13 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                     />
                     <Button variant="outline" size="sm" onClick={handleAdicionarEmail} disabled={!clienteEncontrado}>
                       <Plus className="h-4 w-4 mr-1" />
-                      Adicionar
+                      
+                      <CompanyText text={"Adicionar"} />
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Emails adicionados serão salvos no cadastro do cliente
+                    
+                    <CompanyText text={"Emails adicionados serão salvos no cadastro do cliente"} />
                   </p>
 
                   <Button
@@ -873,12 +886,14 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                     {enviandoEmail ? (
                       <>
                         <Send className="h-4 w-4 mr-2 animate-pulse" />
-                        Enviando...
+                        
+                        <CompanyText text={"Enviando..."} />
                       </>
                     ) : (
                       <>
                         <Send className="h-4 w-4 mr-2" />
-                        Enviar para {emailsSelecionados.length} destinatário(s)
+                        
+                        <CompanyText text={"Enviar para"} /> {emailsSelecionados.length}  <CompanyText text={"destinatário(s)"} />
                       </>
                     )}
                   </Button>
@@ -891,7 +906,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 onClick={() => setEtapa('dados')} 
                 className="flex-1"
               >
-                Voltar
+                
+                <CompanyText text={"Voltar"} />
               </Button>
               <Button
                 variant="outline"
@@ -899,13 +915,15 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 className="flex items-center gap-2"
               >
                 <Mail className="h-4 w-4" />
-                Enviar por Email
+                
+                <CompanyText text={"Enviar por Email"} />
               </Button>
               <Button 
                 onClick={handleConfirmarNotaFiscal} 
                 className="flex-1 bg-red-500 hover:bg-red-600 text-white"
               >
-                Criar Lançamento Financeiro
+                
+                <CompanyText text={"Criar Lançamento Financeiro"} />
               </Button>
             </div>
           </>
@@ -918,18 +936,18 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
             )} />
             <div className="p-6">
               <DialogHeader>
-                <DialogTitle>Novo Lançamento</DialogTitle>
-                <DialogDescription>Adicione um novo lançamento ao extrato bancário</DialogDescription>
+                <DialogTitle><CompanyText text={"Novo Lançamento"} /></DialogTitle>
+                <DialogDescription><CompanyText text={"Adicione um novo lançamento ao extrato bancário"} /></DialogDescription>
               </DialogHeader>
               
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Tipo de Lançamento</Label>
+                    <Label><CompanyText text={"Tipo de Lançamento"} /></Label>
                     <Input value="Entrada" readOnly className="bg-muted/50" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Valor</Label>
+                    <Label><CompanyText text={"Valor"} /></Label>
                     <Input
                       type="number"
                       placeholder="0,00"
@@ -940,12 +958,12 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Data de Emissão</Label>
+                  <Label><CompanyText text={"Data de Emissão"} /></Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !lancamentoForm.dataEmissao && "text-muted-foreground")}>
                         <CalendarIcon className="mr-2 h-4 w-4" />
-                        {lancamentoForm.dataEmissao ? format(lancamentoForm.dataEmissao, "dd/MM/yyyy") : "Selecionar data"}
+                        {lancamentoForm.dataEmissao ? format(lancamentoForm.dataEmissao, "dd/MM/yyyy") : companyUiText("Selecionar data")}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-auto p-0">
@@ -961,9 +979,9 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Descrição</Label>
+                  <Label><CompanyText text={"Descrição"} /></Label>
                   <Textarea
-                    placeholder="Descrição do lançamento"
+                    placeholder={companyUiText("Descrição do lançamento")}
                     value={lancamentoForm.descricao}
                     onChange={(e) => setLancamentoForm(prev => ({ ...prev, descricao: e.target.value }))}
                   />
@@ -971,10 +989,10 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Categoria</Label>
+                    <Label><CompanyText text={"Categoria"} /></Label>
                     <Select value={lancamentoForm.categoria} onValueChange={(value) => setLancamentoForm(prev => ({ ...prev, categoria: value }))}>
                       <SelectTrigger>
-                        <SelectValue placeholder="Selecionar categoria" />
+                        <SelectValue placeholder={companyUiText("Selecionar categoria")} />
                       </SelectTrigger>
                       <SelectContent>
                         {getCategoriasForSelect().map(categoria => (
@@ -986,7 +1004,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Conta Bancária</Label>
+                    <Label><CompanyText text={"Conta Bancária"} /></Label>
                     <Select value={lancamentoForm.conta} onValueChange={(value) => setLancamentoForm(prev => ({ ...prev, conta: value }))}>
                       <SelectTrigger>
                         <SelectValue />
@@ -1001,7 +1019,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Fornecedor/Cliente</Label>
+                  <Label><CompanyText text={"Fornecedor/Cliente"} /></Label>
                   <Input
                     value={lancamentoForm.fornecedor}
                     readOnly
@@ -1018,7 +1036,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                       onCheckedChange={(checked) => setParcelado(checked as boolean)}
                     />
                     <Label htmlFor="parcelado" className="cursor-pointer font-semibold">
-                      Faturamento Parcelado
+                      
+                      <CompanyText text={"Faturamento Parcelado"} />
                     </Label>
                   </div>
 
@@ -1026,7 +1045,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                     <>
                       <div className="grid grid-cols-2 gap-4 pl-6">
                         <div className="space-y-2">
-                          <Label>Número de Parcelas</Label>
+                          <Label><CompanyText text={"Número de Parcelas"} /></Label>
                           <Input 
                             type="number"
                             min="2"
@@ -1037,26 +1056,26 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label>Frequência</Label>
+                          <Label><CompanyText text={"Frequência"} /></Label>
                           <Select value={frequenciaParcelas} onValueChange={handleFrequenciaParcelas}>
                             <SelectTrigger>
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="mensal">Mensal</SelectItem>
-                              <SelectItem value="quinzenal">Quinzenal</SelectItem>
+                              <SelectItem value="mensal"><CompanyText text={"Mensal"} /></SelectItem>
+                              <SelectItem value="quinzenal"><CompanyText text={"Quinzenal"} /></SelectItem>
                             </SelectContent>
                           </Select>
                         </div>
                       </div>
 
                       <div className="space-y-2 pl-6">
-                        <Label>Data da 1ª Parcela</Label>
+                        <Label><CompanyText text={"Data da 1ª Parcela"} /></Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !lancamentoForm.dataEsperada && "text-muted-foreground")}>
                               <CalendarIcon className="mr-2 h-4 w-4" />
-                              {lancamentoForm.dataEsperada ? format(lancamentoForm.dataEsperada, "dd/MM/yyyy") : "Selecionar data"}
+                              {lancamentoForm.dataEsperada ? format(lancamentoForm.dataEsperada, "dd/MM/yyyy") : companyUiText("Selecionar data")}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0">
@@ -1073,11 +1092,11 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
 
                       {parcelasPreview.length > 0 && (
                         <div className="pl-6 space-y-2">
-                          <Label className="text-sm font-semibold">Previsão das Parcelas:</Label>
+                          <Label className="text-sm font-semibold"><CompanyText text={"Previsão das Parcelas:"} /></Label>
                           <div className="space-y-2 max-h-[200px] overflow-y-auto">
                             {parcelasPreview.map((parcela, index) => (
                               <div key={parcela.numero} className="flex items-center justify-between gap-2 p-2 bg-background rounded border text-sm">
-                                <span className="font-medium min-w-[80px]">Parcela {parcela.numero}/{numeroParcelas}</span>
+                                <span className="font-medium min-w-[80px]"><CompanyText text={"Parcela"} /> {parcela.numero}/{numeroParcelas}</span>
                                 <Popover>
                                   <PopoverTrigger asChild>
                                     <Button 
@@ -1112,7 +1131,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                 {!parcelado && (
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label>Prazo de Pagamento (dias)</Label>
+                      <Label><CompanyText text={"Prazo de Pagamento (dias)"} /></Label>
                       <Input 
                         type="number"
                         min="1"
@@ -1121,16 +1140,16 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                         placeholder="Ex: 30"
                       />
                       <p className="text-xs text-muted-foreground">
-                        {prazoDias} {prazoDias === 1 ? 'dia' : 'dias'} a partir da emissão
+                        {prazoDias} {prazoDias === 1 ? companyUiText("dia") : companyUiText("dias")}  <CompanyText text={"a partir da emissão"} />
                       </p>
                     </div>
                     <div className="space-y-2">
-                      <Label>Data Esperada</Label>
+                      <Label><CompanyText text={"Data Esperada"} /></Label>
                       <Popover>
                         <PopoverTrigger asChild>
                           <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !lancamentoForm.dataEsperada && "text-muted-foreground")}>
                             <CalendarIcon className="mr-2 h-4 w-4" />
-                            {lancamentoForm.dataEsperada ? format(lancamentoForm.dataEsperada, "dd/MM/yyyy") : "Selecionar data"}
+                            {lancamentoForm.dataEsperada ? format(lancamentoForm.dataEsperada, "dd/MM/yyyy") : companyUiText("Selecionar data")}
                           </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0">
@@ -1149,7 +1168,7 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
               </div>
 
               <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => setEtapa('nota_fiscal')}>Voltar</Button>
+                <Button variant="outline" onClick={() => setEtapa('nota_fiscal')}><CompanyText text={"Voltar"} /></Button>
                 <Button 
                   onClick={handleFinalizarLancamento} 
                   disabled={uploading}
@@ -1158,7 +1177,8 @@ III - Faturamento ${dadosAprovacao.prazoPagamento}.`;
                   {uploading ? (
                     <>
                       <Upload className="h-4 w-4 mr-2 animate-spin" />
-                      Finalizando...
+                      
+                      <CompanyText text={"Finalizando..."} />
                     </>
                   ) : (
                     "Finalizar Lançamento"

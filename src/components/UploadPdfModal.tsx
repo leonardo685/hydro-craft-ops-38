@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -32,16 +33,16 @@ export function UploadPdfModal({
     if (file) {
       if (file.type !== 'application/pdf') {
         toast({
-          title: "Arquivo inválido",
-          description: "Por favor, selecione apenas arquivos PDF",
+          title: companyUiText("Arquivo inválido"),
+          description: companyUiText("Por favor, selecione apenas arquivos PDF"),
           variant: "destructive",
         });
         return;
       }
       if (file.size > 10 * 1024 * 1024) { // 10MB limit
         toast({
-          title: "Arquivo muito grande",
-          description: "O arquivo deve ter no máximo 10MB",
+          title: companyUiText("Arquivo muito grande"),
+          description: companyUiText("O arquivo deve ter no máximo 10MB"),
           variant: "destructive",
         });
         return;
@@ -53,8 +54,8 @@ export function UploadPdfModal({
   const handleUpload = async () => {
     if (!arquivo) {
       toast({
-        title: "Erro",
-        description: "Selecione um arquivo PDF",
+        title: companyUiText("Erro"),
+        description: companyUiText("Selecione um arquivo PDF"),
         variant: "destructive",
       });
       return;
@@ -62,8 +63,8 @@ export function UploadPdfModal({
 
     if (tipoUpload === 'nota_retorno' && !numeroNotaRetorno.trim()) {
       toast({
-        title: "Erro",
-        description: "Informe o número da nota de retorno",
+        title: companyUiText("Erro"),
+        description: companyUiText("Informe o número da nota de retorno"),
         variant: "destructive",
       });
       return;
@@ -118,8 +119,8 @@ export function UploadPdfModal({
       }
 
       toast({
-        title: "Upload concluído",
-        description: "PDF anexado com sucesso!",
+        title: companyUiText("Upload concluído"),
+        description: companyUiText("PDF anexado com sucesso!"),
       });
 
       onUploadComplete();
@@ -129,8 +130,8 @@ export function UploadPdfModal({
     } catch (error) {
       console.error('Erro no upload:', error);
       toast({
-        title: "Erro no upload",
-        description: "Erro ao anexar o PDF. Tente novamente.",
+        title: companyUiText("Erro no upload"),
+        description: companyUiText("Erro ao anexar o PDF. Tente novamente."),
         variant: "destructive",
       });
     } finally {
@@ -165,7 +166,8 @@ export function UploadPdfModal({
               <div>
                 <p className="text-sm font-medium">{getDescricao()}</p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Arquivo deve ser PDF, máximo 10MB
+                  
+                  <CompanyText text={"Arquivo deve ser PDF, máximo 10MB"} />
                 </p>
               </div>
             </div>
@@ -173,7 +175,7 @@ export function UploadPdfModal({
 
           {tipoUpload === 'nota_retorno' && (
             <div className="space-y-2">
-              <Label htmlFor="numeroNotaRetorno">Número da Nota de Retorno *</Label>
+              <Label htmlFor="numeroNotaRetorno"><CompanyText text={"Número da Nota de Retorno *"} /></Label>
               <Input
                 id="numeroNotaRetorno"
                 value={numeroNotaRetorno}
@@ -184,7 +186,7 @@ export function UploadPdfModal({
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="arquivo">Selecione o arquivo PDF</Label>
+            <Label htmlFor="arquivo"><CompanyText text={"Selecione o arquivo PDF"} /></Label>
             <Input
               id="arquivo"
               type="file"
@@ -210,14 +212,15 @@ export function UploadPdfModal({
               className="flex-1"
               disabled={uploading}
             >
-              Cancelar
+              
+              <CompanyText text={"Cancelar"} />
             </Button>
             <Button 
               onClick={handleUpload} 
               className="flex-1 bg-gradient-primary"
               disabled={!arquivo || uploading}
             >
-              {uploading ? "Enviando..." : "Anexar PDF"}
+              {uploading ? companyUiText("Enviando...") : companyUiText("Anexar PDF")}
             </Button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { FollowUpDialog } from "@/components/followup/FollowUpDialog";
 import { MessageSquareText } from "lucide-react";
 import { supportsFollowUp } from "@/lib/company-features";
@@ -454,14 +455,14 @@ export default function Recebimentos() {
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">{t('common.client')}</label>
               <Input
-                placeholder="Nome do cliente"
+                placeholder={companyUiText("Nome do cliente")}
                 value={filtroCliente}
                 onChange={(e) => setFiltroCliente(e.target.value)}
                 className="w-full"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Nº da Ordem</label>
+              <label className="text-sm font-medium text-foreground"><CompanyText text={"Nº da Ordem"} /></label>
               <Input
                 placeholder="Ex: 0065/25"
                 value={filtroNotaEntrada}
@@ -473,7 +474,7 @@ export default function Recebimentos() {
           
           {fiscalBilling && <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Nota Fiscal</label>
+              <label className="text-sm font-medium text-foreground"><CompanyText text={"Nota Fiscal"} /></label>
               <Input
                 placeholder="Ex: NF-001234"
                 value={filtroNotaFiscal}
@@ -588,7 +589,7 @@ export default function Recebimentos() {
                                 size="sm"
                                 onClick={() => setVincularNFeModal({ recebimentoId: item.id, numeroOrdem: item.numero_ordem })}
                                 className="h-8"
-                                title="Vincular Nota Fiscal"
+                                title={companyUiText("Vincular Nota Fiscal")}
                               >
                                 <Link2 className="h-4 w-4" />
                               </Button>
@@ -620,11 +621,11 @@ export default function Recebimentos() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[150px]">Nº da Ordem</TableHead>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead className="w-[150px]">Data de Entrada</TableHead>
-                    {fiscalBilling && <TableHead className="w-[150px]">Data NF Retorno</TableHead>}
-                    <TableHead className="w-[140px]">Ações</TableHead>
+                    <TableHead className="w-[150px]"><CompanyText text={"Nº da Ordem"} /></TableHead>
+                    <TableHead><CompanyText text={"Cliente"} /></TableHead>
+                    <TableHead className="w-[150px]"><CompanyText text={"Data de Entrada"} /></TableHead>
+                    {fiscalBilling && <TableHead className="w-[150px]"><CompanyText text={"Data NF Retorno"} /></TableHead>}
+                    <TableHead className="w-[140px]"><CompanyText text={"Ações"} /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -651,7 +652,7 @@ export default function Recebimentos() {
                               {new Date(item.data_nota_retorno).toLocaleDateString('pt-BR')}
                             </span>
                           ) : (
-                            <Badge variant="outline">Pendente</Badge>
+                            <Badge variant="outline"><CompanyText text={"Pendente"} /></Badge>
                           )}
                         </TableCell>}
                         <TableCell>
@@ -680,7 +681,8 @@ export default function Recebimentos() {
                                 })}
                               >
                                 <Send className="h-4 w-4 mr-2" />
-                                Enviar QR ao cliente
+                                
+                                <CompanyText text={"Enviar QR ao cliente"} />
                               </DropdownMenuItem>
                               
 
@@ -712,14 +714,15 @@ export default function Recebimentos() {
                                   } catch (error) {
                                     console.error('Erro ao baixar nota de retorno:', error);
                                     toast({
-                                      title: 'Erro',
-                                      description: 'Não foi possível baixar a nota de retorno',
+                                      title: companyUiText("Erro"),
+                                      description: companyUiText("Não foi possível baixar a nota de retorno"),
                                       variant: 'destructive'
                                     });
                                   }
                                 }}>
                                   <FileText className="h-4 w-4 mr-2" />
-                                  NF Retorno
+                                  
+                                  <CompanyText text={"NF Retorno"} />
                                 </DropdownMenuItem>
                               )}
                               
@@ -750,14 +753,15 @@ export default function Recebimentos() {
                                   } catch (error) {
                                     console.error('Erro ao baixar nota fiscal:', error);
                                     toast({
-                                      title: 'Erro',
-                                      description: 'Não foi possível baixar a nota fiscal',
+                                      title: companyUiText("Erro"),
+                                      description: companyUiText("Não foi possível baixar a nota fiscal"),
                                       variant: 'destructive'
                                     });
                                   }
                                 }}>
                                   <FileCheck className="h-4 w-4 mr-2" />
-                                  NF Faturamento
+                                  
+                                  <CompanyText text={"NF Faturamento"} />
                                 </DropdownMenuItem>
                               )}
                             </DropdownMenuContent>
@@ -776,12 +780,12 @@ export default function Recebimentos() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[150px]">Nº Nota Fiscal</TableHead>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead className="w-[150px]">Data de Entrada</TableHead>
-                    <TableHead className="w-[100px]">Itens</TableHead>
+                    <TableHead className="w-[150px]"><CompanyText text={"Nº Nota Fiscal"} /></TableHead>
+                    <TableHead><CompanyText text={"Cliente"} /></TableHead>
+                    <TableHead className="w-[150px]"><CompanyText text={"Data de Entrada"} /></TableHead>
+                    <TableHead className="w-[100px]"><CompanyText text={"Itens"} /></TableHead>
                     <TableHead className="w-[140px]">Status</TableHead>
-                    <TableHead className="w-[140px]">Ações</TableHead>
+                    <TableHead className="w-[140px]"><CompanyText text={"Ações"} /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -811,7 +815,8 @@ export default function Recebimentos() {
                             if (!hasRecebimentos) {
                               return (
                                 <span className="inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ring-1 ring-inset bg-purple-50 text-purple-700 ring-purple-600/20">
-                                  Aguardando Ordem
+                                  
+                                  <CompanyText text={"Aguardando Ordem"} />
                                 </span>
                               );
                             }
@@ -871,7 +876,7 @@ export default function Recebimentos() {
                               ...nota 
                             })}
                             className="h-8"
-                            title="Criar nova ordem"
+                            title={companyUiText("Criar nova ordem")}
                           >
                             <Plus className="h-4 w-4" />
                           </Button>
@@ -883,7 +888,7 @@ export default function Recebimentos() {
                               ...nota 
                             })}
                             className="h-8"
-                            title="Visualizar itens"
+                            title={companyUiText("Visualizar itens")}
                           >
                             <FileText className="h-4 w-4" />
                           </Button>
@@ -922,7 +927,7 @@ export default function Recebimentos() {
                                 setPreviewDanfe(dadosNFe);
                               }}
                               className="h-8"
-                              title="Visualizar DANFE"
+                              title={companyUiText("Visualizar DANFE")}
                             >
                               <Printer className="h-4 w-4" />
                             </Button>
@@ -957,14 +962,16 @@ export default function Recebimentos() {
         <AlertDialog open={fiscalBilling && avisoNovaNotaFiscal} onOpenChange={setAvisoNovaNotaFiscal}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Funcionalidade em Desenvolvimento</AlertDialogTitle>
+              <AlertDialogTitle><CompanyText text={"Funcionalidade em Desenvolvimento"} /></AlertDialogTitle>
               <AlertDialogDescription>
-                Esta funcionalidade está em desenvolvimento. Por favor, utilize o botão "Novo Recebimento" para cadastrar equipamentos.
+                
+                <CompanyText text={"Esta funcionalidade está em desenvolvimento. Por favor, utilize o botão \"Novo Recebimento\" para cadastrar equipamentos."} />
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogAction onClick={() => setAvisoNovaNotaFiscal(false)}>
-                Entendi
+                
+                <CompanyText text={"Entendi"} />
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -989,12 +996,12 @@ export default function Recebimentos() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
-                {notaFiscalSelecionada?.tipo === 'agrupada' ? 'Itens do Recebimento' : 'Detalhes da Nota Fiscal'}
+                {notaFiscalSelecionada?.tipo === 'agrupada' ? companyUiText("Itens do Recebimento") : companyUiText("Detalhes da Nota Fiscal")}
               </DialogTitle>
               <DialogDescription>
                 {notaFiscalSelecionada?.tipo === 'agrupada' 
-                  ? 'Equipamentos recebidos nesta nota fiscal'
-                  : 'Informações completas da nota fiscal eletrônica'}
+                  ? companyUiText("Equipamentos recebidos nesta nota fiscal")
+                  : companyUiText("Informações completas da nota fiscal eletrônica")}
               </DialogDescription>
             </DialogHeader>
             
@@ -1002,34 +1009,34 @@ export default function Recebimentos() {
               <div className="space-y-6">
                 <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg">
                   <div>
-                    <span className="text-sm text-muted-foreground">Nº Nota Fiscal</span>
+                    <span className="text-sm text-muted-foreground"><CompanyText text={"Nº Nota Fiscal"} /></span>
                     <p className="font-medium">{notaFiscalSelecionada.numero_nota}</p>
                   </div>
                   <div>
-                    <span className="text-sm text-muted-foreground">Cliente</span>
+                    <span className="text-sm text-muted-foreground"><CompanyText text={"Cliente"} /></span>
                     <p className="font-medium">{notaFiscalSelecionada.cliente_nome}</p>
                   </div>
                   <div>
-                    <span className="text-sm text-muted-foreground">Data de Entrada</span>
+                    <span className="text-sm text-muted-foreground"><CompanyText text={"Data de Entrada"} /></span>
                     <p className="font-medium">
                       {new Date(notaFiscalSelecionada.data_entrada).toLocaleDateString('pt-BR')}
                     </p>
                   </div>
                   <div>
-                    <span className="text-sm text-muted-foreground">Quantidade de Itens</span>
+                    <span className="text-sm text-muted-foreground"><CompanyText text={"Quantidade de Itens"} /></span>
                     <p className="font-medium">{notaFiscalSelecionada.quantidade_itens}</p>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="font-semibold mb-3">Equipamentos Recebidos</h3>
+                  <h3 className="font-semibold mb-3"><CompanyText text={"Equipamentos Recebidos"} /></h3>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Nº Ordem</TableHead>
-                        <TableHead>Tipo de Equipamento</TableHead>
-                        <TableHead>Nº Série</TableHead>
-                        <TableHead>Data de Entrada</TableHead>
+                        <TableHead><CompanyText text={"Nº Ordem"} /></TableHead>
+                        <TableHead><CompanyText text={"Tipo de Equipamento"} /></TableHead>
+                        <TableHead><CompanyText text={"Nº Série"} /></TableHead>
+                        <TableHead><CompanyText text={"Data de Entrada"} /></TableHead>
                         <TableHead>Status</TableHead>
                       </TableRow>
                     </TableHeader>
@@ -1057,18 +1064,18 @@ export default function Recebimentos() {
               <div className="space-y-6">
                 {/* Informações Gerais */}
                 <div className="bg-gradient-secondary p-4 rounded-lg">
-                  <h3 className="font-semibold text-lg mb-3">Informações Gerais</h3>
+                  <h3 className="font-semibold text-lg mb-3"><CompanyText text={"Informações Gerais"} /></h3>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Número da Nota</p>
+                      <p className="text-sm text-muted-foreground"><CompanyText text={"Número da Nota"} /></p>
                       <p className="font-semibold text-primary">NF-{notaFiscalSelecionada.numero}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Série</p>
+                      <p className="text-sm text-muted-foreground"><CompanyText text={"Série"} /></p>
                       <p className="font-semibold">{notaFiscalSelecionada.serie}</p>
                     </div>
                     <div>
-                      <p className="text-sm text-muted-foreground">Data de Emissão</p>
+                      <p className="text-sm text-muted-foreground"><CompanyText text={"Data de Emissão"} /></p>
                       <p className="font-semibold">
                         {new Date(notaFiscalSelecionada.dataEmissao).toLocaleDateString('pt-BR')}
                       </p>
@@ -1084,10 +1091,10 @@ export default function Recebimentos() {
 
                 {/* Informações do Cliente */}
                 <div className="bg-card p-4 rounded-lg border">
-                  <h3 className="font-semibold text-lg mb-3">Cliente</h3>
+                  <h3 className="font-semibold text-lg mb-3"><CompanyText text={"Cliente"} /></h3>
                   <div className="grid md:grid-cols-2 gap-4">
                     <div>
-                      <p className="text-sm text-muted-foreground">Nome/Razão Social</p>
+                      <p className="text-sm text-muted-foreground"><CompanyText text={"Nome/Razão Social"} /></p>
                       <p className="font-semibold text-red-500">{notaFiscalSelecionada.cliente}</p>
                     </div>
                     <div>
@@ -1100,7 +1107,7 @@ export default function Recebimentos() {
                 {/* Chave de Acesso */}
                 {notaFiscalSelecionada.chaveAcesso && (
                   <div className="bg-muted/30 p-4 rounded-lg">
-                    <h3 className="font-semibold text-lg mb-3">Chave de Acesso</h3>
+                    <h3 className="font-semibold text-lg mb-3"><CompanyText text={"Chave de Acesso"} /></h3>
                     <p className="font-mono text-sm break-all bg-background p-2 rounded border">
                       {notaFiscalSelecionada.chaveAcesso}
                     </p>
@@ -1110,17 +1117,17 @@ export default function Recebimentos() {
                 {/* Itens da Nota Fiscal */}
                 {notaFiscalSelecionada.itens && notaFiscalSelecionada.itens.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-semibold text-lg">Itens da Nota Fiscal</h3>
+                    <h3 className="font-semibold text-lg"><CompanyText text={"Itens da Nota Fiscal"} /></h3>
                     <div className="border rounded-lg overflow-hidden">
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead className="w-[120px]">Código</TableHead>
-                            <TableHead>Descrição</TableHead>
+                            <TableHead className="w-[120px]"><CompanyText text={"Código"} /></TableHead>
+                            <TableHead><CompanyText text={"Descrição"} /></TableHead>
                             <TableHead className="w-[100px]">NCM</TableHead>
-                            <TableHead className="w-[80px]">Qtd</TableHead>
-                            <TableHead className="w-[100px]">Valor Unit.</TableHead>
-                            <TableHead className="w-[100px]">Valor Total</TableHead>
+                            <TableHead className="w-[80px]"><CompanyText text={"Qtd"} /></TableHead>
+                            <TableHead className="w-[100px]"><CompanyText text={"Valor Unit."} /></TableHead>
+                            <TableHead className="w-[100px]"><CompanyText text={"Valor Total"} /></TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1151,7 +1158,7 @@ export default function Recebimentos() {
                     {/* Total da Nota */}
                     <div className="bg-gradient-primary/10 p-4 rounded-lg">
                       <div className="flex justify-between items-center">
-                        <span className="font-semibold">Total Geral da Nota:</span>
+                        <span className="font-semibold"><CompanyText text={"Total Geral da Nota:"} /></span>
                         <span className="text-xl font-bold text-primary">
                           $ {notaFiscalSelecionada.itens
                             .reduce((total: number, item: any) => total + (item.valor_total || item.valorTotal || 0), 0)
@@ -1168,7 +1175,8 @@ export default function Recebimentos() {
                     onClick={() => setNotaFiscalSelecionada(null)}
                     className="flex-1"
                   >
-                    Fechar
+                    
+                    <CompanyText text={"Fechar"} />
                   </Button>
                 </div>
               </div>

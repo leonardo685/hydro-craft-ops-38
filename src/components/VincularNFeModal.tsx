@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -146,8 +147,8 @@ export function VincularNFeModal({ open, onClose, recebimentoId, numeroOrdem, on
       if (updateError) throw updateError;
 
       toast({
-        title: "NFe vinculada",
-        description: `Nota fiscal ${dadosNFe.numero} vinculada à ordem ${numeroOrdem}`,
+        title: companyUiText("NFe vinculada"),
+        description: companyUiFormat("Nota fiscal {{0}} vinculada à ordem {{1}}", [dadosNFe.numero, numeroOrdem]),
       });
 
       onSuccess();
@@ -155,8 +156,8 @@ export function VincularNFeModal({ open, onClose, recebimentoId, numeroOrdem, on
     } catch (error) {
       console.error("Erro ao vincular NFe:", error);
       toast({
-        title: "Erro",
-        description: "Erro ao vincular nota fiscal",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao vincular nota fiscal"),
         variant: "destructive",
       });
     } finally {
@@ -178,20 +179,22 @@ export function VincularNFeModal({ open, onClose, recebimentoId, numeroOrdem, on
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5 text-primary" />
-            Vincular Nota Fiscal
+            
+            <CompanyText text={"Vincular Nota Fiscal"} />
           </DialogTitle>
           <DialogDescription>
-            Vincule uma nota fiscal à ordem <strong>{numeroOrdem}</strong> informando a chave de acesso (44 dígitos).
+            
+            <CompanyText text={"Vincule uma nota fiscal à ordem"} /> <strong>{numeroOrdem}</strong>  <CompanyText text={"informando a chave de acesso (44 dígitos)."} />
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           {/* Input da chave */}
           <div className="space-y-2">
-            <Label>Chave de Acesso NFe</Label>
+            <Label><CompanyText text={"Chave de Acesso NFe"} /></Label>
             <div className="flex gap-2">
               <Input
-                placeholder="Informe os 44 dígitos da chave de acesso"
+                placeholder={companyUiText("Informe os 44 dígitos da chave de acesso")}
                 value={chaveAcesso}
                 onChange={(e) => {
                   setChaveAcesso(e.target.value);
@@ -220,24 +223,24 @@ export function VincularNFeModal({ open, onClose, recebimentoId, numeroOrdem, on
             <div className="space-y-4">
               <div className="p-4 bg-muted/50 rounded-lg space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-sm text-muted-foreground">Nota Fiscal</span>
+                  <span className="text-sm text-muted-foreground"><CompanyText text={"Nota Fiscal"} /></span>
                   <span className="font-semibold">{dadosNFe.numero}</span>
                 </div>
                 {dadosNFe.nomeEmitente && (
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Emitente</span>
+                    <span className="text-sm text-muted-foreground"><CompanyText text={"Emitente"} /></span>
                     <span className="text-sm font-medium">{dadosNFe.nomeEmitente}</span>
                   </div>
                 )}
                 {dadosNFe.clienteNome && (
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Destinatário</span>
+                    <span className="text-sm text-muted-foreground"><CompanyText text={"Destinatário"} /></span>
                     <span className="text-sm font-medium">{dadosNFe.clienteNome}</span>
                   </div>
                 )}
                 {dadosNFe.valorTotal && (
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Valor Total</span>
+                    <span className="text-sm text-muted-foreground"><CompanyText text={"Valor Total"} /></span>
                     <span className="font-semibold">
                       {dadosNFe.valorTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                     </span>
@@ -248,7 +251,7 @@ export function VincularNFeModal({ open, onClose, recebimentoId, numeroOrdem, on
               {/* Seleção de item */}
               {dadosNFe.itens && dadosNFe.itens.length > 0 && (
                 <div className="space-y-2">
-                  <Label>Selecione o item correspondente a esta ordem:</Label>
+                  <Label><CompanyText text={"Selecione o item correspondente a esta ordem:"} /></Label>
                   <RadioGroup
                     value={String(itemSelecionado)}
                     onValueChange={(v) => setItemSelecionado(Number(v))}
@@ -266,7 +269,8 @@ export function VincularNFeModal({ open, onClose, recebimentoId, numeroOrdem, on
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{item.descricao}</p>
                           <p className="text-xs text-muted-foreground">
-                            Cód: {item.codigo} | Valor: {item.valorUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                            
+                            <CompanyText text={"Cód:"} /> {item.codigo}  <CompanyText text={"| Valor:"} /> {item.valorUnitario.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                           </p>
                         </div>
                       </div>
@@ -282,7 +286,8 @@ export function VincularNFeModal({ open, onClose, recebimentoId, numeroOrdem, on
                 ) : (
                   <Check className="h-4 w-4 mr-2" />
                 )}
-                Vincular Nota Fiscal
+                
+                <CompanyText text={"Vincular Nota Fiscal"} />
               </Button>
             </div>
           )}

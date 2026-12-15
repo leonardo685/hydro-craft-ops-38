@@ -1,3 +1,4 @@
+import { companyUiText } from "@/components/CompanyText";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Badge } from "@/components/ui/badge";
@@ -66,19 +67,19 @@ export function FailureReasonChart() {
       <CardHeader className="items-center pb-4">
         <CardTitle className="flex items-center gap-2">
           <AlertTriangle className="h-5 w-5 text-warning" />
-          {language === 'pt-BR' ? 'Motivos de Falha' : 'Failure Reasons'}
+          {language === 'pt-BR' ? companyUiText("Motivos de Falha") : 'Failure Reasons'}
           {hasData && (
             <Badge
               variant="outline"
               className="text-primary bg-primary/10 border-none ml-2"
             >
-              <span>{totalOrdens} {language === 'pt-BR' ? 'ordens' : 'orders'}</span>
+              <span>{totalOrdens} {language === 'pt-BR' ? companyUiText("ordens") : 'orders'}</span>
             </Badge>
           )}
         </CardTitle>
         <CardDescription>
           {language === 'pt-BR' 
-            ? 'Distribuição dos motivos de falha mais comuns' 
+            ? companyUiText("Distribuição dos motivos de falha mais comuns") 
             : 'Distribution of the most common failure reasons'}
         </CardDescription>
       </CardHeader>
@@ -92,7 +93,7 @@ export function FailureReasonChart() {
             <AlertTriangle className="h-12 w-12 mb-2 opacity-50" />
             <p className="text-sm">
               {language === 'pt-BR' 
-                ? 'Nenhum dado de falha registrado' 
+                ? companyUiText("Nenhum dado de falha registrado") 
                 : 'No failure data recorded'}
             </p>
           </div>

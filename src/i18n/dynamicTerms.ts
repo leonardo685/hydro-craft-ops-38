@@ -278,6 +278,14 @@ export function translateTerm(text: string | null | undefined, language: Languag
   if (language === "pt-BR") return text;
 
   const target: "en" | "es" = language === "es" ? "es" : "en";
+  // English articles/prepositions (A, No, As) are also Portuguese dictionary
+  // entries. Do not corrupt already-English text after automatic translation.
+  const plainInput = deaccent(text);
+  const hasTechnicalPortuguese = COMPILED.some(({ term, tr, regex }) =>
+    term.length >= 3 && deaccent(term).toLowerCase() !== deaccent(tr[target]).toLowerCase()
+      && new RegExp(regex.source, regex.flags).test(plainInput),
+  );
+  if (!hasTechnicalPortuguese) return text;
   let result = text;
 
   for (const { tr, regex } of COMPILED) {

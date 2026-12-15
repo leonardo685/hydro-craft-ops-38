@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState, useMemo } from "react";
 import {
   Dialog,
@@ -62,7 +63,7 @@ export function SolverLancamentosModal({
     // Converter para centavos (inteiros) para evitar erros de ponto flutuante
     const valorNumerico = Math.round(parseFloat(valorAlvo.replace(",", ".")) * 100);
     if (isNaN(valorNumerico) || valorNumerico <= 0) {
-      toast.error("Digite um valor válido maior que zero");
+      toast.error(companyUiText("Digite um valor válido maior que zero"));
       return;
     }
 
@@ -143,9 +144,9 @@ export function SolverLancamentosModal({
       setBuscando(false);
 
       if (resultados.length === 0) {
-        toast.info("Nenhuma combinação encontrada para este valor");
+        toast.info(companyUiText("Nenhuma combinação encontrada para este valor"));
       } else {
-        toast.success(`${resultados.length} combinação(ões) encontrada(s)`);
+        toast.success(companyUiFormat("{{0}} combinação(ões) encontrada(s)", [resultados.length]));
         // Selecionar automaticamente a primeira combinação
         setCombinacaoSelecionada(0);
         setItensSelecionados(new Set(resultados[0].lancamentos.map((l) => l.id)));
@@ -180,14 +181,14 @@ export function SolverLancamentosModal({
 
   const handleMarcarComoPago = async () => {
     if (itensSelecionados.size === 0) {
-      toast.error("Selecione pelo menos um lançamento");
+      toast.error(companyUiText("Selecione pelo menos um lançamento"));
       return;
     }
 
     setSalvando(true);
     try {
       await onMarcarComoPago(Array.from(itensSelecionados), new Date());
-      toast.success(`${itensSelecionados.size} lançamento(s) marcado(s) como pago(s)`);
+      toast.success(companyUiFormat("{{0}} lançamento(s) marcado(s) como pago(s)", [itensSelecionados.size]));
       onOpenChange(false);
       // Reset
       setValorAlvo("");
@@ -196,7 +197,7 @@ export function SolverLancamentosModal({
       setItensSelecionados(new Set());
     } catch (error) {
       console.error("Erro ao marcar como pago:", error);
-      toast.error("Erro ao marcar lançamentos como pagos");
+      toast.error(companyUiText("Erro ao marcar lançamentos como pagos"));
     } finally {
       setSalvando(false);
     }
@@ -227,10 +228,12 @@ export function SolverLancamentosModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Calculator className="h-5 w-5" />
-            Solver - Identificar Lançamentos
+            
+            <CompanyText text={"Solver - Identificar Lançamentos"} />
           </DialogTitle>
           <DialogDescription>
-            Encontre a combinação de lançamentos que totaliza um valor específico
+            
+            <CompanyText text={"Encontre a combinação de lançamentos que totaliza um valor específico"} />
           </DialogDescription>
         </DialogHeader>
 
@@ -238,20 +241,20 @@ export function SolverLancamentosModal({
           {/* Filtros de busca */}
           <div className="flex gap-4 items-end">
             <div className="space-y-2">
-              <Label>Tipo</Label>
+              <Label><CompanyText text={"Tipo"} /></Label>
               <Select value={tipo} onValueChange={(v) => setTipo(v as "entrada" | "saida")}>
                 <SelectTrigger className="w-[140px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="entrada">Entrada</SelectItem>
-                  <SelectItem value="saida">Saída</SelectItem>
+                  <SelectItem value="entrada"><CompanyText text={"Entrada"} /></SelectItem>
+                  <SelectItem value="saida"><CompanyText text={"Saída"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-2 flex-1">
-              <Label>Valor Alvo</Label>
+              <Label><CompanyText text={"Valor Alvo"} /></Label>
               <Input
                 placeholder="Ex: 15000,00"
                 value={valorAlvo}
@@ -266,20 +269,21 @@ export function SolverLancamentosModal({
               ) : (
                 <Search className="h-4 w-4 mr-2" />
               )}
-              Buscar
+              
+              <CompanyText text={"Buscar"} />
             </Button>
           </div>
 
           {/* Info de lançamentos disponíveis */}
           <div className="text-sm text-muted-foreground">
-            {lancamentosPendentes.length} lançamento(s) pendente(s) de{" "}
-            {tipo === "entrada" ? "entrada" : "saída"} disponíveis para busca
+            {lancamentosPendentes.length}  <CompanyText text={"lançamento(s) pendente(s) de"} />{" "}
+            {tipo === "entrada" ? companyUiText("entrada") : companyUiText("saída")}  <CompanyText text={"disponíveis para busca"} />
           </div>
 
           {/* Seletor de combinações */}
           {combinacoes.length > 1 && (
             <div className="flex gap-2 flex-wrap">
-              <Label className="w-full">Combinações encontradas:</Label>
+              <Label className="w-full"><CompanyText text={"Combinações encontradas:"} /></Label>
               {combinacoes.map((combo, index) => (
                 <Button
                   key={index}
@@ -287,7 +291,7 @@ export function SolverLancamentosModal({
                   size="sm"
                   onClick={() => handleSelecionarCombinacao(index)}
                 >
-                  {combo.lancamentos.length} lançamento(s) = {formatCurrency(combo.total)}
+                  {combo.lancamentos.length}  <CompanyText text={"lançamento(s) ="} /> {formatCurrency(combo.total)}
                 </Button>
               ))}
             </div>
@@ -318,10 +322,10 @@ export function SolverLancamentosModal({
                         }}
                       />
                     </TableHead>
-                    <TableHead>Descrição</TableHead>
-                    <TableHead>Fornecedor/Cliente</TableHead>
-                    <TableHead className="text-right">Valor</TableHead>
-                    <TableHead>Data Esperada</TableHead>
+                    <TableHead><CompanyText text={"Descrição"} /></TableHead>
+                    <TableHead><CompanyText text={"Fornecedor/Cliente"} /></TableHead>
+                    <TableHead className="text-right"><CompanyText text={"Valor"} /></TableHead>
+                    <TableHead><CompanyText text={"Data Esperada"} /></TableHead>
                     <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -359,11 +363,11 @@ export function SolverLancamentosModal({
           {itensSelecionados.size > 0 && (
             <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
               <div>
-                <span className="text-sm text-muted-foreground">Total Selecionado:</span>
+                <span className="text-sm text-muted-foreground"><CompanyText text={"Total Selecionado:"} /></span>
                 <span className="ml-2 text-lg font-bold">{formatCurrency(totalSelecionado)}</span>
               </div>
               <span className="text-sm text-muted-foreground">
-                {itensSelecionados.size} lançamento(s) selecionado(s)
+                {itensSelecionados.size}  <CompanyText text={"lançamento(s) selecionado(s)"} />
               </span>
             </div>
           )}
@@ -372,7 +376,8 @@ export function SolverLancamentosModal({
         {/* Footer */}
         <div className="flex justify-end gap-2 pt-4 border-t">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            
+            <CompanyText text={"Cancelar"} />
           </Button>
           <Button
             onClick={handleMarcarComoPago}
@@ -383,7 +388,8 @@ export function SolverLancamentosModal({
             ) : (
               <Check className="h-4 w-4 mr-2" />
             )}
-            Marcar Selecionados como Pagos
+            
+            <CompanyText text={"Marcar Selecionados como Pagos"} />
           </Button>
         </div>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -157,7 +158,7 @@ export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
   // ─── Enviar arquivos para gravação laser via webhook ───
   const handleSendToLaser = async () => {
     if (!GRAVACAO_WEBHOOK_URL) {
-      toast.error('URL do webhook de gravação não configurada (VITE_N8N_GRAVACAO_WEBHOOK_URL)');
+      toast.error(companyUiText("URL do webhook de gravação não configurada (VITE_N8N_GRAVACAO_WEBHOOK_URL)"));
       return;
     }
 
@@ -170,11 +171,11 @@ export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
       ]);
 
       if (!pngBlob) {
-        toast.error('Erro ao gerar arquivo PNG da etiqueta');
+        toast.error(companyUiText("Erro ao gerar arquivo PNG da etiqueta"));
         return;
       }
       if (!dxfBlob) {
-        toast.error('Erro ao gerar arquivo DXF da etiqueta');
+        toast.error(companyUiText("Erro ao gerar arquivo DXF da etiqueta"));
         return;
       }
 
@@ -191,7 +192,7 @@ export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
       });
 
       if (response.ok) {
-        toast.success('Etiqueta enviada para gravação com sucesso!');
+        toast.success(companyUiText("Etiqueta enviada para gravação com sucesso!"));
       } else {
         throw new Error(`Erro ${response.status}: ${response.statusText}`);
       }
@@ -296,7 +297,7 @@ export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
   const handleDownload = async () => {
     const blob = await generatePNGBlob();
     if (!blob) {
-      toast.error('Erro ao gerar PNG da etiqueta');
+      toast.error(companyUiText("Erro ao gerar PNG da etiqueta"));
       return;
     }
     const link = document.createElement('a');
@@ -365,7 +366,7 @@ export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Etiqueta do Equipamento</DialogTitle>
+          <DialogTitle><CompanyText text={"Etiqueta do Equipamento"} /></DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4">
@@ -393,16 +394,17 @@ export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
 
           {/* Informações do equipamento */}
           <div className="space-y-2 text-sm">
-            <div><strong>Cliente:</strong> {equipment.cliente}</div>
-            <div><strong>Data de Entrada:</strong> {equipment.dataEntrada}</div>
-            <div><strong>Status:</strong> Aguardando Análise</div>
+            <div><strong><CompanyText text={"Cliente:"} /></strong> {equipment.cliente}</div>
+            <div><strong><CompanyText text={"Data de Entrada:"} /></strong> {equipment.dataEntrada}</div>
+            <div><strong>Status:</strong>  <CompanyText text={"Aguardando Análise"} /></div>
           </div>
 
           {/* Botões de ação */}
           <div className="flex flex-wrap gap-2 pt-4">
             <Button onClick={handlePrint} className="flex-1">
               <Printer className="h-4 w-4 mr-2" />
-              Imprimir
+              
+              <CompanyText text={"Imprimir"} />
             </Button>
             <Button onClick={handleDownload} variant="outline" className="flex-1">
               <Download className="h-4 w-4 mr-2" />
@@ -419,7 +421,7 @@ export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
               disabled={sendingToLaser || !GRAVACAO_WEBHOOK_URL}
             >
               <Send className="h-4 w-4 mr-2" />
-              {sendingToLaser ? 'Enviando...' : 'Enviar para Gravação'}
+              {sendingToLaser ? companyUiText("Enviando...") : companyUiText("Enviar para Gravação")}
             </Button>
           </div>
         </div>

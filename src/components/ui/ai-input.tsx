@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 "use client"
 
 import React from "react"
@@ -512,8 +513,8 @@ function InputForm({ ref, onSuccess }: { ref: React.Ref<HTMLTextAreaElement>; on
     } catch (error) {
       console.error('Erro ao enviar mensagem:', error)
       toast({
-        title: "Erro",
-        description: "Não foi possível enviar a mensagem. Verifique a URL do webhook.",
+        title: companyUiText("Erro"),
+        description: companyUiText("Não foi possível enviar a mensagem. Verifique a URL do webhook."),
         variant: "destructive",
       })
     } finally {
@@ -531,8 +532,8 @@ function InputForm({ ref, onSuccess }: { ref: React.Ref<HTMLTextAreaElement>; on
 
   const handleMicClick = () => {
     toast({
-      title: "Em desenvolvimento",
-      description: "A funcionalidade de áudio está em desenvolvimento.",
+      title: companyUiText("Em desenvolvimento"),
+      description: companyUiText("A funcionalidade de áudio está em desenvolvimento."),
     })
   }
 
@@ -563,8 +564,8 @@ function InputForm({ ref, onSuccess }: { ref: React.Ref<HTMLTextAreaElement>; on
         if (data?.text && textareaRef.current) {
           textareaRef.current.value = data.text
           toast({
-            title: "Áudio transcrito",
-            description: "Seu áudio foi convertido em texto com sucesso!",
+            title: companyUiText("Áudio transcrito"),
+            description: companyUiText("Seu áudio foi convertido em texto com sucesso!"),
           })
         }
         
@@ -574,8 +575,8 @@ function InputForm({ ref, onSuccess }: { ref: React.Ref<HTMLTextAreaElement>; on
     } catch (error) {
       console.error('Erro na transcrição:', error)
       toast({
-        title: "Erro",
-        description: "Não foi possível transcrever o áudio",
+        title: companyUiText("Erro"),
+        description: companyUiText("Não foi possível transcrever o áudio"),
         variant: "destructive",
       })
       resetRecording()
@@ -602,7 +603,7 @@ function InputForm({ ref, onSuccess }: { ref: React.Ref<HTMLTextAreaElement>; on
               <div className="flex items-center gap-2">
                 <img src={fixzysIcon} alt="FixZys AI" className="h-8 w-8" />
                 <p className="text-foreground flex items-center gap-[6px] select-none font-semibold text-base">
-                  {isRecording ? "Gravando..." : isTranscribing ? "Transcrevendo..." : "FixZys AI"}
+                  {isRecording ? companyUiText("Gravando...") : isTranscribing ? companyUiText("Transcrevendo...") : "FixZys AI"}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -635,7 +636,7 @@ function InputForm({ ref, onSuccess }: { ref: React.Ref<HTMLTextAreaElement>; on
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {messages.length === 0 ? (
                 <div className="flex items-center justify-center h-full text-muted-foreground">
-                  <p>Comece uma conversa...</p>
+                  <p><CompanyText text={"Comece uma conversa..."} /></p>
                 </div>
               ) : (
                 messages.map((msg, idx) => (
@@ -680,7 +681,7 @@ function InputForm({ ref, onSuccess }: { ref: React.Ref<HTMLTextAreaElement>; on
                   }
                   textareaRef.current = node
                 }}
-                placeholder={isTranscribing ? "Transcrevendo áudio..." : "Pergunte-me qualquer coisa..."}
+                placeholder={isTranscribing ? companyUiText("Transcrevendo áudio...") : companyUiText("Pergunte-me qualquer coisa...")}
                 name="message"
                 className="bg-background text-foreground placeholder:text-muted-foreground w-full resize-none rounded-md p-3 outline-0 border border-input focus:border-primary transition-colors text-base min-h-[60px] max-h-[120px]"
                 required

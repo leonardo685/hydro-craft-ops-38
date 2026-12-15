@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -149,8 +150,8 @@ export function PlanejamentoCaixa() {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle>Planejamento de Fluxo de Caixa</CardTitle>
-            <p className="text-sm text-muted-foreground">Busque e visualize movimentações financeiras por período</p>
+            <CardTitle><CompanyText text={"Planejamento de Fluxo de Caixa"} /></CardTitle>
+            <p className="text-sm text-muted-foreground"><CompanyText text={"Busque e visualize movimentações financeiras por período"} /></p>
           </div>
           <Button variant="ghost" size="sm" onClick={() => setPlanejamentoExpanded(!planejamentoExpanded)}>
             {planejamentoExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -161,35 +162,35 @@ export function PlanejamentoCaixa() {
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label>Período Pré-definido</Label>
+              <Label><CompanyText text={"Período Pré-definido"} /></Label>
               <Select value={periodoSelecionado} onValueChange={setPeriodoSelecionado}>
-                <SelectTrigger><SelectValue placeholder="Selecionar período" /></SelectTrigger>
+                <SelectTrigger><SelectValue placeholder={companyUiText("Selecionar período")} /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="personalizado">Personalizado</SelectItem>
-                  <SelectItem value="hoje">Hoje</SelectItem>
-                  <SelectItem value="semana">Esta Semana</SelectItem>
-                  <SelectItem value="mes">Este Mês</SelectItem>
-                  <SelectItem value="trimestre">Este Trimestre</SelectItem>
-                  <SelectItem value="ano">Este Ano</SelectItem>
+                  <SelectItem value="personalizado"><CompanyText text={"Personalizado"} /></SelectItem>
+                  <SelectItem value="hoje"><CompanyText text={"Hoje"} /></SelectItem>
+                  <SelectItem value="semana"><CompanyText text={"Esta Semana"} /></SelectItem>
+                  <SelectItem value="mes"><CompanyText text={"Este Mês"} /></SelectItem>
+                  <SelectItem value="trimestre"><CompanyText text={"Este Trimestre"} /></SelectItem>
+                  <SelectItem value="ano"><CompanyText text={"Este Ano"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Data Inicial</Label>
+              <Label><CompanyText text={"Data Inicial"} /></Label>
               <Input type="date" value={dataInicial} onChange={e => setDataInicial(e.target.value)} disabled={periodoSelecionado !== "" && periodoSelecionado !== "personalizado"} />
             </div>
             <div className="space-y-2">
-              <Label>Data Final</Label>
+              <Label><CompanyText text={"Data Final"} /></Label>
               <Input type="date" value={dataFinal} onChange={e => setDataFinal(e.target.value)} disabled={periodoSelecionado !== "" && periodoSelecionado !== "personalizado"} />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label>Conta Bancária</Label>
+            <Label><CompanyText text={"Conta Bancária"} /></Label>
             <Select value={contaBancariaFiltro} onValueChange={setContaBancariaFiltro}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="todas">Todas as contas</SelectItem>
+                <SelectItem value="todas"><CompanyText text={"Todas as contas"} /></SelectItem>
                 {contasBancarias.map(c => <SelectItem key={c.id} value={c.id}>{c.nome}</SelectItem>)}
               </SelectContent>
             </Select>
@@ -197,7 +198,7 @@ export function PlanejamentoCaixa() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Tipo de Movimentação</Label>
+              <Label><CompanyText text={"Tipo de Movimentação"} /></Label>
               <div className="flex flex-wrap gap-4 p-3 border rounded-md">
                 {[
                   { id: "entrada", label: "Entradas" },
@@ -218,7 +219,7 @@ export function PlanejamentoCaixa() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Situação</Label>
+              <Label><CompanyText text={"Situação"} /></Label>
               <div className="flex flex-wrap gap-4 p-3 border rounded-md">
                 {[
                   { id: "no_prazo", label: "No prazo" },
@@ -241,18 +242,18 @@ export function PlanejamentoCaixa() {
           </div>
 
           {!buscaAtiva ? (
-            <Button onClick={handleBuscarMovimentacoes} className="w-full">Buscar Movimentações</Button>
+            <Button onClick={handleBuscarMovimentacoes} className="w-full"><CompanyText text={"Buscar Movimentações"} /></Button>
           ) : (
-            <Button onClick={limparFiltros} variant="outline" className="w-full">Limpar Filtros</Button>
+            <Button onClick={limparFiltros} variant="outline" className="w-full"><CompanyText text={"Limpar Filtros"} /></Button>
           )}
 
           {buscaAtiva && movimentacoesFiltradas.length > 0 && (
             <div className="space-y-4 mt-6">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">Resultados da Busca</h3>
+                <h3 className="text-lg font-semibold"><CompanyText text={"Resultados da Busca"} /></h3>
                 <div className="flex gap-2">
-                  <Button variant="outline" size="sm"><FileDown className="h-4 w-4 mr-2" />Exportar PDF</Button>
-                  <Button variant="outline" size="sm"><FileDown className="h-4 w-4 mr-2" />Exportar Excel</Button>
+                  <Button variant="outline" size="sm"><FileDown className="h-4 w-4 mr-2" /><CompanyText text={"Exportar PDF"} /></Button>
+                  <Button variant="outline" size="sm"><FileDown className="h-4 w-4 mr-2" /><CompanyText text={"Exportar Excel"} /></Button>
                 </div>
               </div>
 
@@ -261,24 +262,24 @@ export function PlanejamentoCaixa() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="cursor-pointer hover:bg-muted/50 select-none" onClick={() => handleSort("data")}>
-                        <div className="flex items-center gap-1">Data {sortIcon("data")}</div>
+                        <div className="flex items-center gap-1"><CompanyText text={"Data"} /> {sortIcon("data")}</div>
                       </TableHead>
                       <TableHead className="cursor-pointer hover:bg-muted/50 select-none" onClick={() => handleSort("descricao")}>
-                        <div className="flex items-center gap-1">Descrição {sortIcon("descricao")}</div>
+                        <div className="flex items-center gap-1"><CompanyText text={"Descrição"} /> {sortIcon("descricao")}</div>
                       </TableHead>
                       <TableHead className="cursor-pointer hover:bg-muted/50 select-none" onClick={() => handleSort("tipo")}>
-                        <div className="flex items-center gap-1">Tipo {sortIcon("tipo")}</div>
+                        <div className="flex items-center gap-1"><CompanyText text={"Tipo"} /> {sortIcon("tipo")}</div>
                       </TableHead>
                       <TableHead className="cursor-pointer hover:bg-muted/50 select-none" onClick={() => handleSort("categoria")}>
-                        <div className="flex items-center gap-1">Categoria {sortIcon("categoria")}</div>
+                        <div className="flex items-center gap-1"><CompanyText text={"Categoria"} /> {sortIcon("categoria")}</div>
                       </TableHead>
                       <TableHead className="text-right cursor-pointer hover:bg-muted/50 select-none" onClick={() => handleSort("valor")}>
-                        <div className="flex items-center justify-end gap-1">Valor {sortIcon("valor")}</div>
+                        <div className="flex items-center justify-end gap-1"><CompanyText text={"Valor"} /> {sortIcon("valor")}</div>
                       </TableHead>
                       <TableHead className="cursor-pointer hover:bg-muted/50 select-none" onClick={() => handleSort("status")}>
                         <div className="flex items-center gap-1">Status {sortIcon("status")}</div>
                       </TableHead>
-                      <TableHead className="text-center">Ocultar</TableHead>
+                      <TableHead className="text-center"><CompanyText text={"Ocultar"} /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -293,7 +294,7 @@ export function PlanejamentoCaixa() {
                             borderColor: mov.tipo === "receita" ? "hsl(142 76% 36%)" : "hsl(0 84% 60%)",
                           }}>
                             {mov.tipo === "receita" ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
-                            {mov.tipo === "receita" ? "Receita" : "Despesa"}
+                            {mov.tipo === "receita" ? companyUiText("Receita") : companyUiText("Despesa")}
                           </Badge>
                         </TableCell>
                         <TableCell><Badge variant="outline">{mov.categoria}</Badge></TableCell>
@@ -302,11 +303,11 @@ export function PlanejamentoCaixa() {
                         </TableCell>
                         <TableCell>
                           <Badge variant={mov.status === "pago" ? "default" : mov.status === "vencido" ? "destructive" : "outline"}>
-                            {mov.status === "pago" ? "Pago" : mov.status === "vencido" ? "Vencido" : "Pendente"}
+                            {mov.status === "pago" ? companyUiText("Pago") : mov.status === "vencido" ? companyUiText("Vencido") : companyUiText("Pendente")}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-center">
-                          <Checkbox checked={lancamentosOcultosTemporarios.has(mov.id)} onCheckedChange={() => toggleOcultarLancamento(mov.id)} title="Ocultar temporariamente do planejamento" />
+                          <Checkbox checked={lancamentosOcultosTemporarios.has(mov.id)} onCheckedChange={() => toggleOcultarLancamento(mov.id)} title={companyUiText("Ocultar temporariamente do planejamento")} />
                         </TableCell>
                       </TableRow>
                     ))}
@@ -316,19 +317,19 @@ export function PlanejamentoCaixa() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-muted/30 rounded-lg">
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Total de Receitas</p>
+                  <p className="text-sm text-muted-foreground"><CompanyText text={"Total de Receitas"} /></p>
                   <p className="text-2xl font-bold text-green-600">
                     {formatCurrency(movimentacoesFiltradas.filter(m => m.tipo === "receita" && !lancamentosOcultosTemporarios.has(m.id)).reduce((a, m) => a + m.valor, 0))}
                   </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Total de Despesas</p>
+                  <p className="text-sm text-muted-foreground"><CompanyText text={"Total de Despesas"} /></p>
                   <p className="text-2xl font-bold text-destructive">
                     {formatCurrency(movimentacoesFiltradas.filter(m => m.tipo === "despesa" && !lancamentosOcultosTemporarios.has(m.id)).reduce((a, m) => a + m.valor, 0))}
                   </p>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Saldo Líquido</p>
+                  <p className="text-sm text-muted-foreground"><CompanyText text={"Saldo Líquido"} /></p>
                   <p className={`text-2xl font-bold ${(() => {
                     const r = movimentacoesFiltradas.filter(m => m.tipo === "receita" && !lancamentosOcultosTemporarios.has(m.id)).reduce((a, m) => a + m.valor, 0);
                     const d = movimentacoesFiltradas.filter(m => m.tipo === "despesa" && !lancamentosOcultosTemporarios.has(m.id)).reduce((a, m) => a + m.valor, 0);
@@ -347,7 +348,8 @@ export function PlanejamentoCaixa() {
 
           {buscaAtiva && movimentacoesFiltradas.length === 0 && (
             <div className="text-center py-8 text-muted-foreground">
-              Nenhuma movimentação encontrada com os filtros selecionados.
+              
+              <CompanyText text={"Nenhuma movimentação encontrada com os filtros selecionados."} />
             </div>
           )}
         </CardContent>

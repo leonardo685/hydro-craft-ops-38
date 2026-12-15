@@ -1,13 +1,16 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { streamResponse, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.1.21';
+import { streamResponse, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.2.1';
 import type {} from '../_shared/ai-gateway/models.d.ts';
 import catalog from './catalog.json' with { type: 'json' };
 
 type Row = [string, number, number | null, number | null, number | null, string, number | null];
 type Style = { s: string; p: number; d: string; img?: string };
-const ROWS = (catalog as { rows: Row[] }).rows;
+const ROWS: Row[] = z.array(z.tuple([
+  z.string(), z.number(), z.number().nullable(), z.number().nullable(),
+  z.number().nullable(), z.string(), z.number().nullable(),
+])).parse(catalog.rows);
 const STYLES = (catalog as { styles: Style[] }).styles;
 const PAGE_STYLE = new Map<number, Style>();
 for (const st of STYLES) PAGE_STYLE.set(st.p, st);
@@ -56,7 +59,7 @@ const tools = [
 ] as const;
 
 const INSTRUCTIONS = `You are a hydraulic seal specialist for MEC HYDRO, helping a technician pick seals for a service order using ONLY the Hercules 2026 US Seal Catalog (tools).
-Reply in the language the technician writes in (Portuguese or English).
+Always reply in English, even when the technician writes in Portuguese or asks for another language. Translate Portuguese common words into English, preserving proper names, brands, part codes, numbers and dimensions exactly.
 Flow: ask for what is missing (component: rod seal, piston seal, wiper, wear ring, o-ring, static seals; rod/bore diameters, groove width/height, pressure, temperature, fluid, inch or metric). Ask briefly, few questions at a time.
 Always search the catalog before suggesting. Never invent part numbers. When there are several valid sizes or profiles, call show_options with 2-5 options so the technician can compare the profile drawing.
 When the technician confirms, call show_options with final_kit=true containing every chosen part with quantities, and tell them to click "Add to service order".

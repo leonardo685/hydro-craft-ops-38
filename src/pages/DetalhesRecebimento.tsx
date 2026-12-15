@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,7 @@ export default function DetalhesRecebimento() {
     return (
       <AppLayout>
         <div className="flex items-center justify-center h-64">
-          <p className="text-muted-foreground">Carregando...</p>
+          <p className="text-muted-foreground"><CompanyText text={"Carregando..."} /></p>
         </div>
       </AppLayout>
     );
@@ -43,7 +44,7 @@ export default function DetalhesRecebimento() {
     return (
       <AppLayout>
         <div className="flex items-center justify-center h-64">
-          <p className="text-muted-foreground">Recebimento não encontrado</p>
+          <p className="text-muted-foreground"><CompanyText text={"Recebimento não encontrado"} /></p>
         </div>
       </AppLayout>
     );
@@ -59,17 +60,20 @@ export default function DetalhesRecebimento() {
             className="flex items-center gap-2"
           >
             <ArrowLeft className="h-4 w-4" />
-            Voltar
+            
+            <CompanyText text={"Voltar"} />
           </Button>
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Ordem {recebimento.numero_ordem}</h2>
+            <h2 className="text-2xl font-bold text-foreground"><CompanyText text={"Ordem"} /> {recebimento.numero_ordem}</h2>
             <p className="text-muted-foreground">
-              Detalhes do recebimento
+              
+              <CompanyText text={"Detalhes do recebimento"} />
             </p>
           </div>
           {recebimento.urgente && (
             <Badge variant="destructive" className="ml-auto">
-              Urgente
+              
+              <CompanyText text={"Urgente"} />
             </Badge>
           )}
         </div>
@@ -80,24 +84,25 @@ export default function DetalhesRecebimento() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
-                Informações Básicas
+                
+                <CompanyText text={"Informações Básicas"} />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Cliente</p>
+                  <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Cliente"} /></p>
                   <p className="font-medium">{recebimento.cliente_nome}</p>
                   {recebimento.cliente_cnpj && (
                     <p className="text-sm text-muted-foreground">{recebimento.cliente_cnpj}</p>
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Data de Entrada</p>
+                  <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Data de Entrada"} /></p>
                   <p className="font-medium">{format(new Date(recebimento.data_entrada), 'dd/MM/yyyy')}</p>
                 </div>
                 {fiscalBilling && <div>
-                  <p className="text-sm font-medium text-muted-foreground">Nota Fiscal</p>
+                  <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Nota Fiscal"} /></p>
                   <p className="font-medium">{recebimento.nota_fiscal || '-'}</p>
                 </div>}
                 {usesShippingOrder(empresaAtual?.nome) && <div>
@@ -105,17 +110,17 @@ export default function DetalhesRecebimento() {
                   <p className="font-medium">{recebimento.nota_fiscal || 'N/A'}</p>
                 </div>}
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Tipo Equipamento</p>
+                  <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Tipo Equipamento"} /></p>
                   <p className="font-medium">{recebimento.tipo_equipamento}</p>
                 </div>
                 {fiscalBilling && recebimento.descricao_nfe && (
                   <div className="col-span-2">
-                    <p className="text-sm font-medium text-muted-foreground">Descrição NFe (Original)</p>
+                    <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Descrição NFe (Original)"} /></p>
                     <p className="font-medium bg-muted/50 px-2 py-1 rounded text-sm">{recebimento.descricao_nfe}</p>
                   </div>
                 )}
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Nº de Série</p>
+                  <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Nº de Série"} /></p>
                   <p className="font-medium">{recebimento.numero_serie || '-'}</p>
                 </div>
                 <div>
@@ -131,23 +136,24 @@ export default function DetalhesRecebimento() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Settings className="h-5 w-5" />
-                Dados Técnicos
+                
+                <CompanyText text={"Dados Técnicos"} />
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Categoria</p>
+                  <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Categoria"} /></p>
                   <Badge variant="outline">
-                    {recebimento.categoria_equipamento === 'cilindro' ? 'Cilindro' : 'Outros'}
+                    {recebimento.categoria_equipamento === 'cilindro' ? companyUiText("Cilindro") : companyUiText("Outros")}
                   </Badge>
                 </div>
                 
                 {recebimento.ambiente_trabalho && (
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground">Ambiente de Trabalho</p>
+                    <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Ambiente de Trabalho"} /></p>
                     <Badge variant={recebimento.ambiente_trabalho === 'quente' ? 'destructive' : 'default'}>
-                      {recebimento.ambiente_trabalho === 'quente' ? '🔥 Quente' : '❄️ Comum'}
+                      {recebimento.ambiente_trabalho === 'quente' ? companyUiText("🔥 Quente") : companyUiText("❄️ Comum")}
                     </Badge>
                   </div>
                 )}
@@ -155,35 +161,35 @@ export default function DetalhesRecebimento() {
                 {recebimento.categoria_equipamento === 'cilindro' ? (
                   <>
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Camisa</p>
+                      <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Camisa"} /></p>
                       <p className="font-medium">{recebimento.camisa || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Haste - Comprimento</p>
+                      <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Haste - Comprimento"} /></p>
                       <p className="font-medium">{recebimento.haste_comprimento || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Curso</p>
+                      <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Curso"} /></p>
                       <p className="font-medium">{recebimento.curso || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Conexão A</p>
+                      <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Conexão A"} /></p>
                       <p className="font-medium">{recebimento.conexao_a || '-'}</p>
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-muted-foreground">Conexão B</p>
+                      <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Conexão B"} /></p>
                       <p className="font-medium">{recebimento.conexao_b || '-'}</p>
                     </div>
                   </>
                 ) : (
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground">Tipo de Equipamento</p>
+                    <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Tipo de Equipamento"} /></p>
                     <p className="font-medium">{recebimento.tipo_equipamento || '-'}</p>
                   </div>
                 )}
 
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Pressão de Trabalho</p>
+                  <p className="text-sm font-medium text-muted-foreground"><CompanyText text={"Pressão de Trabalho"} /></p>
                   <p className="font-medium">{recebimento.pressao_trabalho || '-'}</p>
                 </div>
               </div>
@@ -194,7 +200,7 @@ export default function DetalhesRecebimento() {
           {recebimento.observacoes && (
             <Card className="lg:col-span-2">
               <CardHeader>
-                <CardTitle>Observações</CardTitle>
+                <CardTitle><CompanyText text={"Observações"} /></CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-sm bg-muted p-3 rounded-md">{recebimento.observacoes}</p>
@@ -208,7 +214,8 @@ export default function DetalhesRecebimento() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Camera className="h-5 w-5" />
-                  Fotos do Equipamento
+                  
+                  <CompanyText text={"Fotos do Equipamento"} />
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -224,7 +231,8 @@ export default function DetalhesRecebimento() {
                       </div>
                       {foto.apresentar_orcamento && (
                         <Badge variant="outline" className="text-xs">
-                          Apresentar Orçamento
+                          
+                          <CompanyText text={"Apresentar Orçamento"} />
                         </Badge>
                       )}
                     </div>

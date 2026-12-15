@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +48,7 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
       <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
         <CardTitle className="text-base">{titulo}</CardTitle>
         <Button variant="outline" size="sm" onClick={() => adicionarLinha(chave)}>
-          <Plus className="h-4 w-4 mr-1" /> Adicionar
+          <Plus className="h-4 w-4 mr-1" />  <CompanyText text={"Adicionar"} />
         </Button>
       </CardHeader>
       <CardContent className="space-y-2">
@@ -55,7 +56,7 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
           <div key={index} className="grid grid-cols-12 gap-2 items-center">
             <Input
               className="col-span-5"
-              placeholder="Descrição"
+              placeholder={companyUiText("Descrição")}
               value={linha.descricao}
               onChange={(e) => atualizarLinha(chave, index, "descricao", e.target.value)}
             />
@@ -63,7 +64,7 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
               className="col-span-2"
               type="number"
               step="0.01"
-              placeholder="Qtd"
+              placeholder={companyUiText("Qtd")}
               value={linha.quantidade}
               onChange={(e) => atualizarLinha(chave, index, "quantidade", e.target.value)}
             />
@@ -101,7 +102,7 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="bg-primary/5 border-primary">
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg">💰 Preço base (a cobrar)</CardTitle>
+            <CardTitle className="text-lg"><CompanyText text={"💰 Preço base (a cobrar)"} /></CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
@@ -120,12 +121,12 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
 
         <Card className="border-2 border-accent bg-accent/5">
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg">✨ Lucro Real</CardTitle>
+            <CardTitle className="text-lg"><CompanyText text={"✨ Lucro Real"} /></CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center justify-center gap-6">
               <div className="text-center">
-                <p className="text-sm text-muted-foreground mb-1">Valor</p>
+                <p className="text-sm text-muted-foreground mb-1"><CompanyText text={"Valor"} /></p>
                 <p className="text-2xl font-bold">{formatarMoeda(r.lucroReal)}</p>
               </div>
               <div className="text-center">
@@ -141,13 +142,13 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
 
       <Card>
         <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
-          <CardTitle className="text-base">📊 Custos percentuais (sobre o preço base)</CardTitle>
+          <CardTitle className="text-base"><CompanyText text={"📊 Custos percentuais (sobre o preço base)"} /></CardTitle>
           <Button
             variant="outline"
             size="sm"
             onClick={() => set({ percentuais: [...(dados.percentuais || []), { descricao: "", percentual: 0 }] })}
           >
-            <Plus className="h-4 w-4 mr-1" /> Adicionar
+            <Plus className="h-4 w-4 mr-1" />  <CompanyText text={"Adicionar"} />
           </Button>
         </CardHeader>
         <CardContent className="space-y-2">
@@ -155,7 +156,7 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
             <div key={index} className="grid grid-cols-12 gap-2 items-center">
               <Input
                 className="col-span-6"
-                placeholder="Descrição"
+                placeholder={companyUiText("Descrição")}
                 value={linha.descricao}
                 onChange={(e) => atualizarPercentual(index, "descricao", e.target.value)}
               />
@@ -193,31 +194,31 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Resumo</CardTitle>
+          <CardTitle className="text-base"><CompanyText text={"Resumo"} /></CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Preço base</span>
+                <span className="text-muted-foreground"><CompanyText text={"Preço base"} /></span>
                 <span className="font-medium">{formatarMoeda(dados.precoBase || 0)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Custo Total</span>
+                <span className="text-muted-foreground"><CompanyText text={"Custo Total"} /></span>
                 <span className="font-medium">{formatarMoeda(r.custoTotal)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Preço atual (composição)</span>
+                <span className="text-muted-foreground"><CompanyText text={"Preço atual (composição)"} /></span>
                 <span className="font-medium">{formatarMoeda(r.precoAtual)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Lucro</span>
+                <span className="text-muted-foreground"><CompanyText text={"Lucro"} /></span>
                 <span className="font-medium">{formatarMoeda(r.lucro)}</span>
               </div>
             </div>
             <div className="space-y-2 text-sm">
               <div>
-                <Label className="text-muted-foreground">Imposto sobre o lucro (%)</Label>
+                <Label className="text-muted-foreground"><CompanyText text={"Imposto sobre o lucro (%)"} /></Label>
                 <div className="flex items-center gap-2 mt-1">
                   <Input
                     type="number"
@@ -229,7 +230,7 @@ export function PrecificacaoLucroRealForm({ dados, onChange }: Props) {
                 </div>
               </div>
               <div className="flex justify-between border-t pt-2">
-                <span className="font-semibold">Lucro Real</span>
+                <span className="font-semibold"><CompanyText text={"Lucro Real"} /></span>
                 <span className="font-bold">
                   {formatarMoeda(r.lucroReal)} ({formatarPercentual(r.percentualLucroReal)})
                 </span>

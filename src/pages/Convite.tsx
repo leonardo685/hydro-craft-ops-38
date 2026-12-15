@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -82,12 +83,12 @@ export default function Convite() {
     if (!convite) return;
 
     if (form.senha !== form.confirmarSenha) {
-      toast.error('As senhas não coincidem');
+      toast.error(companyUiText("As senhas não coincidem"));
       return;
     }
 
     if (form.senha.length < 6) {
-      toast.error('A senha deve ter pelo menos 6 caracteres');
+      toast.error(companyUiText("A senha deve ter pelo menos 6 caracteres"));
       return;
     }
 
@@ -107,7 +108,7 @@ export default function Convite() {
 
       if (authError) {
         if (authError.message.includes('already registered')) {
-          toast.error('Este email já está cadastrado. Faça login na sua conta.');
+          toast.error(companyUiText("Este email já está cadastrado. Faça login na sua conta."));
         } else {
           toast.error(authError.message);
         }
@@ -115,7 +116,7 @@ export default function Convite() {
       }
 
       if (!authData.user) {
-        toast.error('Erro ao criar usuário');
+        toast.error(companyUiText("Erro ao criar usuário"));
         return;
       }
 
@@ -162,7 +163,7 @@ export default function Convite() {
       }
 
       setSuccess(true);
-      toast.success('Conta criada com sucesso!');
+      toast.success(companyUiText("Conta criada com sucesso!"));
 
       // Aguardar um pouco e redirecionar
       setTimeout(() => {
@@ -171,7 +172,7 @@ export default function Convite() {
 
     } catch (err) {
       console.error('Erro ao criar conta:', err);
-      toast.error('Erro ao criar conta. Tente novamente.');
+      toast.error(companyUiText("Erro ao criar conta. Tente novamente."));
     } finally {
       setSubmitting(false);
     }
@@ -182,7 +183,7 @@ export default function Convite() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          <p className="text-muted-foreground">Verificando convite...</p>
+          <p className="text-muted-foreground"><CompanyText text={"Verificando convite..."} /></p>
         </div>
       </div>
     );
@@ -196,7 +197,7 @@ export default function Convite() {
             <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center">
               <AlertCircle className="h-6 w-6 text-destructive" />
             </div>
-            <CardTitle>Convite Inválido</CardTitle>
+            <CardTitle><CompanyText text={"Convite Inválido"} /></CardTitle>
             <CardDescription>{error}</CardDescription>
           </CardHeader>
           <CardContent>
@@ -205,7 +206,8 @@ export default function Convite() {
               variant="outline"
               onClick={() => navigate('/auth')}
             >
-              Ir para Login
+              
+              <CompanyText text={"Ir para Login"} />
             </Button>
           </CardContent>
         </Card>
@@ -221,9 +223,10 @@ export default function Convite() {
             <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-green-500/10 flex items-center justify-center">
               <CheckCircle2 className="h-6 w-6 text-green-500" />
             </div>
-            <CardTitle>Conta Criada!</CardTitle>
+            <CardTitle><CompanyText text={"Conta Criada!"} /></CardTitle>
             <CardDescription>
-              Sua conta foi criada com sucesso. Verifique seu email para confirmar o cadastro e depois faça login.
+              
+              <CompanyText text={"Sua conta foi criada com sucesso. Verifique seu email para confirmar o cadastro e depois faça login."} />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -231,7 +234,8 @@ export default function Convite() {
               className="w-full" 
               onClick={() => navigate('/auth')}
             >
-              Ir para Login
+              
+              <CompanyText text={"Ir para Login"} />
             </Button>
           </CardContent>
         </Card>
@@ -246,9 +250,10 @@ export default function Convite() {
           <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
             <Building2 className="h-6 w-6 text-primary" />
           </div>
-          <CardTitle>Bem-vindo!</CardTitle>
+          <CardTitle><CompanyText text={"Bem-vindo!"} /></CardTitle>
           <CardDescription>
-            Você foi convidado para fazer parte de{' '}
+            
+            <CompanyText text={"Você foi convidado para fazer parte de"} />{' '}
             <span className="font-semibold text-foreground">
               {convite?.empresa?.nome}
             </span>
@@ -257,14 +262,14 @@ export default function Convite() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="nome">Nome completo</Label>
+              <Label htmlFor="nome"><CompanyText text={"Nome completo"} /></Label>
               <Input
                 id="nome"
                 type="text"
                 required
                 value={form.nome}
                 onChange={(e) => setForm({ ...form, nome: e.target.value })}
-                placeholder="Seu nome"
+                placeholder={companyUiText("Seu nome")}
               />
             </div>
 
@@ -276,32 +281,32 @@ export default function Convite() {
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                placeholder="seu@email.com"
+                placeholder={companyUiText("seu@email.com")}
                 disabled={!!convite?.email}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="senha">Senha</Label>
+              <Label htmlFor="senha"><CompanyText text={"Senha"} /></Label>
               <Input
                 id="senha"
                 type="password"
                 required
                 value={form.senha}
                 onChange={(e) => setForm({ ...form, senha: e.target.value })}
-                placeholder="Mínimo 6 caracteres"
+                placeholder={companyUiText("Mínimo 6 caracteres")}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmarSenha">Confirmar senha</Label>
+              <Label htmlFor="confirmarSenha"><CompanyText text={"Confirmar senha"} /></Label>
               <Input
                 id="confirmarSenha"
                 type="password"
                 required
                 value={form.confirmarSenha}
                 onChange={(e) => setForm({ ...form, confirmarSenha: e.target.value })}
-                placeholder="Repita a senha"
+                placeholder={companyUiText("Repita a senha")}
               />
             </div>
 
@@ -309,7 +314,8 @@ export default function Convite() {
               {submitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Criando conta...
+                  
+                  <CompanyText text={"Criando conta..."} />
                 </>
               ) : (
                 'Criar conta'
@@ -319,13 +325,15 @@ export default function Convite() {
 
           <div className="mt-4 text-center">
             <p className="text-sm text-muted-foreground">
-              Já tem uma conta?{' '}
+              
+              <CompanyText text={"Já tem uma conta?"} />{' '}
               <Button 
                 variant="link" 
                 className="p-0 h-auto"
                 onClick={() => navigate('/auth')}
               >
-                Faça login
+                
+                <CompanyText text={"Faça login"} />
               </Button>
             </p>
           </div>

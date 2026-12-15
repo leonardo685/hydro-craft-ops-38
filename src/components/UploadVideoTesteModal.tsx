@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState, useRef, useMemo } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -47,8 +48,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
     } catch (error) {
       console.error('Erro ao carregar teste:', error);
       toast({
-        title: "Erro",
-        description: "Não foi possível encontrar um teste para esta ordem.",
+        title: companyUiText("Erro"),
+        description: companyUiText("Não foi possível encontrar um teste para esta ordem."),
         variant: "destructive",
       });
     } finally {
@@ -80,8 +81,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
 
     if (!isVideoByType && !isVideoByExtension) {
       toast({
-        title: "Arquivo inválido",
-        description: "Por favor, selecione um arquivo de vídeo.",
+        title: companyUiText("Arquivo inválido"),
+        description: companyUiText("Por favor, selecione um arquivo de vídeo."),
         variant: "destructive",
       });
       return;
@@ -91,8 +92,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
     const maxSize = 500 * 1024 * 1024;
     if (file.size > maxSize) {
       toast({
-        title: "Arquivo muito grande",
-        description: "O vídeo deve ter no máximo 500MB.",
+        title: companyUiText("Arquivo muito grande"),
+        description: companyUiText("O vídeo deve ter no máximo 500MB."),
         variant: "destructive",
       });
       return;
@@ -100,29 +101,29 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
 
     // Feedback imediato
     toast({
-      title: "Vídeo selecionado!",
+      title: companyUiText("Vídeo selecionado!"),
       description: `${file.name} (${(file.size / 1024 / 1024).toFixed(1)}MB)`,
     });
 
     // Arquivos acima de ~45MB estouram o limite do storage (HTTP 413) → comprimir
     if (shouldCompress(file)) {
       toast({
-        title: "Compactando vídeo...",
-        description: "O arquivo é grande, estamos reduzindo o tamanho antes do envio.",
+        title: companyUiText("Compactando vídeo..."),
+        description: companyUiText("O arquivo é grande, estamos reduzindo o tamanho antes do envio."),
       });
       try {
         const result = await compressVideo(file);
         console.log('📹 Compressão:', result);
         if (result.file.size > 49 * 1024 * 1024) {
           toast({
-            title: "Vídeo ainda muito grande",
-            description: `Após compactar ficou com ${(result.file.size / 1024 / 1024).toFixed(1)}MB. Grave um vídeo mais curto (até ~45MB).`,
+            title: companyUiText("Vídeo ainda muito grande"),
+            description: companyUiFormat("Após compactar ficou com {{0}}MB. Grave um vídeo mais curto (até ~45MB).", [(result.file.size / 1024 / 1024).toFixed(1)]),
             variant: "destructive",
           });
           return;
         }
         toast({
-          title: "Vídeo compactado",
+          title: companyUiText("Vídeo compactado"),
           description: `${(result.originalSize / 1024 / 1024).toFixed(1)}MB → ${(result.compressedSize / 1024 / 1024).toFixed(1)}MB`,
         });
         setVideoFile(result.file);
@@ -130,8 +131,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
       } catch (err) {
         console.error('❌ Erro na compressão:', err);
         toast({
-          title: "Não foi possível compactar",
-          description: "Tente enviar um vídeo menor (até ~45MB).",
+          title: companyUiText("Não foi possível compactar"),
+          description: companyUiText("Tente enviar um vídeo menor (até ~45MB)."),
           variant: "destructive",
         });
         return;
@@ -144,8 +145,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
   const handleUpload = async () => {
     if (!videoFile || !testeInfo) {
       toast({
-        title: "Erro",
-        description: "Selecione um vídeo para fazer upload.",
+        title: companyUiText("Erro"),
+        description: companyUiText("Selecione um vídeo para fazer upload."),
         variant: "destructive",
       });
       return;
@@ -166,8 +167,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
       
       if (!session?.access_token) {
         toast({
-          title: "Erro de autenticação",
-          description: "Você precisa estar logado para fazer upload de vídeos.",
+          title: companyUiText("Erro de autenticação"),
+          description: companyUiText("Você precisa estar logado para fazer upload de vídeos."),
           variant: "destructive",
         });
         setUploadStatus('error');
@@ -228,7 +229,7 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
               msg = `Falha no upload (HTTP ${status}): ${body || error.message}`;
             }
             toast({
-              title: `Erro no storage${status ? ` (${status})` : ''}`,
+              title: companyUiFormat("Erro no storage{{0}}", [status ? ` (${status})` : '']),
               description: msg,
               variant: 'destructive',
             });
@@ -274,7 +275,7 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
       if (error) {
         console.error('❌ [DB] Erro no UPDATE testes_equipamentos:', { error, status, statusText, testeId: testeInfo.id });
         toast({
-          title: `Erro ao salvar no banco${status ? ` (${status})` : ''}`,
+          title: companyUiFormat("Erro ao salvar no banco{{0}}", [status ? ` (${status})` : '']),
           description: `${error.message}${error.hint ? ` — ${error.hint}` : ''}`,
           variant: 'destructive',
         });
@@ -288,7 +289,7 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
         });
         const msg = 'UPDATE bloqueado pela política de segurança (RLS): 0 linhas atualizadas. O registro do teste pode estar sem empresa_id ou pertencer a outra empresa. Atualize a página e tente novamente.';
         toast({
-          title: 'Permissão negada (RLS)',
+          title: companyUiText("Permissão negada (RLS)"),
           description: msg,
           variant: 'destructive',
         });
@@ -298,8 +299,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
 
       setUploadStatus('success');
       toast({
-        title: "Vídeo enviado!",
-        description: "O vídeo do teste foi salvo com sucesso.",
+        title: companyUiText("Vídeo enviado!"),
+        description: companyUiText("O vídeo do teste foi salvo com sucesso."),
       });
 
       setTimeout(() => {
@@ -312,7 +313,7 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
       const errorMessage = uploadError || error?.message || 'Não foi possível enviar o vídeo';
       setUploadError(errorMessage);
       toast({
-        title: "Erro no upload",
+        title: companyUiText("Erro no upload"),
         description: errorMessage,
         variant: "destructive",
       });
@@ -347,33 +348,38 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Video className="h-5 w-5" />
-            Upload de Vídeo do Teste
+            
+            <CompanyText text={"Upload de Vídeo do Teste"} />
           </DialogTitle>
           <DialogDescription>
-            Envie o vídeo do teste para a ordem {ordem.recebimentos?.numero_ordem || ordem.numero_ordem}
+            
+            <CompanyText text={"Envie o vídeo do teste para a ordem"} /> {ordem.recebimentos?.numero_ordem || ordem.numero_ordem}
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           {loading ? (
             <div className="text-center py-4 text-muted-foreground">
-              Carregando informações do teste...
+              
+              <CompanyText text={"Carregando informações do teste..."} />
             </div>
           ) : testeInfo ? (
             <div className="p-3 bg-muted/50 rounded-lg text-sm">
-              <p><strong>Teste:</strong> {testeInfo.tipo_teste}</p>
-              <p><strong>Resultado:</strong> {testeInfo.resultado_teste}</p>
-              <p><strong>Data:</strong> {new Date(testeInfo.data_hora_teste).toLocaleString('pt-BR')}</p>
+              <p><strong><CompanyText text={"Teste:"} /></strong> {testeInfo.tipo_teste}</p>
+              <p><strong><CompanyText text={"Resultado:"} /></strong> {testeInfo.resultado_teste}</p>
+              <p><strong><CompanyText text={"Data:"} /></strong> {new Date(testeInfo.data_hora_teste).toLocaleString('pt-BR')}</p>
               {testeInfo.video_url && (
                 <p className="text-green-600 flex items-center gap-1 mt-2">
                   <CheckCircle className="h-4 w-4" />
-                  Já possui vídeo (será substituído)
+                  
+                  <CompanyText text={"Já possui vídeo (será substituído)"} />
                 </p>
               )}
             </div>
           ) : (
             <div className="text-center py-4 text-red-500">
-              Nenhum teste encontrado para esta ordem.
+              
+              <CompanyText text={"Nenhum teste encontrado para esta ordem."} />
             </div>
           )}
 
@@ -412,7 +418,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
                   disabled={isUploading}
                 >
                   <Camera className="h-6 w-6 mr-2" />
-                  Gravar Vídeo com Câmera
+                  
+                  <CompanyText text={"Gravar Vídeo com Câmera"} />
                 </Button>
 
                 {/* Divisor */}
@@ -432,10 +439,12 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
                 >
                   <Upload className="h-6 w-6 text-muted-foreground mb-1" />
                   <span className="text-sm text-muted-foreground">
-                    Selecionar vídeo existente
+                    
+                    <CompanyText text={"Selecionar vídeo existente"} />
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    Máximo 500MB
+                    
+                    <CompanyText text={"Máximo 500MB"} />
                   </span>
                 </label>
               </div>
@@ -482,7 +491,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
                     <div className="flex justify-between text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Loader2 className="h-3 w-3 animate-spin" />
-                        Comprimindo vídeo...
+                        
+                        <CompanyText text={"Comprimindo vídeo..."} />
                       </span>
                       <span>{compressionProgress.progress}%</span>
                     </div>
@@ -495,7 +505,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
                   <div className="space-y-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
                     <div className="flex items-center gap-2 text-primary font-medium text-sm">
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Preparando upload...
+                      
+                      <CompanyText text={"Preparando upload..."} />
                     </div>
                     <Progress value={0} className="h-2" />
                   </div>
@@ -507,13 +518,15 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
                     <div className="flex justify-between text-sm">
                       <span className="flex items-center gap-2 text-primary font-medium">
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        Enviando vídeo...
+                        
+                        <CompanyText text={"Enviando vídeo..."} />
                       </span>
                       <span className="text-primary font-bold">{uploadProgress}%</span>
                     </div>
                     <Progress value={uploadProgress} className="h-3" />
                     <p className="text-xs text-amber-600 text-center font-medium">
-                      ⚠️ Não feche esta janela durante o upload
+                      
+                      <CompanyText text={"⚠️ Não feche esta janela durante o upload"} />
                     </p>
                   </div>
                 )}
@@ -522,7 +535,7 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
                 {uploadStatus === 'success' && (
                   <div className="flex items-center gap-2 text-green-600 text-sm p-3 bg-green-50 rounded-lg border border-green-200">
                     <CheckCircle className="h-5 w-5" />
-                    <span className="font-medium">Upload concluído com sucesso!</span>
+                    <span className="font-medium"><CompanyText text={"Upload concluído com sucesso!"} /></span>
                   </div>
                 )}
 
@@ -531,7 +544,7 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
                   <div className="flex items-start gap-2 text-red-600 text-sm p-3 bg-red-50 rounded-lg border border-red-200">
                     <AlertCircle className="h-5 w-5 mt-0.5 flex-shrink-0" />
                     <div>
-                      <span className="font-medium block">Erro no upload</span>
+                      <span className="font-medium block"><CompanyText text={"Erro no upload"} /></span>
                       <span className="text-xs">{uploadError}</span>
                     </div>
                   </div>
@@ -543,7 +556,8 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
 
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={isUploading}>
-            Cancelar
+            
+            <CompanyText text={"Cancelar"} />
           </Button>
           <Button 
             onClick={handleUpload} 
@@ -552,9 +566,10 @@ export function UploadVideoTesteModal({ ordem, children, onUploadComplete }: Upl
             {isUploading ? (
               <>
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                Enviando... {uploadProgress}%
+                
+                <CompanyText text={"Enviando..."} /> {uploadProgress}%
               </>
-            ) : "Enviar Vídeo"}
+            ) : companyUiText("Enviar Vídeo")}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Clock, Package, FileText, CheckCircle2, Receipt } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -91,13 +92,15 @@ export const RecentActivity = () => {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Clock className="h-5 w-5 text-primary" />
-          Atividades Recentes
+          
+          <CompanyText text={"Atividades Recentes"} />
         </CardTitle>
       </CardHeader>
       <CardContent>
         {!atividades || atividades.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
-            Nenhuma atividade recente
+            
+            <CompanyText text={"Nenhuma atividade recente"} />
           </p>
         ) : (
           <div className="space-y-3">

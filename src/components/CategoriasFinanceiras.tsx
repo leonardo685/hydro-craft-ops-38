@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState } from "react";
 import { ChevronDown, ChevronRight, ChevronUp } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,8 +50,8 @@ export const CategoriasFinanceiras = () => {
     
     if (!formData.nome.trim()) {
       toast({
-        title: "Erro",
-        description: "Nome da categoria é obrigatório",
+        title: companyUiText("Erro"),
+        description: companyUiText("Nome da categoria é obrigatório"),
         variant: "destructive"
       });
       return;
@@ -58,8 +59,8 @@ export const CategoriasFinanceiras = () => {
 
     if (formData.tipo === 'filha' && !formData.categoriaMaeId) {
       toast({
-        title: "Erro",
-        description: "Selecione uma categoria mãe",
+        title: companyUiText("Erro"),
+        description: companyUiText("Selecione uma categoria mãe"),
         variant: "destructive"
       });
       return;
@@ -73,8 +74,8 @@ export const CategoriasFinanceiras = () => {
     });
     
     toast({
-      title: "Sucesso",
-      description: "Categoria criada com sucesso"
+      title: companyUiText("Sucesso"),
+      description: companyUiText("Categoria criada com sucesso")
     });
     
     setFormData({
@@ -169,8 +170,8 @@ export const CategoriasFinanceiras = () => {
 
     if (!formEdicao.nome.trim()) {
       toast({
-        title: "Erro",
-        description: "Nome da categoria é obrigatório",
+        title: companyUiText("Erro"),
+        description: companyUiText("Nome da categoria é obrigatório"),
         variant: "destructive"
       });
       return;
@@ -178,8 +179,8 @@ export const CategoriasFinanceiras = () => {
 
     if (categoria.tipo === 'filha' && !formEdicao.categoriaMaeId) {
       toast({
-        title: "Erro",
-        description: "Selecione uma categoria mãe",
+        title: companyUiText("Erro"),
+        description: companyUiText("Selecione uma categoria mãe"),
         variant: "destructive"
       });
       return;
@@ -216,10 +217,12 @@ export const CategoriasFinanceiras = () => {
                   <Tag className="h-5 w-5" />
                   <div className="text-left">
                     <CardTitle className="flex items-center gap-2">
-                      Categorias Financeiras
+                      
+                      <CompanyText text={"Categorias Financeiras"} />
                     </CardTitle>
                     <CardDescription>
-                      Organize suas transações por categorias com contas mães e filhas
+                      
+                      <CompanyText text={"Organize suas transações por categorias com contas mães e filhas"} />
                     </CardDescription>
                   </div>
                 </div>
@@ -234,50 +237,52 @@ export const CategoriasFinanceiras = () => {
             <DialogTrigger asChild>
               <Button className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
-                Nova Categoria
+                
+                <CompanyText text={"Nova Categoria"} />
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <form onSubmit={handleSubmit}>
                 <DialogHeader>
-                  <DialogTitle>Nova Categoria Financeira</DialogTitle>
+                  <DialogTitle><CompanyText text={"Nova Categoria Financeira"} /></DialogTitle>
                   <DialogDescription>
-                    Crie uma nova categoria para organizar suas transações
+                    
+                    <CompanyText text={"Crie uma nova categoria para organizar suas transações"} />
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="tipo">Plano de Contas</Label>
+                    <Label htmlFor="tipo"><CompanyText text={"Plano de Contas"} /></Label>
                     <Select value={formData.tipo} onValueChange={handleTipoChange}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="mae">Conta Mãe</SelectItem>
-                        <SelectItem value="filha">Conta Filha</SelectItem>
+                        <SelectItem value="mae"><CompanyText text={"Conta Mãe"} /></SelectItem>
+                        <SelectItem value="filha"><CompanyText text={"Conta Filha"} /></SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   
                   <div className="grid gap-2">
-                    <Label htmlFor="classificacao">Tipo</Label>
+                    <Label htmlFor="classificacao"><CompanyText text={"Tipo"} /></Label>
                     <Select value={formData.classificacao} onValueChange={(value: 'entrada' | 'saida') => setFormData(prev => ({ ...prev, classificacao: value }))}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="entrada">Entrada</SelectItem>
-                        <SelectItem value="saida">Saída</SelectItem>
+                        <SelectItem value="entrada"><CompanyText text={"Entrada"} /></SelectItem>
+                        <SelectItem value="saida"><CompanyText text={"Saída"} /></SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   
                   {formData.tipo === 'filha' && (
                     <div className="grid gap-2">
-                      <Label htmlFor="categoriaMae">Categoria Mãe</Label>
+                      <Label htmlFor="categoriaMae"><CompanyText text={"Categoria Mãe"} /></Label>
                       <Select value={formData.categoriaMaeId} onValueChange={(value) => setFormData(prev => ({ ...prev, categoriaMaeId: value }))}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selecione uma categoria mãe" />
+                          <SelectValue placeholder={companyUiText("Selecione uma categoria mãe")} />
                         </SelectTrigger>
                         <SelectContent>
                           {categoriasMae.map(categoria => (
@@ -291,27 +296,27 @@ export const CategoriasFinanceiras = () => {
                   )}
                   
                   <div className="grid gap-2">
-                    <Label htmlFor="codigo">Código</Label>
+                    <Label htmlFor="codigo"><CompanyText text={"Código"} /></Label>
                     <Input
                       id="codigo"
                       value={gerarProximoCodigo(formData.tipo, formData.categoriaMaeId)}
                       disabled
-                      placeholder="Código será gerado automaticamente"
+                      placeholder={companyUiText("Código será gerado automaticamente")}
                     />
                   </div>
                   
                   <div className="grid gap-2">
-                    <Label htmlFor="nome">Nome da Categoria</Label>
+                    <Label htmlFor="nome"><CompanyText text={"Nome da Categoria"} /></Label>
                     <Input
                       id="nome"
                       value={formData.nome}
                       onChange={(e) => setFormData(prev => ({ ...prev, nome: e.target.value }))}
-                      placeholder="Ex: Receita de Reforma de Cilindros"
+                      placeholder={companyUiText("Ex: Receita de Reforma de Cilindros")}
                     />
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button type="submit">Criar Categoria</Button>
+                  <Button type="submit"><CompanyText text={"Criar Categoria"} /></Button>
                 </DialogFooter>
               </form>
             </DialogContent>
@@ -324,10 +329,10 @@ export const CategoriasFinanceiras = () => {
           <TableHeader>
             <TableRow>
               <TableHead className="w-12"></TableHead>
-              <TableHead>Código</TableHead>
-              <TableHead>Nome</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+              <TableHead><CompanyText text={"Código"} /></TableHead>
+              <TableHead><CompanyText text={"Nome"} /></TableHead>
+              <TableHead><CompanyText text={"Tipo"} /></TableHead>
+              <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -368,7 +373,7 @@ export const CategoriasFinanceiras = () => {
                             : 'hsl(0 84% 60%)'
                         }}
                       >
-                        {categoriaMae.classificacao === 'entrada' ? 'Entrada' : 'Saída'}
+                        {categoriaMae.classificacao === 'entrada' ? companyUiText("Entrada") : companyUiText("Saída")}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
@@ -402,7 +407,7 @@ export const CategoriasFinanceiras = () => {
                               : 'hsl(0 84% 60%)'
                           }}
                         >
-                          {categoriaFilha.classificacao === 'entrada' ? 'Entrada' : 'Saída'}
+                          {categoriaFilha.classificacao === 'entrada' ? companyUiText("Entrada") : companyUiText("Saída")}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -428,9 +433,10 @@ export const CategoriasFinanceiras = () => {
           <DialogContent className="sm:max-w-[425px]">
             <form onSubmit={handleSubmitEdicao}>
               <DialogHeader>
-                <DialogTitle>Editar Categoria Financeira</DialogTitle>
+                <DialogTitle><CompanyText text={"Editar Categoria Financeira"} /></DialogTitle>
                 <DialogDescription>
-                  Atualize as informações da categoria
+                  
+                  <CompanyText text={"Atualize as informações da categoria"} />
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
@@ -441,7 +447,7 @@ export const CategoriasFinanceiras = () => {
                   return (
                     <>
                       <div className="grid gap-2">
-                        <Label>Código</Label>
+                        <Label><CompanyText text={"Código"} /></Label>
                         <Input
                           value={calcularNovoCodigoEdicao(categoria, formEdicao.categoriaMaeId)}
                           disabled
@@ -450,7 +456,7 @@ export const CategoriasFinanceiras = () => {
                       </div>
                       
                       <div className="grid gap-2">
-                        <Label>Plano de Contas</Label>
+                        <Label><CompanyText text={"Plano de Contas"} /></Label>
                         <Input
                           value={categoria.tipo === 'mae' ? 'Conta Mãe' : 'Conta Filha'}
                           disabled
@@ -459,7 +465,7 @@ export const CategoriasFinanceiras = () => {
                       </div>
                       
                       <div className="grid gap-2">
-                        <Label>Tipo</Label>
+                        <Label><CompanyText text={"Tipo"} /></Label>
                         <Input
                           value={categoria.classificacao === 'entrada' ? 'Entrada' : 'Saída'}
                           disabled
@@ -469,13 +475,13 @@ export const CategoriasFinanceiras = () => {
                       
                       {categoria.tipo === 'filha' && (
                         <div className="grid gap-2">
-                          <Label htmlFor="edit-categoriaMae">Categoria Mãe</Label>
+                          <Label htmlFor="edit-categoriaMae"><CompanyText text={"Categoria Mãe"} /></Label>
                           <Select 
                             value={formEdicao.categoriaMaeId} 
                             onValueChange={(value) => setFormEdicao(prev => ({ ...prev, categoriaMaeId: value }))}
                           >
                             <SelectTrigger>
-                              <SelectValue placeholder="Selecione uma categoria mãe" />
+                              <SelectValue placeholder={companyUiText("Selecione uma categoria mãe")} />
                             </SelectTrigger>
                             <SelectContent>
                               {categoriasMae
@@ -491,12 +497,12 @@ export const CategoriasFinanceiras = () => {
                       )}
                       
                       <div className="grid gap-2">
-                        <Label htmlFor="edit-nome">Nome da Categoria</Label>
+                        <Label htmlFor="edit-nome"><CompanyText text={"Nome da Categoria"} /></Label>
                         <Input
                           id="edit-nome"
                           value={formEdicao.nome}
                           onChange={(e) => setFormEdicao(prev => ({ ...prev, nome: e.target.value }))}
-                          placeholder="Ex: Receita de Reforma de Cilindros"
+                          placeholder={companyUiText("Ex: Receita de Reforma de Cilindros")}
                         />
                       </div>
                     </>
@@ -505,9 +511,10 @@ export const CategoriasFinanceiras = () => {
               </div>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setIsEditDialogOpen(false)}>
-                  Cancelar
+                  
+                  <CompanyText text={"Cancelar"} />
                 </Button>
-                <Button type="submit">Salvar Alterações</Button>
+                <Button type="submit"><CompanyText text={"Salvar Alterações"} /></Button>
               </DialogFooter>
             </form>
           </DialogContent>

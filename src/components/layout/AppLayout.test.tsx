@@ -21,6 +21,7 @@ vi.mock("@/components/ScanQRCodeModal", () => ({
 }));
 
 vi.mock("@/contexts/LanguageContext", () => ({
+  useOptionalLanguage: () => ({ language: "en" }),
   useLanguage: () => ({ language: "en", t: (key: string) => (key === "dashboard.subtitle" ? "Subtitle" : key) }),
 }));
 

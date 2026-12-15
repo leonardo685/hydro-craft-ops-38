@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Receipt, DollarSign, Clock, CheckCircle, TrendingUp, FileText, ArrowUpRight, ArrowDownRight } from "lucide-react";
@@ -183,53 +184,53 @@ export default function DashboardFaturamento() {
     <AppLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Dashboard de Faturamento</h1>
-          <p className="text-muted-foreground mt-1">Visão geral do faturamento e notas fiscais</p>
+          <h1 className="text-3xl font-bold text-foreground"><CompanyText text={"Dashboard de Faturamento"} /></h1>
+          <p className="text-muted-foreground mt-1"><CompanyText text={"Visão geral do faturamento e notas fiscais"} /></p>
         </div>
 
         {/* Cards de Resumo */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Aguardando Retorno</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground"><CompanyText text={"Aguardando Retorno"} /></CardTitle>
               <Clock className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-foreground">{data.ordensAguardandoRetorno}</div>
-              <p className="text-xs text-muted-foreground mt-1">Ordens pendentes</p>
+              <p className="text-xs text-muted-foreground mt-1"><CompanyText text={"Ordens pendentes"} /></p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Aguardando Faturamento</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground"><CompanyText text={"Aguardando Faturamento"} /></CardTitle>
               <Receipt className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-foreground">{data.orcamentosAguardandoFaturamento}</div>
-              <p className="text-xs text-muted-foreground mt-1">Orçamentos aprovados</p>
+              <p className="text-xs text-muted-foreground mt-1"><CompanyText text={"Orçamentos aprovados"} /></p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Notas Emitidas</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground"><CompanyText text={"Notas Emitidas"} /></CardTitle>
               <FileText className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-foreground">{data.notasFaturadas}</div>
-              <p className="text-xs text-muted-foreground mt-1">Total faturadas</p>
+              <p className="text-xs text-muted-foreground mt-1"><CompanyText text={"Total faturadas"} /></p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Faturado</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground"><CompanyText text={"Total Faturado"} /></CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-foreground">{formatCurrency(data.totalFaturado)}</div>
-              <p className="text-xs text-muted-foreground mt-1">Valor acumulado</p>
+              <p className="text-xs text-muted-foreground mt-1"><CompanyText text={"Valor acumulado"} /></p>
             </CardContent>
           </Card>
         </div>
@@ -238,8 +239,8 @@ export default function DashboardFaturamento() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-2">
             <CardHeader>
-              <CardTitle className="text-lg">Faturamento Mensal</CardTitle>
-              <CardDescription>Últimos 6 meses</CardDescription>
+              <CardTitle className="text-lg"><CompanyText text={"Faturamento Mensal"} /></CardTitle>
+              <CardDescription><CompanyText text={"Últimos 6 meses"} /></CardDescription>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
@@ -266,7 +267,8 @@ export default function DashboardFaturamento() {
                   </ResponsiveContainer>
                 ) : (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
-                    Sem dados para exibir
+                    
+                    <CompanyText text={"Sem dados para exibir"} />
                   </div>
                 )}
               </div>
@@ -275,8 +277,8 @@ export default function DashboardFaturamento() {
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Distribuição por Tipo</CardTitle>
-              <CardDescription>Notas emitidas por categoria</CardDescription>
+              <CardTitle className="text-lg"><CompanyText text={"Distribuição por Tipo"} /></CardTitle>
+              <CardDescription><CompanyText text={"Notas emitidas por categoria"} /></CardDescription>
             </CardHeader>
             <CardContent>
               <div className="h-[300px]">
@@ -309,7 +311,8 @@ export default function DashboardFaturamento() {
                   </ResponsiveContainer>
                 ) : (
                   <div className="flex items-center justify-center h-full text-muted-foreground">
-                    Sem dados para exibir
+                    
+                    <CompanyText text={"Sem dados para exibir"} />
                   </div>
                 )}
               </div>
@@ -320,19 +323,19 @@ export default function DashboardFaturamento() {
         {/* Tabela de últimas notas */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Últimas Movimentações</CardTitle>
-            <CardDescription>Últimas notas e ordens finalizadas</CardDescription>
+            <CardTitle className="text-lg"><CompanyText text={"Últimas Movimentações"} /></CardTitle>
+            <CardDescription><CompanyText text={"Últimas notas e ordens finalizadas"} /></CardDescription>
           </CardHeader>
           <CardContent>
             {data.ultimasNotas.length > 0 ? (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Ordem</TableHead>
-                    <TableHead>Cliente</TableHead>
-                    <TableHead>Equipamento</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead>Data</TableHead>
+                    <TableHead><CompanyText text={"Ordem"} /></TableHead>
+                    <TableHead><CompanyText text={"Cliente"} /></TableHead>
+                    <TableHead><CompanyText text={"Equipamento"} /></TableHead>
+                    <TableHead><CompanyText text={"Tipo"} /></TableHead>
+                    <TableHead><CompanyText text={"Data"} /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -353,7 +356,8 @@ export default function DashboardFaturamento() {
               </Table>
             ) : (
               <div className="text-center py-8 text-muted-foreground">
-                Nenhuma movimentação recente encontrada
+                
+                <CompanyText text={"Nenhuma movimentação recente encontrada"} />
               </div>
             )}
           </CardContent>

@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -49,8 +50,8 @@ export function UploadFotosProducaoModal({
   const handleUpload = async () => {
     if (selectedFiles.length === 0) {
       toast({
-        title: "Atenção",
-        description: "Por favor, selecione pelo menos uma foto",
+        title: companyUiText("Atenção"),
+        description: companyUiText("Por favor, selecione pelo menos uma foto"),
         variant: "destructive",
       });
       return;
@@ -99,8 +100,8 @@ export function UploadFotosProducaoModal({
       await Promise.all(uploadPromises);
 
       toast({
-        title: "Upload concluído",
-        description: `${selectedFiles.length} foto(s) enviada(s) com sucesso`,
+        title: companyUiText("Upload concluído"),
+        description: companyUiFormat("{{0}} foto(s) enviada(s) com sucesso", [selectedFiles.length]),
       });
 
       // Limpar estado e fechar modal
@@ -113,7 +114,7 @@ export function UploadFotosProducaoModal({
     } catch (error) {
       console.error('Erro no upload:', error);
       toast({
-        title: "Erro no upload",
+        title: companyUiText("Erro no upload"),
         description: error instanceof Error ? error.message : "Erro ao enviar as fotos",
         variant: "destructive",
       });
@@ -133,10 +134,12 @@ export function UploadFotosProducaoModal({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Camera className="h-5 w-5" />
-              Fotos do Equipamento
+              
+              <CompanyText text={"Fotos do Equipamento"} />
             </DialogTitle>
             <DialogDescription>
-              Ordem: {ordem.recebimentos?.numero_ordem || ordem.numero_ordem} - {ordem.equipamento}
+              
+              <CompanyText text={"Ordem:"} /> {ordem.recebimentos?.numero_ordem || ordem.numero_ordem} - {ordem.equipamento}
             </DialogDescription>
           </DialogHeader>
 
@@ -158,10 +161,12 @@ export function UploadFotosProducaoModal({
               >
                 <Camera className="h-10 w-10 text-muted-foreground" />
                 <p className="text-sm text-muted-foreground">
-                  Clique para adicionar fotos do equipamento
+                  
+                  <CompanyText text={"Clique para adicionar fotos do equipamento"} />
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  Você pode selecionar múltiplas fotos
+                  
+                  <CompanyText text={"Você pode selecionar múltiplas fotos"} />
                 </p>
               </label>
             </div>
@@ -195,7 +200,7 @@ export function UploadFotosProducaoModal({
             <div className="bg-muted/50 p-4 rounded-lg">
               <p className="text-sm text-muted-foreground flex items-center gap-2">
                 <ImageIcon className="h-4 w-4" />
-                {selectedFiles.length} foto(s) selecionada(s)
+                {selectedFiles.length}  <CompanyText text={"foto(s) selecionada(s)"} />
               </p>
             </div>
 
@@ -210,7 +215,8 @@ export function UploadFotosProducaoModal({
                 }}
                 disabled={uploading}
               >
-                Cancelar
+                
+                <CompanyText text={"Cancelar"} />
               </Button>
               <Button
                 onClick={handleUpload}
@@ -219,12 +225,14 @@ export function UploadFotosProducaoModal({
                 {uploading ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Enviando...
+                    
+                    <CompanyText text={"Enviando..."} />
                   </>
                 ) : (
                   <>
                     <Upload className="h-4 w-4 mr-2" />
-                    Enviar Fotos
+                    
+                    <CompanyText text={"Enviar Fotos"} />
                   </>
                 )}
               </Button>

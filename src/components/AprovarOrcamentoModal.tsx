@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import React, { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -226,16 +227,16 @@ export const AprovarOrcamentoModal = ({
     if (file) {
       if (file.type !== 'application/pdf') {
         toast({
-          title: "Erro",
-          description: "Apenas arquivos PDF são permitidos",
+          title: companyUiText("Erro"),
+          description: companyUiText("Apenas arquivos PDF são permitidos"),
           variant: "destructive"
         });
         return;
       }
       if (file.size > 10 * 1024 * 1024) {
         toast({
-          title: "Erro",
-          description: "Arquivo muito grande. Máximo 10MB",
+          title: companyUiText("Erro"),
+          description: companyUiText("Arquivo muito grande. Máximo 10MB"),
           variant: "destructive"
         });
         return;
@@ -273,8 +274,8 @@ export const AprovarOrcamentoModal = ({
   const handleConfirmar = async () => {
     if (!formData.prazoPagamento || !formData.numeroPedido || !formData.dataVencimento) {
       toast({
-        title: "Erro",
-        description: "Preencha todos os campos obrigatórios",
+        title: companyUiText("Erro"),
+        description: companyUiText("Preencha todos os campos obrigatórios"),
         variant: "destructive"
       });
       return;
@@ -288,8 +289,8 @@ export const AprovarOrcamentoModal = ({
         anexoUrl = await uploadAnexo();
         if (!anexoUrl) {
           toast({
-            title: "Erro",
-            description: "Erro ao fazer upload do anexo",
+            title: companyUiText("Erro"),
+            description: companyUiText("Erro ao fazer upload do anexo"),
             variant: "destructive"
           });
           setLoading(false);
@@ -339,8 +340,8 @@ export const AprovarOrcamentoModal = ({
       if (error) {
         console.error('Erro ao aprovar orçamento:', error);
         toast({
-          title: "Erro",
-          description: "Erro ao aprovar orçamento",
+          title: companyUiText("Erro"),
+          description: companyUiText("Erro ao aprovar orçamento"),
           variant: "destructive"
         });
         return;
@@ -360,8 +361,8 @@ export const AprovarOrcamentoModal = ({
         if (errorOrdem) {
           console.error('Erro ao atualizar ordem de serviço:', errorOrdem);
           toast({
-            title: "Aviso",
-            description: "Orçamento aprovado, mas houve erro ao atualizar a ordem de serviço vinculada",
+            title: companyUiText("Aviso"),
+            description: companyUiText("Orçamento aprovado, mas houve erro ao atualizar a ordem de serviço vinculada"),
             variant: "destructive"
           });
         } else {
@@ -445,8 +446,8 @@ export const AprovarOrcamentoModal = ({
 
       if (!notificacaoEnviada) {
         toast({
-          title: "Aviso",
-          description: "Orçamento aprovado, mas notificação não foi enviada após 3 tentativas.",
+          title: companyUiText("Aviso"),
+          description: companyUiText("Orçamento aprovado, mas notificação não foi enviada após 3 tentativas."),
           variant: "destructive"
         });
       }
@@ -479,13 +480,13 @@ export const AprovarOrcamentoModal = ({
             extrasOk++;
           } catch (e) {
             console.error('Erro ao aprovar orçamento adicional:', e);
-            toast({ title: "Aviso", description: `Não foi possível aprovar o orçamento ${orc.numero}`, variant: "destructive" });
+            toast({ title: companyUiText("Aviso"), description: companyUiFormat("Não foi possível aprovar o orçamento {{0}}", [orc.numero]), variant: "destructive" });
           }
         }
       }
 
       toast({
-        title: "Sucesso",
+        title: companyUiText("Sucesso"),
         description: extrasOk > 0
           ? `${extrasOk + 1} orçamentos aprovados no P.O. ${formData.numeroPedido}`
           : "Orçamento aprovado com sucesso!"
@@ -495,8 +496,8 @@ export const AprovarOrcamentoModal = ({
     } catch (error) {
       console.error('Erro ao aprovar orçamento:', error);
       toast({
-        title: "Erro", 
-        description: "Erro ao aprovar orçamento",
+        title: companyUiText("Erro"), 
+        description: companyUiText("Erro ao aprovar orçamento"),
         variant: "destructive"
       });
     } finally {
@@ -517,21 +518,22 @@ export const AprovarOrcamentoModal = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Calculator className="h-5 w-5" />
-            Aprovar Orçamento - {orcamento.numero}
+            
+            <CompanyText text={"Aprovar Orçamento -"} /> {orcamento.numero}
           </DialogTitle>
         </DialogHeader>
 
         <div className="space-y-6">
           <Card>
             <CardContent className="p-4">
-              <h4 className="font-medium mb-2">Dados do Orçamento</h4>
+              <h4 className="font-medium mb-2"><CompanyText text={"Dados do Orçamento"} /></h4>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-muted-foreground">Cliente:</span>
+                  <span className="text-muted-foreground"><CompanyText text={"Cliente:"} /></span>
                   <p className="font-medium">{orcamento.cliente_nome}</p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground">Equipamento:</span>
+                  <span className="text-muted-foreground"><CompanyText text={"Equipamento:"} /></span>
                   <p className="font-medium">{orcamento.equipamento}</p>
                 </div>
               </div>
@@ -540,7 +542,7 @@ export const AprovarOrcamentoModal = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="valor">Valor do Orçamento ($)</Label>
+              <Label htmlFor="valor"><CompanyText text={"Valor do Orçamento ($)"} /></Label>
               <Input
                 id="valor"
                 type="number"
@@ -552,12 +554,13 @@ export const AprovarOrcamentoModal = ({
               />
               {originalTotals.urgencyFee > 0 && (
                 <p className="text-xs text-muted-foreground mt-1">
-                  Urgência ({Number(orcamento.urgency_fee_percentual)}%): $ {originalTotals.urgencyFee.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  
+                  <CompanyText text={"Urgência ("} />{Number(orcamento.urgency_fee_percentual)}%): $ {originalTotals.urgencyFee.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </p>
               )}
             </div>
             <div>
-              <Label htmlFor="desconto">Desconto (%)</Label>
+              <Label htmlFor="desconto"><CompanyText text={"Desconto (%)"} /></Label>
               <Input
                 id="desconto"
                 type="number"
@@ -572,7 +575,7 @@ export const AprovarOrcamentoModal = ({
           </div>
 
           <div>
-            <Label htmlFor="valorFinal">Valor Final ($)</Label>
+            <Label htmlFor="valorFinal"><CompanyText text={"Valor Final ($)"} /></Label>
             <Input
               id="valorFinal"
               type="number"
@@ -584,7 +587,7 @@ export const AprovarOrcamentoModal = ({
           </div>
 
           <div>
-            <Label htmlFor="prazoPagamento">Prazo de Pagamento (dias) *</Label>
+            <Label htmlFor="prazoPagamento"><CompanyText text={"Prazo de Pagamento (dias) *"} /></Label>
             <Input
               id="prazoPagamento"
               type="number"
@@ -594,12 +597,12 @@ export const AprovarOrcamentoModal = ({
               placeholder="Ex: 30"
             />
             <p className="text-xs text-muted-foreground mt-1">
-              {formData.prazoPagamento} {formData.prazoPagamento === 1 ? 'dia' : 'dias'} a partir da aprovação
+              {formData.prazoPagamento} {formData.prazoPagamento === 1 ? companyUiText("dia") : companyUiText("dias")}  <CompanyText text={"a partir da aprovação"} />
             </p>
           </div>
 
           <div>
-            <Label htmlFor="dataVencimento">Data de Vencimento *</Label>
+            <Label htmlFor="dataVencimento"><CompanyText text={"Data de Vencimento *"} /></Label>
             <Input
               id="dataVencimento"
               type="date"
@@ -609,30 +612,31 @@ export const AprovarOrcamentoModal = ({
           </div>
 
           <div>
-            <Label>Condições de Pagamento do Cliente</Label>
+            <Label><CompanyText text={"Condições de Pagamento do Cliente"} /></Label>
             {condicoesPagamento ? (
               <div className="mt-1 p-3 bg-muted rounded-md text-sm whitespace-pre-wrap">
                 {condicoesPagamento}
               </div>
             ) : (
               <p className="text-xs text-muted-foreground mt-1 italic">
-                Nenhuma condição cadastrada para este cliente. Edite no Cadastro de Clientes.
+                
+                <CompanyText text={"Nenhuma condição cadastrada para este cliente. Edite no Cadastro de Clientes."} />
               </p>
             )}
           </div>
 
           <div>
-            <Label htmlFor="numeroPedido">Número do Pedido *</Label>
+            <Label htmlFor="numeroPedido"><CompanyText text={"Número do Pedido *"} /></Label>
             <Input
               id="numeroPedido"
               value={formData.numeroPedido}
               onChange={(e) => setFormData(prev => ({ ...prev, numeroPedido: e.target.value }))}
-              placeholder="Ex: PED-2024-001"
+              placeholder={companyUiText("Ex: PED-2024-001")}
             />
           </div>
 
           <div>
-            <Label htmlFor="anexo">Anexo do Pedido (PDF)</Label>
+            <Label htmlFor="anexo"><CompanyText text={"Anexo do Pedido (PDF)"} /></Label>
             <div className="mt-1">
               <input
                 type="file"
@@ -648,7 +652,7 @@ export const AprovarOrcamentoModal = ({
                 <div className="text-center">
                   <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">
-                    {anexoPedido ? anexoPedido.name : 'Clique para selecionar PDF'}
+                    {anexoPedido ? anexoPedido.name : companyUiText("Clique para selecionar PDF")}
                   </p>
                 </div>
               </label>
@@ -657,14 +661,14 @@ export const AprovarOrcamentoModal = ({
 
           <Card>
             <CardContent className="p-4 space-y-3">
-              <p className="font-medium text-sm">Este P.O. inclui mais cotações?</p>
+              <p className="font-medium text-sm"><CompanyText text={"Este P.O. inclui mais cotações?"} /></p>
               <div className="flex gap-2">
-                <Button type="button" size="sm" variant={maisCotacoes === true ? "default" : "outline"} onClick={() => setMaisCotacoes(true)}>Sim</Button>
-                <Button type="button" size="sm" variant={maisCotacoes === false ? "default" : "outline"} onClick={() => { setMaisCotacoes(false); setSelecionados([]); }}>Não</Button>
+                <Button type="button" size="sm" variant={maisCotacoes === true ? "default" : "outline"} onClick={() => setMaisCotacoes(true)}><CompanyText text={"Sim"} /></Button>
+                <Button type="button" size="sm" variant={maisCotacoes === false ? "default" : "outline"} onClick={() => { setMaisCotacoes(false); setSelecionados([]); }}><CompanyText text={"Não"} /></Button>
               </div>
               {maisCotacoes && (
                 pendentes.length === 0 ? (
-                  <p className="text-xs text-muted-foreground italic">Nenhuma outra cotação aguardando aprovação.</p>
+                  <p className="text-xs text-muted-foreground italic"><CompanyText text={"Nenhuma outra cotação aguardando aprovação."} /></p>
                 ) : (
                   <div className="max-h-56 overflow-y-auto space-y-1 border rounded-md p-2">
                     {pendentes.map((p) => (
@@ -684,29 +688,30 @@ export const AprovarOrcamentoModal = ({
               )}
               {maisCotacoes && selecionados.length > 0 && (
                 <p className="text-xs text-muted-foreground">
-                  {selecionados.length} cotação(ões) serão aprovadas com o mesmo P.O., prazo e anexo, cada uma com seu próprio valor.
+                  {selecionados.length}  <CompanyText text={"cotação(ões) serão aprovadas com o mesmo P.O., prazo e anexo, cada uma com seu próprio valor."} />
                 </p>
               )}
             </CardContent>
           </Card>
 
           <div>
-            <Label htmlFor="observacoes">Observações</Label>
+            <Label htmlFor="observacoes"><CompanyText text={"Observações"} /></Label>
             <Textarea
               id="observacoes"
               rows={3}
               value={formData.observacoes}
               onChange={(e) => setFormData(prev => ({ ...prev, observacoes: e.target.value }))}
-              placeholder="Observações adicionais sobre a aprovação..."
+              placeholder={companyUiText("Observações adicionais sobre a aprovação...")}
             />
           </div>
 
           <div className="flex justify-end gap-3 pt-4">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Cancelar
+              
+              <CompanyText text={"Cancelar"} />
             </Button>
             <Button onClick={handleConfirmar} disabled={loading}>
-              {loading ? 'Aprovando...' : 'Aprovar Orçamento'}
+              {loading ? companyUiText("Aprovando...") : companyUiText("Aprovar Orçamento")}
             </Button>
           </div>
         </div>

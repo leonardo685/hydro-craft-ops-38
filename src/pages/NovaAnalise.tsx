@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -1259,8 +1260,8 @@ const NovaOrdemServico = () => {
         newDocs.push({ file, nome: file.name, tipo: tipo || 'application/octet-stream' });
       } else {
         toast({
-          title: "Formato não suportado",
-          description: `O arquivo ${file.name} não é um documento válido (PDF, Excel, Word)`,
+          title: companyUiText("Formato não suportado"),
+          description: companyUiFormat("O arquivo {{0}} não é um documento válido (PDF, Excel, Word)", [file.name]),
           variant: "destructive",
         });
       }
@@ -1274,7 +1275,7 @@ const NovaOrdemServico = () => {
     try {
       await supabase.from('documentos_ordem').delete().eq('id', docId);
       setDocumentosPdf(prev => prev.filter(d => d.id !== docId));
-      toast({ title: "Documento removido" });
+      toast({ title: companyUiText("Documento removido") });
     } catch (error) {
       console.error('Erro ao remover documento:', error);
     }
@@ -2102,7 +2103,7 @@ const NovaOrdemServico = () => {
                           <div className="relative w-full h-full">
                             <img
                               src={previewsChegada[index]}
-                              alt={`Foto ${index + 1}`}
+                              alt={companyUiFormat("Foto {{0}}", [index + 1])}
                               className="w-full h-full object-cover rounded"
                             />
                             <Button
@@ -2146,7 +2147,7 @@ const NovaOrdemServico = () => {
                     id="tipoEquipamento"
                     value={dadosTecnicos.tipoEquipamento}
                     onChange={(e) => setDadosTecnicos({ ...dadosTecnicos, tipoEquipamento: e.target.value })}
-                    placeholder="Ex: Bomba Centrífuga"
+                    placeholder={companyUiText("Ex: Bomba Centrífuga")}
                   />
                 </div>
                 <div>
@@ -2155,7 +2156,7 @@ const NovaOrdemServico = () => {
                     id="pressaoTrabalho"
                     value={dadosTecnicos.pressaoTrabalho}
                     onChange={(e) => setDadosTecnicos({ ...dadosTecnicos, pressaoTrabalho: e.target.value })}
-                    placeholder="Ex: 350 bar"
+                    placeholder={companyUiText("Ex: 350 bar")}
                   />
                 </div>
                 <div>
@@ -2191,7 +2192,7 @@ const NovaOrdemServico = () => {
                     id="conexaoA"
                     value={dadosTecnicos.conexaoA}
                     onChange={(e) => setDadosTecnicos({ ...dadosTecnicos, conexaoA: e.target.value })}
-                    placeholder="Ex: 3/4 NPT"
+                    placeholder={companyUiText("Ex: 3/4 NPT")}
                   />
                 </div>
                 <div>
@@ -2200,7 +2201,7 @@ const NovaOrdemServico = () => {
                     id="conexaoB"
                     value={dadosTecnicos.conexaoB}
                     onChange={(e) => setDadosTecnicos({ ...dadosTecnicos, conexaoB: e.target.value })}
-                    placeholder="Ex: 1/2 NPT"
+                    placeholder={companyUiText("Ex: 1/2 NPT")}
                   />
                 </div>
               </div>
@@ -2211,9 +2212,10 @@ const NovaOrdemServico = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  ⚠️ Problemas Apresentados
+                  
+                  <CompanyText text={"⚠️ Problemas Apresentados"} />
                 </CardTitle>
-                <CardDescription>Problemas informados na entrada do equipamento</CardDescription>
+                <CardDescription><CompanyText text={"Problemas informados na entrada do equipamento"} /></CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="bg-muted/50 p-4 rounded-lg">
@@ -2306,7 +2308,7 @@ const NovaOrdemServico = () => {
                       <div className="relative">
                         <img 
                           src={preview} 
-                          alt={`Foto análise ${index + 1}`}
+                          alt={companyUiFormat("Foto análise {{0}}", [index + 1])}
                           className="w-full h-32 object-cover rounded-lg border"
                         />
                         <button
@@ -2363,7 +2365,7 @@ const NovaOrdemServico = () => {
               </div>
               {previewsAnalise.length > 0 && (
                 <p className="text-sm text-muted-foreground mt-2">
-                  {previewsAnalise.length} foto(s) adicionada(s)
+                  {previewsAnalise.length}  <CompanyText text={"foto(s) adicionada(s)"} />
                 </p>
               )}
             </CardContent>
@@ -2437,7 +2439,7 @@ const NovaOrdemServico = () => {
                 <div className="space-y-2">
                   <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-end p-3 bg-background rounded-lg border">
                     <div>
-                      <Label htmlFor="qtd-servicos-adicionais" className="text-xs text-muted-foreground">Quantidade</Label>
+                      <Label htmlFor="qtd-servicos-adicionais" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                       <QuantityInput
                         value={novoServicoAdicional.quantidade}
                         onChange={(value) => setNovoServicoAdicional({
@@ -2447,7 +2449,7 @@ const NovaOrdemServico = () => {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="codigo-servicos-adicionais" className="text-xs text-muted-foreground">Código</Label>
+                      <Label htmlFor="codigo-servicos-adicionais" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                       <Input
                         id="codigo-servicos-adicionais"
                         className="w-24"
@@ -2456,11 +2458,11 @@ const NovaOrdemServico = () => {
                           ...novoServicoAdicional,
                           codigo: e.target.value
                         })}
-                        placeholder="Código"
+                        placeholder={companyUiText("Código")}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="nome-servicos-adicionais" className="text-xs text-muted-foreground">Nome do Serviço</Label>
+                      <Label htmlFor="nome-servicos-adicionais" className="text-xs text-muted-foreground"><CompanyText text={"Nome do Serviço"} /></Label>
                       <Input
                         id="nome-servicos-adicionais"
                         value={novoServicoAdicional.nome}
@@ -2468,7 +2470,7 @@ const NovaOrdemServico = () => {
                           ...novoServicoAdicional,
                           nome: e.target.value
                         })}
-                        placeholder="Descreva o serviço..."
+                        placeholder={companyUiText("Descreva o serviço...")}
                       />
                     </div>
                     <Button
@@ -2481,7 +2483,8 @@ const NovaOrdemServico = () => {
                       }}
                       disabled={!novoServicoAdicional.nome.trim()}
                     >
-                      Adicionar
+                      
+                      <CompanyText text={"Adicionar"} />
                     </Button>
                   </div>
                   
@@ -2490,7 +2493,7 @@ const NovaOrdemServico = () => {
                       {servicosAdicionais.map((servico, index) => (
                         <div key={index} className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-muted/30 rounded-lg border">
                           <div>
-                            <Label className="text-xs text-muted-foreground">Quantidade</Label>
+                            <Label className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                             <QuantityInput
                               value={servico.quantidade}
                               onChange={(value) => {
@@ -2501,7 +2504,7 @@ const NovaOrdemServico = () => {
                             />
                           </div>
                           <div>
-                            <Label className="text-xs text-muted-foreground">Código</Label>
+                            <Label className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                             <Input
                               className="w-24 h-8"
                               value={servico.codigo || ""}
@@ -2510,11 +2513,11 @@ const NovaOrdemServico = () => {
                                 updated[index].codigo = e.target.value;
                                 setServicosAdicionais(updated);
                               }}
-                              placeholder="Código"
+                              placeholder={companyUiText("Código")}
                             />
                           </div>
                           <div>
-                            <Label className="text-xs text-muted-foreground">Nome do Serviço</Label>
+                            <Label className="text-xs text-muted-foreground"><CompanyText text={"Nome do Serviço"} /></Label>
                             <Input
                               className="h-8"
                               value={servico.nome}
@@ -2533,7 +2536,8 @@ const NovaOrdemServico = () => {
                               setServicosAdicionais(servicosAdicionais.filter((_, i) => i !== index));
                             }}
                           >
-                            Remover
+                            
+                            <CompanyText text={"Remover"} />
                           </Button>
                         </div>
                       ))}
@@ -2551,13 +2555,14 @@ const NovaOrdemServico = () => {
                 servicosPersonalizados.trim()) && (
                 <div className="mt-6 p-4 bg-muted/30 rounded-lg border">
                   <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
-                    ✅ Serviços Selecionados
+                    
+                    <CompanyText text={"✅ Serviços Selecionados"} />
                   </h4>
                   <div className="space-y-3">
                     {servicosPreDeterminados.desmontagem && (
                       <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-desmontagem" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-desmontagem" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={servicosQuantidades.desmontagem}
                             onChange={(value) => setServicosQuantidades({
@@ -2567,10 +2572,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-desmontagem" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-desmontagem" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-desmontagem"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(servicosQuantidades as any).desmontagem_codigo || ""}
                             onChange={(e) => setServicosQuantidades({
@@ -2580,7 +2585,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-desmontagem" className="text-xs text-muted-foreground">Nome do Serviço</Label>
+                          <Label htmlFor="nome-desmontagem" className="text-xs text-muted-foreground"><CompanyText text={"Nome do Serviço"} /></Label>
                           <Input
                             id="nome-desmontagem"
                             value={servicosNomes.desmontagem}
@@ -2605,7 +2610,7 @@ const NovaOrdemServico = () => {
                     {servicosPreDeterminados.limpeza && (
                        <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-limpeza" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-limpeza" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={servicosQuantidades.limpeza}
                             onChange={(value) => setServicosQuantidades({
@@ -2615,10 +2620,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-limpeza" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-limpeza" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-limpeza"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(servicosQuantidades as any).limpeza_codigo || ""}
                             onChange={(e) => setServicosQuantidades({
@@ -2628,7 +2633,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-limpeza" className="text-xs text-muted-foreground">Nome do Serviço</Label>
+                          <Label htmlFor="nome-limpeza" className="text-xs text-muted-foreground"><CompanyText text={"Nome do Serviço"} /></Label>
                           <Input
                             id="nome-limpeza"
                             value={servicosNomes.limpeza}
@@ -2653,7 +2658,7 @@ const NovaOrdemServico = () => {
                     {servicosPreDeterminados.teste && (
                        <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-teste" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-teste" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={servicosQuantidades.teste}
                             onChange={(value) => setServicosQuantidades({
@@ -2663,10 +2668,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-teste" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-teste" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-teste"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(servicosQuantidades as any).teste_codigo || ""}
                             onChange={(e) => setServicosQuantidades({
@@ -2676,7 +2681,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-teste" className="text-xs text-muted-foreground">Nome do Serviço</Label>
+                          <Label htmlFor="nome-teste" className="text-xs text-muted-foreground"><CompanyText text={"Nome do Serviço"} /></Label>
                           <Input
                             id="nome-teste"
                             value={servicosNomes.teste}
@@ -2701,7 +2706,7 @@ const NovaOrdemServico = () => {
                     {servicosPreDeterminados.pintura && (
                        <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-pintura" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-pintura" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={servicosQuantidades.pintura}
                             onChange={(value) => setServicosQuantidades({
@@ -2711,10 +2716,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-pintura" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-pintura" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-pintura"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(servicosQuantidades as any).pintura_codigo || ""}
                             onChange={(e) => setServicosQuantidades({
@@ -2724,7 +2729,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-pintura" className="text-xs text-muted-foreground">Nome do Serviço</Label>
+                          <Label htmlFor="nome-pintura" className="text-xs text-muted-foreground"><CompanyText text={"Nome do Serviço"} /></Label>
                           <Input
                             id="nome-pintura"
                             value={servicosNomes.pintura}
@@ -2749,7 +2754,7 @@ const NovaOrdemServico = () => {
                     {servicosPreDeterminados.recondicionamento && (
                        <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-recondicionamento" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-recondicionamento" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={servicosQuantidades.recondicionamento}
                             onChange={(value) => setServicosQuantidades({
@@ -2759,10 +2764,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-recondicionamento" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-recondicionamento" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-recondicionamento"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(servicosQuantidades as any).recondicionamento_codigo || ""}
                             onChange={(e) => setServicosQuantidades({
@@ -2772,7 +2777,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-recondicionamento" className="text-xs text-muted-foreground">Nome do Serviço</Label>
+                          <Label htmlFor="nome-recondicionamento" className="text-xs text-muted-foreground"><CompanyText text={"Nome do Serviço"} /></Label>
                           <Input
                             id="nome-recondicionamento"
                             value={servicosNomes.recondicionamento}
@@ -2797,7 +2802,7 @@ const NovaOrdemServico = () => {
                     {servicosPersonalizados.trim() && (
                        <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-personalizado" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-personalizado" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={servicosQuantidades.personalizado}
                             onChange={(value) => setServicosQuantidades({
@@ -2807,10 +2812,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-personalizado" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-personalizado" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-personalizado"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(servicosQuantidades as any).personalizado_codigo || ""}
                             onChange={(e) => setServicosQuantidades({
@@ -2820,7 +2825,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-personalizado" className="text-xs text-muted-foreground">Nome do Serviço</Label>
+                          <Label htmlFor="nome-personalizado" className="text-xs text-muted-foreground"><CompanyText text={"Nome do Serviço"} /></Label>
                           <Input
                             id="nome-personalizado"
                             value={servicosPersonalizados}
@@ -2848,10 +2853,12 @@ const NovaOrdemServico = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                🏭 Usinagem
+                
+                <CompanyText text={"🏭 Usinagem"} />
               </CardTitle>
               <CardDescription>
-                Trabalhos de usinagem necessários
+                
+                <CompanyText text={"Trabalhos de usinagem necessários"} />
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -2864,7 +2871,7 @@ const NovaOrdemServico = () => {
                       setUsinagem({...usinagem, usinagemHaste: checked as boolean})
                     }
                   />
-                  <Label htmlFor="usinagem-haste">Usinagem de haste</Label>
+                  <Label htmlFor="usinagem-haste"><CompanyText text={"Usinagem de haste"} /></Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox 
@@ -2874,7 +2881,7 @@ const NovaOrdemServico = () => {
                       setUsinagem({...usinagem, usinagemTampaGuia: checked as boolean})
                     }
                   />
-                  <Label htmlFor="usinagem-tampa-guia">Usinagem de tampa guia</Label>
+                  <Label htmlFor="usinagem-tampa-guia"><CompanyText text={"Usinagem de tampa guia"} /></Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox 
@@ -2884,7 +2891,7 @@ const NovaOrdemServico = () => {
                       setUsinagem({...usinagem, usinagemEmbolo: checked as boolean})
                     }
                   />
-                  <Label htmlFor="usinagem-embolo">Usinagem de êmbolo</Label>
+                  <Label htmlFor="usinagem-embolo"><CompanyText text={"Usinagem de êmbolo"} /></Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox 
@@ -2894,7 +2901,7 @@ const NovaOrdemServico = () => {
                       setUsinagem({...usinagem, usinagemCabecoteDianteiro: checked as boolean})
                     }
                   />
-                  <Label htmlFor="usinagem-cabecote-dianteiro">Usinagem de cabeçote dianteiro canal do oring</Label>
+                  <Label htmlFor="usinagem-cabecote-dianteiro"><CompanyText text={"Usinagem de cabeçote dianteiro canal do oring"} /></Label>
                 </div>
                 <div className="flex items-center space-x-2 md:col-span-2">
                   <Checkbox 
@@ -2904,16 +2911,16 @@ const NovaOrdemServico = () => {
                       setUsinagem({...usinagem, usinagemCabecoteTraseiro: checked as boolean})
                     }
                   />
-                  <Label htmlFor="usinagem-cabecote-traseiro">Usinagem cabeçote traseiro canal do oring</Label>
+                  <Label htmlFor="usinagem-cabecote-traseiro"><CompanyText text={"Usinagem cabeçote traseiro canal do oring"} /></Label>
                 </div>
               </div>
               
               <div>
-                <Label htmlFor="usinagemPersonalizada">Usinagem Adicionais</Label>
+                <Label htmlFor="usinagemPersonalizada"><CompanyText text={"Usinagem Adicionais"} /></Label>
                 <div className="space-y-2">
                   <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-end p-3 bg-background rounded-lg border">
                     <div>
-                      <Label htmlFor="qtd-usinagem-adicionais" className="text-xs text-muted-foreground">Quantidade</Label>
+                      <Label htmlFor="qtd-usinagem-adicionais" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                       <Input
                         id="qtd-usinagem-adicionais"
                         type="number"
@@ -2928,7 +2935,7 @@ const NovaOrdemServico = () => {
                       />
                     </div>
                     <div>
-                      <Label htmlFor="codigo-usinagem-adicionais" className="text-xs text-muted-foreground">Código</Label>
+                      <Label htmlFor="codigo-usinagem-adicionais" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                       <Input
                         id="codigo-usinagem-adicionais"
                         className="w-24"
@@ -2937,11 +2944,11 @@ const NovaOrdemServico = () => {
                           ...novaUsinagemAdicional,
                           codigo: e.target.value
                         })}
-                        placeholder="Código"
+                        placeholder={companyUiText("Código")}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="nome-usinagem-adicionais" className="text-xs text-muted-foreground">Nome da Usinagem</Label>
+                      <Label htmlFor="nome-usinagem-adicionais" className="text-xs text-muted-foreground"><CompanyText text={"Nome da Usinagem"} /></Label>
                       <Input
                         id="nome-usinagem-adicionais"
                         value={novaUsinagemAdicional.nome}
@@ -2949,7 +2956,7 @@ const NovaOrdemServico = () => {
                           ...novaUsinagemAdicional,
                           nome: e.target.value
                         })}
-                        placeholder="Descreva a usinagem..."
+                        placeholder={companyUiText("Descreva a usinagem...")}
                       />
                     </div>
                     <Button
@@ -2962,7 +2969,8 @@ const NovaOrdemServico = () => {
                       }}
                       disabled={!novaUsinagemAdicional.nome.trim()}
                     >
-                      Adicionar
+                      
+                      <CompanyText text={"Adicionar"} />
                     </Button>
                   </div>
                   
@@ -2971,7 +2979,7 @@ const NovaOrdemServico = () => {
                       {usinagemAdicional.map((usinagem, index) => (
                         <div key={index} className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-muted/30 rounded-lg border">
                           <div>
-                            <Label className="text-xs text-muted-foreground">Quantidade</Label>
+                            <Label className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                             <QuantityInput
                               value={usinagem.quantidade}
                               onChange={(value) => {
@@ -2982,7 +2990,7 @@ const NovaOrdemServico = () => {
                             />
                           </div>
                           <div>
-                            <Label className="text-xs text-muted-foreground">Código</Label>
+                            <Label className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                             <Input
                               className="w-24 h-8"
                               value={usinagem.codigo || ""}
@@ -2991,11 +2999,11 @@ const NovaOrdemServico = () => {
                                 updated[index].codigo = e.target.value;
                                 setUsinagemAdicional(updated);
                               }}
-                              placeholder="Código"
+                              placeholder={companyUiText("Código")}
                             />
                           </div>
                           <div>
-                            <Label className="text-xs text-muted-foreground">Nome da Usinagem</Label>
+                            <Label className="text-xs text-muted-foreground"><CompanyText text={"Nome da Usinagem"} /></Label>
                             <Input
                               className="h-8"
                               value={usinagem.nome}
@@ -3014,7 +3022,8 @@ const NovaOrdemServico = () => {
                               setUsinagemAdicional(usinagemAdicional.filter((_, i) => i !== index));
                             }}
                           >
-                            Remover
+                            
+                            <CompanyText text={"Remover"} />
                           </Button>
                         </div>
                       ))}
@@ -3032,13 +3041,14 @@ const NovaOrdemServico = () => {
                 usinagemPersonalizada.trim()) && (
                 <div className="mt-6 p-4 bg-muted/30 rounded-lg border">
                   <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
-                    ✅ Usinagens Selecionadas
+                    
+                    <CompanyText text={"✅ Usinagens Selecionadas"} />
                   </h4>
                   <div className="space-y-3">
                     {usinagem.usinagemHaste && (
                       <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-usinagem-haste" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-usinagem-haste" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={usinagemQuantidades.usinagemHaste}
                             onChange={(value) => setUsinagemQuantidades({
@@ -3048,10 +3058,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-usinagem-haste" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-usinagem-haste" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-usinagem-haste"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(usinagemQuantidades as any).usinagemHaste_codigo || ""}
                             onChange={(e) => setUsinagemQuantidades({
@@ -3061,7 +3071,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-usinagem-haste" className="text-xs text-muted-foreground">Nome da Usinagem</Label>
+                          <Label htmlFor="nome-usinagem-haste" className="text-xs text-muted-foreground"><CompanyText text={"Nome da Usinagem"} /></Label>
                           <Input
                             id="nome-usinagem-haste"
                             value={usinagemNomes.usinagemHaste}
@@ -3086,7 +3096,7 @@ const NovaOrdemServico = () => {
                     {usinagem.usinagemTampaGuia && (
                       <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-usinagem-tampa" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-usinagem-tampa" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={usinagemQuantidades.usinagemTampaGuia}
                             onChange={(value) => setUsinagemQuantidades({
@@ -3096,10 +3106,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-usinagem-tampa" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-usinagem-tampa" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-usinagem-tampa"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(usinagemQuantidades as any).usinagemTampaGuia_codigo || ""}
                             onChange={(e) => setUsinagemQuantidades({
@@ -3109,7 +3119,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-usinagem-tampa" className="text-xs text-muted-foreground">Nome da Usinagem</Label>
+                          <Label htmlFor="nome-usinagem-tampa" className="text-xs text-muted-foreground"><CompanyText text={"Nome da Usinagem"} /></Label>
                           <Input
                             id="nome-usinagem-tampa"
                             value={usinagemNomes.usinagemTampaGuia}
@@ -3134,7 +3144,7 @@ const NovaOrdemServico = () => {
                     {usinagem.usinagemEmbolo && (
                       <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-usinagem-embolo" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-usinagem-embolo" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={usinagemQuantidades.usinagemEmbolo}
                             onChange={(value) => setUsinagemQuantidades({
@@ -3144,10 +3154,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-usinagem-embolo" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-usinagem-embolo" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-usinagem-embolo"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(usinagemQuantidades as any).usinagemEmbolo_codigo || ""}
                             onChange={(e) => setUsinagemQuantidades({
@@ -3157,7 +3167,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-usinagem-embolo" className="text-xs text-muted-foreground">Nome da Usinagem</Label>
+                          <Label htmlFor="nome-usinagem-embolo" className="text-xs text-muted-foreground"><CompanyText text={"Nome da Usinagem"} /></Label>
                           <Input
                             id="nome-usinagem-embolo"
                             value={usinagemNomes.usinagemEmbolo}
@@ -3182,7 +3192,7 @@ const NovaOrdemServico = () => {
                     {usinagem.usinagemCabecoteDianteiro && (
                       <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-usinagem-dianteiro" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-usinagem-dianteiro" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={usinagemQuantidades.usinagemCabecoteDianteiro}
                             onChange={(value) => setUsinagemQuantidades({
@@ -3192,10 +3202,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-usinagem-dianteiro" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-usinagem-dianteiro" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-usinagem-dianteiro"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(usinagemQuantidades as any).usinagemCabecoteDianteiro_codigo || ""}
                             onChange={(e) => setUsinagemQuantidades({
@@ -3205,7 +3215,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-usinagem-dianteiro" className="text-xs text-muted-foreground">Nome da Usinagem</Label>
+                          <Label htmlFor="nome-usinagem-dianteiro" className="text-xs text-muted-foreground"><CompanyText text={"Nome da Usinagem"} /></Label>
                           <Input
                             id="nome-usinagem-dianteiro"
                             value={usinagemNomes.usinagemCabecoteDianteiro}
@@ -3230,7 +3240,7 @@ const NovaOrdemServico = () => {
                     {usinagem.usinagemCabecoteTraseiro && (
                       <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-usinagem-traseiro" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-usinagem-traseiro" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={usinagemQuantidades.usinagemCabecoteTraseiro}
                             onChange={(value) => setUsinagemQuantidades({
@@ -3240,10 +3250,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-usinagem-traseiro" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-usinagem-traseiro" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-usinagem-traseiro"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(usinagemQuantidades as any).usinagemCabecoteTraseiro_codigo || ""}
                             onChange={(e) => setUsinagemQuantidades({
@@ -3253,7 +3263,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-usinagem-traseiro" className="text-xs text-muted-foreground">Nome da Usinagem</Label>
+                          <Label htmlFor="nome-usinagem-traseiro" className="text-xs text-muted-foreground"><CompanyText text={"Nome da Usinagem"} /></Label>
                           <Input
                             id="nome-usinagem-traseiro"
                             value={usinagemNomes.usinagemCabecoteTraseiro}
@@ -3278,7 +3288,7 @@ const NovaOrdemServico = () => {
                     {usinagemPersonalizada.trim() && (
                       <div className="grid grid-cols-1 md:grid-cols-[auto_auto_1fr_auto] gap-2 items-center p-3 bg-background rounded-lg border">
                         <div>
-                          <Label htmlFor="qtd-usinagem-personalizada" className="text-xs text-muted-foreground">Quantidade</Label>
+                          <Label htmlFor="qtd-usinagem-personalizada" className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                           <QuantityInput
                             value={usinagemQuantidades.personalizada}
                             onChange={(value) => setUsinagemQuantidades({
@@ -3288,10 +3298,10 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="codigo-usinagem-personalizada" className="text-xs text-muted-foreground">Código</Label>
+                          <Label htmlFor="codigo-usinagem-personalizada" className="text-xs text-muted-foreground"><CompanyText text={"Código"} /></Label>
                           <Input
                             id="codigo-usinagem-personalizada"
-                            placeholder="Código"
+                            placeholder={companyUiText("Código")}
                             className="w-24 h-8"
                             value={(usinagemQuantidades as any).personalizada_codigo || ""}
                             onChange={(e) => setUsinagemQuantidades({
@@ -3301,7 +3311,7 @@ const NovaOrdemServico = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="nome-usinagem-personalizada" className="text-xs text-muted-foreground">Nome da Usinagem</Label>
+                          <Label htmlFor="nome-usinagem-personalizada" className="text-xs text-muted-foreground"><CompanyText text={"Nome da Usinagem"} /></Label>
                           <Input
                             id="nome-usinagem-personalizada"
                             value={usinagemPersonalizada}
@@ -3329,10 +3339,12 @@ const NovaOrdemServico = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                🔧 Peças Utilizadas
+                
+                <CompanyText text={"🔧 Peças Utilizadas"} />
               </CardTitle>
               <CardDescription>
-                Adicione as peças necessárias para o reparo
+                
+                <CompanyText text={"Adicione as peças necessárias para o reparo"} />
               </CardDescription>
               {empresaAtual?.id && supportsSealAssistant(empresaAtual?.nome) && (
                 <div className="pt-2">
@@ -3353,7 +3365,7 @@ const NovaOrdemServico = () => {
               <div className="space-y-4">
                 <div className="grid grid-cols-3 gap-2 items-end">
                   <div>
-                    <Label>Quantidade</Label>
+                    <Label><CompanyText text={"Quantidade"} /></Label>
                     <QuantityInput
                       value={novaPecaAdicional.quantidade}
                       onChange={(value) => setNovaPecaAdicional({
@@ -3364,9 +3376,9 @@ const NovaOrdemServico = () => {
                   </div>
                   
                   <div>
-                    <Label>Nome da Peça</Label>
+                    <Label><CompanyText text={"Nome da Peça"} /></Label>
                     <Input
-                      placeholder="Descreva a peça..."
+                      placeholder={companyUiText("Descreva a peça...")}
                       value={novaPecaAdicional.peca}
                       onChange={(e) => setNovaPecaAdicional({
                         ...novaPecaAdicional,
@@ -3392,7 +3404,8 @@ const NovaOrdemServico = () => {
                         }
                       }}
                     >
-                      Adicionar Peça
+                      
+                      <CompanyText text={"Adicionar Peça"} />
                     </Button>
                   </div>
                 </div>
@@ -3401,13 +3414,14 @@ const NovaOrdemServico = () => {
                 {pecasUtilizadas.length > 0 && (
                   <div className="mt-6 p-4 bg-muted/30 rounded-lg border">
                     <h4 className="font-semibold text-sm mb-3 flex items-center gap-2">
-                      ✅ Peças Adicionadas
+                      
+                      <CompanyText text={"✅ Peças Adicionadas"} />
                     </h4>
                     <div className="space-y-3">
                       {pecasUtilizadas.map((peca, index) => (
                         <div key={index} className="grid grid-cols-[auto_1fr_auto] gap-4 items-center p-3 bg-background rounded-lg border">
                           <div>
-                            <Label htmlFor={`qtd-peca-${index}`} className="text-xs text-muted-foreground">Quantidade</Label>
+                            <Label htmlFor={`qtd-peca-${index}`} className="text-xs text-muted-foreground"><CompanyText text={"Quantidade"} /></Label>
                             <QuantityInput
                               value={peca.quantidade}
                               onChange={(value) => {
@@ -3418,7 +3432,7 @@ const NovaOrdemServico = () => {
                             />
                           </div>
                           <div>
-                            <Label htmlFor={`nome-peca-${index}`} className="text-xs text-muted-foreground">Nome da Peça</Label>
+                            <Label htmlFor={`nome-peca-${index}`} className="text-xs text-muted-foreground"><CompanyText text={"Nome da Peça"} /></Label>
                             <Input
                               id={`nome-peca-${index}`}
                               className="h-8"
@@ -3454,10 +3468,12 @@ const NovaOrdemServico = () => {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                📄 Documentos Técnicos
+                
+                <CompanyText text={"📄 Documentos Técnicos"} />
               </CardTitle>
               <CardDescription>
-                PDFs e documentos anexados à ordem
+                
+                <CompanyText text={"PDFs e documentos anexados à ordem"} />
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -3476,10 +3492,11 @@ const NovaOrdemServico = () => {
                   className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md cursor-pointer hover:bg-primary/90 transition-colors"
                 >
                   <Upload className="h-4 w-4" />
-                  Adicionar Documentos
+                  
+                  <CompanyText text={"Adicionar Documentos"} />
                 </Label>
                 <span className="text-sm text-muted-foreground">
-                  {documentosPdf.length + novosDocumentos.length} {(documentosPdf.length + novosDocumentos.length) === 1 ? 'documento' : 'documentos'}
+                  {documentosPdf.length + novosDocumentos.length} {(documentosPdf.length + novosDocumentos.length) === 1 ? companyUiText("documento") : companyUiText("documentos")}
                 </span>
               </div>
 
@@ -3496,7 +3513,7 @@ const NovaOrdemServico = () => {
                         <div>
                           <p className="font-medium text-sm">{doc.nome_arquivo}</p>
                           <p className="text-xs text-muted-foreground">
-                            {doc.tamanho_bytes ? `${(doc.tamanho_bytes / 1024).toFixed(2)} KB` : 'Tamanho desconhecido'}
+                            {doc.tamanho_bytes ? `${(doc.tamanho_bytes / 1024).toFixed(2)} KB` : companyUiText("Tamanho desconhecido")}
                           </p>
                         </div>
                       </div>
@@ -3525,16 +3542,17 @@ const NovaOrdemServico = () => {
                               link.click();
                               document.body.removeChild(link);
                               window.URL.revokeObjectURL(url);
-                              toast({ title: "Download iniciado", description: `${doc.nome_arquivo} está sendo baixado.` });
+                              toast({ title: companyUiText("Download iniciado"), description: companyUiFormat("{{0}} está sendo baixado.", [doc.nome_arquivo]) });
                             } catch (error) {
                               console.error('Erro ao baixar:', error);
-                              toast({ title: "Erro ao baixar", description: "Não foi possível baixar o arquivo.", variant: "destructive" });
+                              toast({ title: companyUiText("Erro ao baixar"), description: companyUiText("Não foi possível baixar o arquivo."), variant: "destructive" });
                             }
                           }}
                           className="flex items-center gap-2"
                         >
                           <Download className="h-4 w-4" />
-                          Baixar
+                          
+                          <CompanyText text={"Baixar"} />
                         </Button>
                         <Button
                           type="button"
@@ -3554,7 +3572,7 @@ const NovaOrdemServico = () => {
               {/* Novos documentos (ainda não salvos) */}
               {novosDocumentos.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs text-muted-foreground font-medium">Novos documentos (serão salvos ao confirmar):</p>
+                  <p className="text-xs text-muted-foreground font-medium"><CompanyText text={"Novos documentos (serão salvos ao confirmar):"} /></p>
                   {novosDocumentos.map((doc, index) => (
                     <div key={`novo-${index}`} className="flex items-center gap-3 p-3 bg-primary/5 rounded-lg border border-primary/20 group hover:bg-primary/10 transition-colors">
                       <FileText className="h-5 w-5 text-primary shrink-0" />
@@ -3580,7 +3598,8 @@ const NovaOrdemServico = () => {
 
               {documentosPdf.length === 0 && novosDocumentos.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-4">
-                  Nenhum documento anexado. Clique em "Adicionar Documentos" para anexar PDFs, planilhas ou outros arquivos.
+                  
+                  <CompanyText text={"Nenhum documento anexado. Clique em \"Adicionar Documentos\" para anexar PDFs, planilhas ou outros arquivos."} />
                 </p>
               )}
             </CardContent>
@@ -3607,7 +3626,8 @@ const NovaOrdemServico = () => {
               {isSaving ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Salvando...
+                  
+                  <CompanyText text={"Salvando..."} />
                 </>
               ) : (
                 <>

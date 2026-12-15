@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -113,7 +114,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
           .update({ respondido_em: new Date().toISOString() })
           .eq("id", fornId);
       }
-      toast.success("Preço salvo");
+      toast.success(companyUiText("Preço salvo"));
       carregar();
     } catch (e: any) {
       toast.error("Erro: " + e.message);
@@ -154,7 +155,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
         })
         .eq("id", fornId);
       if (error) throw error;
-      toast.success("Total salvo");
+      toast.success(companyUiText("Total salvo"));
       carregar();
     } catch (e: any) {
       toast.error("Erro: " + e.message);
@@ -164,7 +165,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
   const copiarLink = (token: string) => {
     const url = `${window.location.origin}/cotacao/${token}`;
     navigator.clipboard.writeText(url);
-    toast.success("Link copiado");
+    toast.success(companyUiText("Link copiado"));
   };
 
   const fmt = (n: number) =>
@@ -286,7 +287,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
       .update({ prazo_pagamento_dias: num })
       .eq("id", fornId);
     if (error) return toast.error("Erro: " + error.message);
-    toast.success("Prazo de pagamento salvo");
+    toast.success(companyUiText("Prazo de pagamento salvo"));
     carregar();
   };
 
@@ -294,7 +295,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
     const ords = Array.from(new Set(itens.map((i) => i.ordem_servico_id).filter(Boolean))) as string[];
     const ordemId = ords[0] || null; // se houver várias, usa a primeira; usuário pode editar depois
     if (!ordemId) {
-      toast.error("Cotação sem OS vinculada — não é possível sincronizar item novo");
+      toast.error(companyUiText("Cotação sem OS vinculada — não é possível sincronizar item novo"));
       return;
     }
     const descPlaceholder = tipo === "usinagem" ? "Nova usinagem (usinagem)" : "Nova peça";
@@ -323,7 +324,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
         { onConflict: "cotacao_fornecedor_id,cotacao_item_id" },
       );
     }
-    toast.success("Item adicionado — preencha descrição e valor");
+    toast.success(companyUiText("Item adicionado — preencha descrição e valor"));
     await carregar();
     await sincronizarTodasOS();
   };
@@ -333,7 +334,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
     await supabase.from("cotacao_propostas").delete().eq("cotacao_item_id", itemId);
     const { error } = await supabase.from("cotacao_itens").delete().eq("id", itemId);
     if (error) return toast.error("Erro: " + error.message);
-    toast.success("Item removido");
+    toast.success(companyUiText("Item removido"));
     await carregar();
     await sincronizarTodasOS();
   };
@@ -392,7 +393,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
         .update({ status: "finalizada" })
         .eq("id", cotacaoId);
       if (e2) throw e2;
-      toast.success("Compra finalizada");
+      toast.success(companyUiText("Compra finalizada"));
       onOpenChange(false);
     } catch (err: any) {
       toast.error("Erro ao finalizar: " + err.message);
@@ -405,7 +406,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent>
-          <p className="text-center py-12 text-muted-foreground">{loading ? "Carregando..." : "Sem dados"}</p>
+          <p className="text-center py-12 text-muted-foreground">{loading ? companyUiText("Carregando...") : companyUiText("Sem dados")}</p>
         </DialogContent>
       </Dialog>
     );
@@ -417,7 +418,8 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
         <div className="px-6 pt-6">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-3">
-            Cotação {cotacao.numero}
+            
+            <CompanyText text={"Cotação"} /> {cotacao.numero}
             <Badge variant={cotacao.status === "finalizada" ? "default" : "secondary"}>{cotacao.status}</Badge>
           </DialogTitle>
           {cotacao.observacoes && (
@@ -431,20 +433,20 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
             {/* Status fornecedores */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold">Fornecedores convidados</h3>
+                <h3 className="text-sm font-semibold"><CompanyText text={"Fornecedores convidados"} /></h3>
                 <div className="flex items-center gap-2">
                   <span className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Trophy className="h-3 w-3" /> Vencedor:
+                    <Trophy className="h-3 w-3" />  <CompanyText text={"Vencedor:"} />
                   </span>
                   <Select
                     value={cotacao.vencedor_fornecedor_id || "__none__"}
                     onValueChange={definirVencedor}
                   >
                     <SelectTrigger className="h-8 w-[220px]">
-                      <SelectValue placeholder="Selecione" />
+                      <SelectValue placeholder={companyUiText("Selecione")} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="__none__">— Nenhum —</SelectItem>
+                      <SelectItem value="__none__"><CompanyText text={"— Nenhum —"} /></SelectItem>
                       {forns.map((f) => (
                         <SelectItem key={f.id} value={f.id}>
                           {f.fornecedor_nome}
@@ -473,11 +475,11 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                       <div className="text-xs text-muted-foreground flex items-center gap-2 mt-0.5">
                         {f.respondido_em ? (
                           <span className="text-green-600 flex items-center gap-1">
-                            <CheckCircle2 className="h-3 w-3" /> Respondeu em {format(new Date(f.respondido_em), "dd/MM HH:mm")}
+                            <CheckCircle2 className="h-3 w-3" />  <CompanyText text={"Respondeu em"} /> {format(new Date(f.respondido_em), "dd/MM HH:mm")}
                           </span>
                         ) : (
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" /> Aguardando
+                            <Clock className="h-3 w-3" />  <CompanyText text={"Aguardando"} />
                           </span>
                         )}
                         · {f.prazo_pagamento_dias || 28}ddl
@@ -505,10 +507,10 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                   <div className="flex items-center justify-between flex-wrap gap-3">
                     <div className="flex items-center gap-2">
                       <Trophy className="h-5 w-5 text-green-600" />
-                      <h3 className="text-base font-semibold">Fechamento com {venc.fornecedor_nome}</h3>
+                      <h3 className="text-base font-semibold"><CompanyText text={"Fechamento com"} /> {venc.fornecedor_nome}</h3>
                     </div>
                     <div className="flex items-center gap-2">
-                      <label className="text-xs text-muted-foreground">Prazo pagamento (dias):</label>
+                      <label className="text-xs text-muted-foreground"><CompanyText text={"Prazo pagamento (dias):"} /></label>
                       <Input
                         type="number"
                         key={`prazo-${venc.prazo_pagamento_dias ?? ""}`}
@@ -524,17 +526,18 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                     </div>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    Edite itens, valores e quantidades abaixo. As alterações são refletidas em tempo real na OS vinculada (peças/usinagens, QR code e histórico).
+                    
+                    <CompanyText text={"Edite itens, valores e quantidades abaixo. As alterações são refletidas em tempo real na OS vinculada (peças/usinagens, QR code e histórico)."} />
                   </p>
                   <div className="border rounded-md overflow-x-auto bg-background">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className="w-[100px]">Tipo</TableHead>
-                          <TableHead>Descrição</TableHead>
-                          <TableHead className="text-right w-[90px]">Qtd</TableHead>
+                          <TableHead className="w-[100px]"><CompanyText text={"Tipo"} /></TableHead>
+                          <TableHead><CompanyText text={"Descrição"} /></TableHead>
+                          <TableHead className="text-right w-[90px]"><CompanyText text={"Qtd"} /></TableHead>
                           <TableHead className="w-[70px]">Un</TableHead>
-                          <TableHead className="text-right w-[130px]">Valor unit.</TableHead>
+                          <TableHead className="text-right w-[130px]"><CompanyText text={"Valor unit."} /></TableHead>
                           <TableHead className="text-right w-[130px]">Total</TableHead>
                           <TableHead className="w-[40px]">{" "}</TableHead>
                         </TableRow>
@@ -550,7 +553,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                               <TableCell>
                                 <Badge variant={tipo === "usinagem" ? "outline" : "secondary"} className="gap-1 text-[10px]">
                                   {tipo === "usinagem" && <Wrench className="h-3 w-3" />}
-                                  {tipo === "usinagem" ? "Usinagem" : "Peça"}
+                                  {tipo === "usinagem" ? companyUiText("Usinagem") : companyUiText("Peça")}
                                 </Badge>
                               </TableCell>
                               <TableCell>
@@ -610,10 +613,12 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                         })}
                          <TableRow className="bg-muted/40">
                            <TableCell colSpan={4} className="font-semibold">
-                             Total do fechamento
+                             
+                             <CompanyText text={"Total do fechamento"} />
                              {venc.valor_total_manual != null && Number(venc.valor_total_manual) > 0 && (
                                <span className="ml-2 text-xs font-normal text-muted-foreground">
-                                 (calculado: {fmt(totalFech)})
+                                 
+                                 <CompanyText text={"(calculado:"} /> {fmt(totalFech)})
                                </span>
                              )}
                            </TableCell>
@@ -650,10 +655,10 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" variant="outline" onClick={() => adicionarItemFechamento("peca")}>
-                      <Plus className="h-3 w-3 mr-1" /> Adicionar peça
+                      <Plus className="h-3 w-3 mr-1" />  <CompanyText text={"Adicionar peça"} />
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => adicionarItemFechamento("usinagem")}>
-                      <Plus className="h-3 w-3 mr-1" /> Adicionar usinagem
+                      <Plus className="h-3 w-3 mr-1" />  <CompanyText text={"Adicionar usinagem"} />
                     </Button>
                     <Button
                       size="sm"
@@ -662,7 +667,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                       className="ml-auto bg-green-600 hover:bg-green-700 text-white"
                     >
                       <CheckCircle2 className="h-3 w-3 mr-1" />
-                      {finalizando ? "Finalizando..." : "Finalizar compra"}
+                      {finalizando ? companyUiText("Finalizando...") : companyUiText("Finalizar compra")}
                     </Button>
                   </div>
                 </div>
@@ -672,9 +677,9 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
             {/* Comparativo */}
             <Collapsible defaultOpen={!cotacao.vencedor_fornecedor_id}>
               <div className="flex items-center justify-between mb-2">
-                <h3 className="text-sm font-semibold">Comparativo (preço unitário e total)</h3>
+                <h3 className="text-sm font-semibold"><CompanyText text={"Comparativo (preço unitário e total)"} /></h3>
                 <CollapsibleTrigger asChild>
-                  <Button size="sm" variant="ghost">Mostrar / ocultar</Button>
+                  <Button size="sm" variant="ghost"><CompanyText text={"Mostrar / ocultar"} /></Button>
                 </CollapsibleTrigger>
               </div>
               <CollapsibleContent>
@@ -683,7 +688,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="min-w-[200px]">Item</TableHead>
-                      <TableHead className="text-right">Qtd</TableHead>
+                      <TableHead className="text-right"><CompanyText text={"Qtd"} /></TableHead>
                       {forns.map((f) => (
                         <TableHead key={f.id} className="text-right min-w-[180px]">
                           {f.fornecedor_nome}
@@ -717,7 +722,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                               >
                                 {isUsinagem && (
                                   <Badge variant="outline" className="mb-1 gap-1 text-[10px]">
-                                    <Wrench className="h-3 w-3" /> usinagem
+                                    <Wrench className="h-3 w-3" />  <CompanyText text={"usinagem"} />
                                   </Badge>
                                 )}
                                 <div className="flex gap-1 items-center">
@@ -727,7 +732,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                                     key={`unit-${valorAtual}`}
                                     defaultValue={valorAtual}
                                     placeholder="unit"
-                                    title="Preço unitário"
+                                    title={companyUiText("Preço unitário")}
                                     className={`h-8 text-right ${isBest ? "font-semibold" : ""}`}
                                     onBlur={(e) => salvarPreco(f.id, it.id, e.target.value)}
                                     onKeyDown={(e) => {
@@ -740,7 +745,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                                     key={`tot-${totalAtual}`}
                                     defaultValue={totalAtual}
                                     placeholder="total"
-                                    title="Valor total (calcula unitário)"
+                                    title={companyUiText("Valor total (calcula unitário)")}
                                     className="h-8 text-right"
                                     onBlur={(e) => salvarTotal(f.id, it.id, e.target.value)}
                                     onKeyDown={(e) => {
@@ -755,7 +760,7 @@ export function CompararCotacaoModal({ cotacaoId, open, onOpenChange }: Props) {
                                 )}
                                 {p?.prazo_entrega_dias != null && (
                                   <div className="text-xs text-muted-foreground">
-                                    {p.prazo_entrega_dias}d entrega
+                                    {p.prazo_entrega_dias}<CompanyText text={"d entrega"} />
                                   </div>
                                 )}
                                 {isUsinagem && p?.descricao_alternativa && (

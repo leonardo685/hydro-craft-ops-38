@@ -1,12 +1,14 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useAutomaticEnglish } from "@/hooks/use-automatic-english"
 
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
   ({ className, ...props }, ref) => {
+    const translateOnBlur = useAutomaticEnglish(props.onChange);
     return (
       <textarea
         className={cn(
@@ -15,6 +17,10 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         )}
         ref={ref}
         {...props}
+        onBlur={(event) => {
+          props.onBlur?.(event);
+          void translateOnBlur(event);
+        }}
       />
     )
   }

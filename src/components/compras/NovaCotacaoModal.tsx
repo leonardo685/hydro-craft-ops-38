@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -173,9 +174,9 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
 
   const handleSalvar = async () => {
     if (!empresaAtual?.id) return;
-    if (itens.length === 0) return toast.error("Adicione pelo menos um item");
-    if (selecionados.size === 0) return toast.error("Selecione pelo menos um fornecedor");
-    if (itens.some((i) => !i.descricao.trim())) return toast.error("Preencha a descrição de todos os itens");
+    if (itens.length === 0) return toast.error(companyUiText("Adicione pelo menos um item"));
+    if (selecionados.size === 0) return toast.error(companyUiText("Selecione pelo menos um fornecedor"));
+    if (itens.some((i) => !i.descricao.trim())) return toast.error(companyUiText("Preencha a descrição de todos os itens"));
 
     setSaving(true);
     try {
@@ -222,7 +223,7 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
       );
       if (e3) throw e3;
 
-      toast.success(`Cotação ${numero} criada`);
+      toast.success(companyUiFormat("Cotação {{0}} criada", [numero]));
       reset();
       onOpenChange(false);
       onCreated?.();
@@ -241,7 +242,7 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Nova Cotação</DialogTitle>
+          <DialogTitle><CompanyText text={"Nova Cotação"} /></DialogTitle>
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto pr-4 -mr-2">
@@ -249,15 +250,15 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
             {/* Dados básicos */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <Label>Prazo para resposta</Label>
+                <Label><CompanyText text={"Prazo para resposta"} /></Label>
                 <Input type="date" value={prazoResposta} onChange={(e) => setPrazoResposta(e.target.value)} />
               </div>
               <div className="md:col-span-2">
-                <Label>Observações</Label>
+                <Label><CompanyText text={"Observações"} /></Label>
                 <Textarea
                   value={observacoes}
                   onChange={(e) => setObservacoes(e.target.value)}
-                  placeholder="Informações adicionais ao fornecedor (entrega, qualidade, etc.)"
+                  placeholder={companyUiText("Informações adicionais ao fornecedor (entrega, qualidade, etc.)")}
                   rows={2}
                 />
               </div>
@@ -266,15 +267,15 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
             {/* Itens */}
             <div>
               <div className="mb-3">
-                <Label className="text-base">Ordem de serviço</Label>
+                <Label className="text-base"><CompanyText text={"Ordem de serviço"} /></Label>
                 <Select value={ordemSelecionada} onValueChange={selecionarOrdem}>
                   <SelectTrigger>
-                    <SelectValue placeholder={ordens.length === 0 ? "Nenhuma ordem em aberto" : "Selecione uma ordem"} />
+                    <SelectValue placeholder={ordens.length === 0 ? companyUiText("Nenhuma ordem em aberto") : companyUiText("Selecione uma ordem")} />
                   </SelectTrigger>
                   <SelectContent>
                     {ordens.map((o) => (
                       <SelectItem key={o.id} value={o.id}>
-                        {o.numero_ordem} — {o.cliente_nome || "Sem cliente"} ({o.pecas.length} itens)
+                        {o.numero_ordem} — {o.cliente_nome || "Sem cliente"} ({o.pecas.length}  <CompanyText text={"itens)"} />
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -283,7 +284,8 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
                   <div className="mt-3 border rounded-md divide-y">
                     {(ordens.find((o) => o.id === ordemSelecionada)?.pecas || []).length === 0 ? (
                       <p className="text-sm text-muted-foreground text-center py-4">
-                        Esta ordem não tem itens. Adicione manualmente abaixo.
+                        
+                        <CompanyText text={"Esta ordem não tem itens. Adicione manualmente abaixo."} />
                       </p>
                     ) : (
                       (ordens.find((o) => o.id === ordemSelecionada)?.pecas || []).map((p, i) => {
@@ -303,7 +305,8 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
                                 <span className="truncate">{p.descricao}</span>
                                 {cotado && (
                                   <Badge variant="secondary" className="text-[10px]">
-                                    já cotado
+                                    
+                                    <CompanyText text={"já cotado"} />
                                   </Badge>
                                 )}
                               </div>
@@ -320,22 +323,23 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
               </div>
 
               <div className="flex items-center justify-between mb-2">
-                <Label className="text-base">Itens da cotação ({itens.length})</Label>
+                <Label className="text-base"><CompanyText text={"Itens da cotação ("} />{itens.length})</Label>
                 <Button size="sm" variant="outline" onClick={() => addItem({ ordem_servico_id: ordemSelecionada || null })}>
-                  <Plus className="h-4 w-4 mr-1" /> Item manual
+                  <Plus className="h-4 w-4 mr-1" />  <CompanyText text={"Item manual"} />
                 </Button>
               </div>
 
               <div className="space-y-2">
                 {itens.length === 0 && (
                   <p className="text-sm text-muted-foreground text-center py-6 border rounded-md">
-                    Selecione uma ordem acima para carregar seus itens, ou adicione um item manual.
+                    
+                    <CompanyText text={"Selecione uma ordem acima para carregar seus itens, ou adicione um item manual."} />
                   </p>
                 )}
                 {itens.map((it, idx) => (
                   <div key={idx} className="grid grid-cols-12 gap-2 items-end border rounded-md p-2">
                     <div className="col-span-7">
-                      <Label className="text-xs">Descrição</Label>
+                      <Label className="text-xs"><CompanyText text={"Descrição"} /></Label>
                       <Input
                         value={it.descricao}
                         onChange={(e) => {
@@ -345,7 +349,7 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
                       />
                     </div>
                     <div className="col-span-2">
-                      <Label className="text-xs">Qtd</Label>
+                      <Label className="text-xs"><CompanyText text={"Qtd"} /></Label>
                       <Input
                         type="number"
                         min={0}
@@ -357,7 +361,7 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
                       />
                     </div>
                     <div className="col-span-2">
-                      <Label className="text-xs">Unid.</Label>
+                      <Label className="text-xs"><CompanyText text={"Unid."} /></Label>
                       <Input
                         value={it.unidade}
                         onChange={(e) => {
@@ -377,12 +381,12 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
             {/* Fornecedores */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <Label className="text-base">Fornecedores ({selecionados.size} selecionados)</Label>
+                <Label className="text-base"><CompanyText text={"Fornecedores ("} />{selecionados.size}  <CompanyText text={"selecionados)"} /></Label>
                 <div className="relative w-56">
                   <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     className="pl-8"
-                    placeholder="Buscar fornecedor"
+                    placeholder={companyUiText("Buscar fornecedor")}
                     value={filtroForn}
                     onChange={(e) => setFiltroForn(e.target.value)}
                   />
@@ -391,7 +395,8 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
               <div className="border rounded-md max-h-64 overflow-y-auto">
                 {fornFiltrados.length === 0 ? (
                   <p className="text-sm text-muted-foreground text-center py-6">
-                    Nenhum fornecedor cadastrado.
+                    
+                    <CompanyText text={"Nenhum fornecedor cadastrado."} />
                   </p>
                 ) : (
                   fornFiltrados.map((f) => (
@@ -421,10 +426,11 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={saving}>
-            Cancelar
+            
+            <CompanyText text={"Cancelar"} />
           </Button>
           <Button onClick={handleSalvar} disabled={saving}>
-            {saving ? "Criando..." : "Criar cotação"}
+            {saving ? companyUiText("Criando...") : companyUiText("Criar cotação")}
           </Button>
         </DialogFooter>
       </DialogContent>

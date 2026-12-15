@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -71,7 +72,7 @@ const Cadastros = () => {
   const [novoEmailAdicional, setNovoEmailAdicional] = useState("");
   const adicionarEmailExtra = () => {
     const e = novoEmailAdicional.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { toast.error('Email inválido'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) { toast.error(companyUiText("Email inválido")); return; }
     if (!emailsAdicionais.includes(e) && e !== clienteForm.email.trim().toLowerCase()) setEmailsAdicionais([...emailsAdicionais, e]);
     setNovoEmailAdicional("");
   };
@@ -137,7 +138,7 @@ const Cadastros = () => {
       setClientes(data || []);
     } catch (error) {
       console.error('Erro ao carregar clientes:', error);
-      toast.error('Erro ao carregar clientes');
+      toast.error(companyUiText("Erro ao carregar clientes"));
     }
   };
 
@@ -155,7 +156,7 @@ const Cadastros = () => {
       setFornecedores(data || []);
     } catch (error) {
       console.error('Erro ao carregar fornecedores:', error);
-      toast.error('Erro ao carregar fornecedores');
+      toast.error(companyUiText("Erro ao carregar fornecedores"));
     }
   };
 
@@ -312,22 +313,22 @@ const Cadastros = () => {
         }]);
       if (placeholderError) throw placeholderError;
 
-      toast.success("Todos os dados de ordens foram removidos. Próxima ordem: MH-012-25");
+      toast.success(companyUiText("Todos os dados de ordens foram removidos. Próxima ordem: MH-012-25"));
       setTimeout(() => window.location.reload(), 1500);
     } catch (error) {
       console.error('Erro ao limpar ordens:', error);
-      toast.error("Erro ao limpar dados de ordens");
+      toast.error(companyUiText("Erro ao limpar dados de ordens"));
     }
   };
 
   const handleSaveCliente = async () => {
     if (!clienteForm.nome.trim()) {
-      toast.error('Nome é obrigatório');
+      toast.error(companyUiText("Nome é obrigatório"));
       return;
     }
 
     if (!empresaAtual?.id) {
-      toast.error('Selecione uma empresa antes de salvar o cliente');
+      toast.error(companyUiText("Selecione uma empresa antes de salvar o cliente"));
       return;
     }
 
@@ -356,14 +357,14 @@ const Cadastros = () => {
           .eq('id', editingCliente.id);
         
         if (error) throw error;
-        toast.success('Cliente atualizado com sucesso');
+        toast.success(companyUiText("Cliente atualizado com sucesso"));
       } else {
         const { error } = await supabase
           .from('clientes')
           .insert([{ ...dataToSave, empresa_id: empresaAtual.id } as any]);
         
         if (error) throw error;
-        toast.success('Cliente cadastrado com sucesso');
+        toast.success(companyUiText("Cliente cadastrado com sucesso"));
       }
       
       resetClienteForm();
@@ -371,16 +372,16 @@ const Cadastros = () => {
     } catch (error: any) {
       console.error('Erro ao salvar cliente:', error);
       if (error?.code === '23505' || error?.message?.includes('duplicate key')) {
-        toast.error('Já existe um cliente com este CNPJ/CPF nesta empresa');
+        toast.error(companyUiText("Já existe um cliente com este CNPJ/CPF nesta empresa"));
       } else {
-        toast.error(`Erro ao salvar cliente: ${error?.message || 'erro desconhecido'}`);
+        toast.error(companyUiFormat("Erro ao salvar cliente: {{0}}", [error?.message || 'erro desconhecido']));
       }
     }
   };
 
   const handleSaveFornecedor = async () => {
     if (!fornecedorForm.nome.trim()) {
-      toast.error('Nome é obrigatório');
+      toast.error(companyUiText("Nome é obrigatório"));
       return;
     }
 
@@ -397,21 +398,21 @@ const Cadastros = () => {
           .eq('id', editingFornecedor.id);
         
         if (error) throw error;
-        toast.success('Fornecedor atualizado com sucesso');
+        toast.success(companyUiText("Fornecedor atualizado com sucesso"));
       } else {
         const { error } = await supabase
           .from('fornecedores')
           .insert([{ ...dataToSave, empresa_id: empresaAtual?.id } as any]);
         
         if (error) throw error;
-        toast.success('Fornecedor cadastrado com sucesso');
+        toast.success(companyUiText("Fornecedor cadastrado com sucesso"));
       }
       
       resetFornecedorForm();
       loadFornecedores();
     } catch (error) {
       console.error('Erro ao salvar fornecedor:', error);
-      toast.error('Erro ao salvar fornecedor');
+      toast.error(companyUiText("Erro ao salvar fornecedor"));
     }
   };
 
@@ -466,11 +467,11 @@ const Cadastros = () => {
         .eq('id', id);
       
       if (error) throw error;
-      toast.success('Cliente excluído com sucesso');
+      toast.success(companyUiText("Cliente excluído com sucesso"));
       loadClientes();
     } catch (error) {
       console.error('Erro ao excluir cliente:', error);
-      toast.error('Erro ao excluir cliente');
+      toast.error(companyUiText("Erro ao excluir cliente"));
     }
   };
 
@@ -484,11 +485,11 @@ const Cadastros = () => {
         .eq('id', id);
       
       if (error) throw error;
-      toast.success('Fornecedor excluído com sucesso');
+      toast.success(companyUiText("Fornecedor excluído com sucesso"));
       loadFornecedores();
     } catch (error) {
       console.error('Erro ao excluir fornecedor:', error);
-      toast.error('Erro ao excluir fornecedor');
+      toast.error(companyUiText("Erro ao excluir fornecedor"));
     }
   };
 
@@ -500,23 +501,26 @@ const Cadastros = () => {
     <AppLayout>
       <div className="p-6">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-foreground">Cadastros</h1>
-          <p className="text-muted-foreground">Gerencie clientes, fornecedores e categorias financeiras</p>
+          <h1 className="text-3xl font-bold text-foreground"><CompanyText text={"Cadastros"} /></h1>
+          <p className="text-muted-foreground"><CompanyText text={"Gerencie clientes, fornecedores e categorias financeiras"} /></p>
         </div>
 
         <Tabs defaultValue={location.state?.activeTab || "clientes"} className="w-full">
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="clientes" className="flex items-center gap-2">
               <Users className="h-4 w-4" />
-              Clientes
+              
+              <CompanyText text={"Clientes"} />
             </TabsTrigger>
             <TabsTrigger value="fornecedores" className="flex items-center gap-2">
               <Building className="h-4 w-4" />
-              Fornecedores
+              
+              <CompanyText text={"Fornecedores"} />
             </TabsTrigger>
             <TabsTrigger value="categorias" className="flex items-center gap-2">
               <Tag className="h-4 w-4" />
-              Financeiro
+              
+              <CompanyText text={"Financeiro"} />
             </TabsTrigger>
           </TabsList>
 
@@ -527,10 +531,12 @@ const Cadastros = () => {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <Users className="h-5 w-5" />
-                      Clientes
+                      
+                      <CompanyText text={"Clientes"} />
                     </CardTitle>
                     <CardDescription>
-                      Gerencie os dados dos seus clientes
+                      
+                      <CompanyText text={"Gerencie os dados dos seus clientes"} />
                     </CardDescription>
                   </div>
                   <Button 
@@ -538,7 +544,8 @@ const Cadastros = () => {
                     className="flex items-center gap-2"
                   >
                     <Plus className="h-4 w-4" />
-                    Novo Cliente
+                    
+                    <CompanyText text={"Novo Cliente"} />
                   </Button>
                 </div>
               </CardHeader>
@@ -547,7 +554,7 @@ const Cadastros = () => {
                   <Card>
                     <CardHeader>
                       <CardTitle>
-                        {editingCliente ? 'Editar Cliente' : 'Novo Cliente'}
+                        {editingCliente ? companyUiText("Editar Cliente") : companyUiText("Novo Cliente")}
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -571,12 +578,12 @@ const Cadastros = () => {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <Label htmlFor="nome">Nome *</Label>
+                          <Label htmlFor="nome"><CompanyText text={"Nome *"} /></Label>
                           <Input
                             id="nome"
                             value={clienteForm.nome}
                             onChange={(e) => setClienteForm({ ...clienteForm, nome: e.target.value })}
-                            placeholder="Nome do cliente"
+                            placeholder={companyUiText("Nome do cliente")}
                           />
                         </div>
                         <div>
@@ -603,7 +610,7 @@ const Cadastros = () => {
                                 value={novoEmailAdicional}
                                 onChange={(e) => setNovoEmailAdicional(e.target.value)}
                                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); adicionarEmailExtra(); } }}
-                                placeholder="Adicionar outro email"
+                                placeholder={companyUiText("Adicionar outro email")}
                               />
                               <Button type="button" variant="outline" size="sm" onClick={adicionarEmailExtra}>
                                 <Plus className="h-4 w-4" />
@@ -612,7 +619,7 @@ const Cadastros = () => {
                           </div>
                         </div>
                         <div>
-                          <Label htmlFor="telefone">Telefone</Label>
+                          <Label htmlFor="telefone"><CompanyText text={"Telefone"} /></Label>
                           <Input
                             id="telefone"
                             value={clienteForm.telefone}
@@ -677,30 +684,31 @@ const Cadastros = () => {
                         </div>
                       </div>
                       <div>
-                        <Label htmlFor="condicoes_pagamento">Condições de Pagamento</Label>
+                        <Label htmlFor="condicoes_pagamento"><CompanyText text={"Condições de Pagamento"} /></Label>
                         <Textarea
                           id="condicoes_pagamento"
                           value={clienteForm.condicoes_pagamento}
                           onChange={(e) => setClienteForm({ ...clienteForm, condicoes_pagamento: e.target.value })}
-                          placeholder="Ex: Pagamento via boleto, enviar NF para financeiro@empresa.com, pagamento todo dia 15 do mês seguinte..."
+                          placeholder={companyUiText("Ex: Pagamento via boleto, enviar NF para financeiro@empresa.com, pagamento todo dia 15 do mês seguinte...")}
                           rows={4}
                         />
                       </div>
                       <div>
-                        <Label htmlFor="observacoes">Observações</Label>
+                        <Label htmlFor="observacoes"><CompanyText text={"Observações"} /></Label>
                         <Textarea
                           id="observacoes"
                           value={clienteForm.observacoes}
                           onChange={(e) => setClienteForm({ ...clienteForm, observacoes: e.target.value })}
-                          placeholder="Observações adicionais"
+                          placeholder={companyUiText("Observações adicionais")}
                         />
                       </div>
                       <div className="flex gap-2">
                         <Button onClick={handleSaveCliente}>
-                          {editingCliente ? 'Atualizar' : 'Salvar'}
+                          {editingCliente ? companyUiText("Atualizar") : companyUiText("Salvar")}
                         </Button>
                         <Button variant="outline" onClick={resetClienteForm}>
-                          Cancelar
+                          
+                          <CompanyText text={"Cancelar"} />
                         </Button>
                       </div>
                     </CardContent>
@@ -708,16 +716,16 @@ const Cadastros = () => {
                 )}
 
                 <div>
-                  <h3 className="text-lg font-semibold mb-4">Lista de Clientes</h3>
+                  <h3 className="text-lg font-semibold mb-4"><CompanyText text={"Lista de Clientes"} /></h3>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Nome</TableHead>
+                        <TableHead><CompanyText text={"Nome"} /></TableHead>
                         <TableHead>Email</TableHead>
-                        <TableHead>Telefone</TableHead>
+                        <TableHead><CompanyText text={"Telefone"} /></TableHead>
                         <TableHead>CNPJ/EIN</TableHead>
-                        <TableHead>País</TableHead>
-                        <TableHead>Ações</TableHead>
+                        <TableHead><CompanyText text={"País"} /></TableHead>
+                        <TableHead><CompanyText text={"Ações"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -728,7 +736,7 @@ const Cadastros = () => {
                           <TableCell>{cliente.telefone || '-'}</TableCell>
                           <TableCell>{cliente.cnpj_cpf || '-'}</TableCell>
                           <TableCell>
-                            {cliente.tipo_identificacao === 'ein' ? '🇺🇸 EUA' : '🇧🇷 Brasil'}
+                            {cliente.tipo_identificacao === 'ein' ? companyUiText("🇺🇸 EUA") : '🇧🇷 Brasil'}
                           </TableCell>
                           <TableCell>
                             <div className="flex gap-2">
@@ -753,7 +761,8 @@ const Cadastros = () => {
                       {clientes.length === 0 && (
                         <TableRow>
                           <TableCell colSpan={6} className="text-center text-muted-foreground">
-                            Nenhum cliente cadastrado
+                            
+                            <CompanyText text={"Nenhum cliente cadastrado"} />
                           </TableCell>
                         </TableRow>
                       )}
@@ -771,10 +780,12 @@ const Cadastros = () => {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <Building className="h-5 w-5" />
-                      Fornecedores
+                      
+                      <CompanyText text={"Fornecedores"} />
                     </CardTitle>
                     <CardDescription>
-                      Gerencie os dados dos seus fornecedores
+                      
+                      <CompanyText text={"Gerencie os dados dos seus fornecedores"} />
                     </CardDescription>
                   </div>
                   <Button 
@@ -782,7 +793,8 @@ const Cadastros = () => {
                     className="flex items-center gap-2"
                   >
                     <Plus className="h-4 w-4" />
-                    Novo Fornecedor
+                    
+                    <CompanyText text={"Novo Fornecedor"} />
                   </Button>
                 </div>
               </CardHeader>
@@ -791,7 +803,7 @@ const Cadastros = () => {
                   <Card>
                     <CardHeader>
                       <CardTitle>
-                        {editingFornecedor ? 'Editar Fornecedor' : 'Novo Fornecedor'}
+                        {editingFornecedor ? companyUiText("Editar Fornecedor") : companyUiText("Novo Fornecedor")}
                       </CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
@@ -814,12 +826,12 @@ const Cadastros = () => {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <Label htmlFor="fornecedor-nome">Nome *</Label>
+                          <Label htmlFor="fornecedor-nome"><CompanyText text={"Nome *"} /></Label>
                           <Input
                             id="fornecedor-nome"
                             value={fornecedorForm.nome}
                             onChange={(e) => setFornecedorForm({ ...fornecedorForm, nome: e.target.value })}
-                            placeholder="Nome do fornecedor"
+                            placeholder={companyUiText("Nome do fornecedor")}
                           />
                         </div>
                         <div>
@@ -833,7 +845,7 @@ const Cadastros = () => {
                           />
                         </div>
                         <div>
-                          <Label htmlFor="fornecedor-telefone">Telefone</Label>
+                          <Label htmlFor="fornecedor-telefone"><CompanyText text={"Telefone"} /></Label>
                           <Input
                             id="fornecedor-telefone"
                             value={fornecedorForm.telefone}
@@ -898,20 +910,21 @@ const Cadastros = () => {
                         </div>
                       </div>
                       <div>
-                        <Label htmlFor="fornecedor-observacoes">Observações</Label>
+                        <Label htmlFor="fornecedor-observacoes"><CompanyText text={"Observações"} /></Label>
                         <Textarea
                           id="fornecedor-observacoes"
                           value={fornecedorForm.observacoes}
                           onChange={(e) => setFornecedorForm({ ...fornecedorForm, observacoes: e.target.value })}
-                          placeholder="Observações adicionais"
+                          placeholder={companyUiText("Observações adicionais")}
                         />
                       </div>
                       <div className="flex gap-2">
                         <Button onClick={handleSaveFornecedor}>
-                          {editingFornecedor ? 'Atualizar' : 'Salvar'}
+                          {editingFornecedor ? companyUiText("Atualizar") : companyUiText("Salvar")}
                         </Button>
                         <Button variant="outline" onClick={resetFornecedorForm}>
-                          Cancelar
+                          
+                          <CompanyText text={"Cancelar"} />
                         </Button>
                       </div>
                     </CardContent>
@@ -919,16 +932,16 @@ const Cadastros = () => {
                 )}
 
                 <div>
-                  <h3 className="text-lg font-semibold mb-4">Lista de Fornecedores</h3>
+                  <h3 className="text-lg font-semibold mb-4"><CompanyText text={"Lista de Fornecedores"} /></h3>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Nome</TableHead>
+                        <TableHead><CompanyText text={"Nome"} /></TableHead>
                         <TableHead>Email</TableHead>
-                        <TableHead>Telefone</TableHead>
+                        <TableHead><CompanyText text={"Telefone"} /></TableHead>
                         <TableHead>CNPJ/EIN</TableHead>
-                        <TableHead>País</TableHead>
-                        <TableHead>Ações</TableHead>
+                        <TableHead><CompanyText text={"País"} /></TableHead>
+                        <TableHead><CompanyText text={"Ações"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -939,7 +952,7 @@ const Cadastros = () => {
                           <TableCell>{fornecedor.telefone || '-'}</TableCell>
                           <TableCell>{fornecedor.cnpj_cpf || '-'}</TableCell>
                           <TableCell>
-                            {fornecedor.tipo_identificacao === 'ein' ? '🇺🇸 EUA' : '🇧🇷 Brasil'}
+                            {fornecedor.tipo_identificacao === 'ein' ? companyUiText("🇺🇸 EUA") : '🇧🇷 Brasil'}
                           </TableCell>
                           <TableCell>
                             <div className="flex gap-2">
@@ -964,7 +977,8 @@ const Cadastros = () => {
                       {fornecedores.length === 0 && (
                         <TableRow>
                           <TableCell colSpan={6} className="text-center text-muted-foreground">
-                            Nenhum fornecedor cadastrado
+                            
+                            <CompanyText text={"Nenhum fornecedor cadastrado"} />
                           </TableCell>
                         </TableRow>
                       )}
@@ -983,10 +997,12 @@ const Cadastros = () => {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <AlertTriangle className="h-5 w-5 text-destructive" />
-                  Zona de Perigo
+                  
+                  <CompanyText text={"Zona de Perigo"} />
                 </CardTitle>
                 <CardDescription>
-                  Ações irreversíveis que afetam todos os dados financeiros
+                  
+                  <CompanyText text={"Ações irreversíveis que afetam todos os dados financeiros"} />
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -994,14 +1010,16 @@ const Cadastros = () => {
                   variant="destructive" 
                   onClick={() => setIsConfirmDeleteOpen(true)}
                 >
-                  Limpar Todos os Lançamentos Financeiros
+                  
+                  <CompanyText text={"Limpar Todos os Lançamentos Financeiros"} />
                 </Button>
                 <Button 
                   variant="destructive" 
                   onClick={() => setIsConfirmDeleteOrdensOpen(true)}
                   className="w-full"
                 >
-                  Limpar Todas as Ordens e Notas Fiscais
+                  
+                  <CompanyText text={"Limpar Todas as Ordens e Notas Fiscais"} />
                 </Button>
               </CardContent>
             </Card>
@@ -1012,15 +1030,16 @@ const Cadastros = () => {
         <Dialog open={isConfirmDeleteOpen} onOpenChange={setIsConfirmDeleteOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirmar Exclusão de Todos os Lançamentos</DialogTitle>
+              <DialogTitle><CompanyText text={"Confirmar Exclusão de Todos os Lançamentos"} /></DialogTitle>
               <DialogDescription>
-                Tem certeza que deseja limpar TODOS os lançamentos financeiros? 
-                Esta ação é irreversível e todos os dados de entrada, saída, despesas e receitas serão permanentemente removidos.
+                
+                <CompanyText text={"Tem certeza que deseja limpar TODOS os lançamentos financeiros? Esta ação é irreversível e todos os dados de entrada, saída, despesas e receitas serão permanentemente removidos."} />
               </DialogDescription>
             </DialogHeader>
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setIsConfirmDeleteOpen(false)}>
-                Cancelar
+                
+                <CompanyText text={"Cancelar"} />
               </Button>
               <Button 
                 variant="destructive" 
@@ -1029,7 +1048,8 @@ const Cadastros = () => {
                   setIsConfirmDeleteOpen(false);
                 }}
               >
-                Confirmar Exclusão
+                
+                <CompanyText text={"Confirmar Exclusão"} />
               </Button>
             </div>
           </DialogContent>
@@ -1039,17 +1059,19 @@ const Cadastros = () => {
         <Dialog open={isConfirmDeleteOrdensOpen} onOpenChange={setIsConfirmDeleteOrdensOpen}>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Confirmar Exclusão de Todas as Ordens</DialogTitle>
+              <DialogTitle><CompanyText text={"Confirmar Exclusão de Todas as Ordens"} /></DialogTitle>
               <DialogDescription>
-                Tem certeza que deseja limpar TODAS as ordens de serviço, recebimentos, notas fiscais, análises, orçamentos e faturamentos? 
-                Esta ação é irreversível e todos os dados serão permanentemente removidos.
+                
+                <CompanyText text={"Tem certeza que deseja limpar TODAS as ordens de serviço, recebimentos, notas fiscais, análises, orçamentos e faturamentos? Esta ação é irreversível e todos os dados serão permanentemente removidos."} />
                 <br /><br />
-                A próxima ordem será iniciada em <strong>MH-012-25</strong>.
+                
+                <CompanyText text={"A próxima ordem será iniciada em"} /> <strong>MH-012-25</strong>.
               </DialogDescription>
             </DialogHeader>
             <div className="flex justify-end gap-2 mt-4">
               <Button variant="outline" onClick={() => setIsConfirmDeleteOrdensOpen(false)}>
-                Cancelar
+                
+                <CompanyText text={"Cancelar"} />
               </Button>
               <Button 
                 variant="destructive" 
@@ -1058,7 +1080,8 @@ const Cadastros = () => {
                   setIsConfirmDeleteOrdensOpen(false);
                 }}
               >
-                Confirmar Exclusão
+                
+                <CompanyText text={"Confirmar Exclusão"} />
               </Button>
             </div>
           </DialogContent>

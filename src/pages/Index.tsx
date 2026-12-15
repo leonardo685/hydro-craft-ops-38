@@ -1,3 +1,4 @@
+import { companyUiText } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -130,11 +131,11 @@ const Index = () => {
   return <AppLayout>
     <div className="space-y-6">
       <div className="bg-gradient-primary rounded-xl p-6 text-primary-foreground shadow-medium">
-        <h1 className="text-3xl font-bold mb-2">{en ? 'Welcome to FixZys ERP' : 'Bem-vindo ao FixZys ERP'}</h1>
-        <p className="text-lg opacity-90">{en ? 'Complete management system for industrial equipment repair' : 'Sistema completo de gestão para reforma de equipamentos industriais'}</p>
+        <h1 className="text-3xl font-bold mb-2">{en ? 'Welcome to FixZys ERP' : companyUiText("Bem-vindo ao FixZys ERP")}</h1>
+        <p className="text-lg opacity-90">{en ? 'Complete management system for industrial equipment repair' : companyUiText("Sistema completo de gestão para reforma de equipamentos industriais")}</p>
         <div className="flex items-center gap-2 mt-4 text-sm opacity-80">
           <Clock className="h-4 w-4" />
-          <span>{en ? 'Last updated' : 'Última atualização'}: {new Date().toLocaleDateString(en ? 'en-US' : 'pt-BR')}</span>
+          <span>{en ? 'Last updated' : companyUiText("Última atualização")}: {new Date().toLocaleDateString(en ? 'en-US' : 'pt-BR')}</span>
         </div>
       </div>
 
@@ -158,10 +159,10 @@ const Index = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5 text-primary" />
-            {en ? 'Quick Actions' : 'Ações Rápidas'}
+            {en ? 'Quick Actions' : companyUiText("Ações Rápidas")}
           </CardTitle>
           <CardDescription>
-            {en ? 'Quickly access the main system features' : 'Acesse rapidamente as principais funcionalidades do sistema'}
+            {en ? 'Quickly access the main system features' : companyUiText("Acesse rapidamente as principais funcionalidades do sistema")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -181,7 +182,7 @@ const Index = () => {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Clock className="h-5 w-5 text-primary" />
-            {en ? 'Recent Activity' : 'Atividades Recentes'}
+            {en ? 'Recent Activity' : companyUiText("Atividades Recentes")}
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -195,8 +196,8 @@ const Index = () => {
                 </p>
               </div>
             </div>) : <div className="text-center py-8 text-muted-foreground">
-              <p className="text-sm">{en ? 'No activity recorded yet' : 'Nenhuma atividade registrada ainda'}</p>
-              <p className="text-xs mt-1">{en ? 'Activities will appear here as you use the system' : 'As atividades aparecerão aqui conforme você usar o sistema'}</p>
+              <p className="text-sm">{en ? 'No activity recorded yet' : companyUiText("Nenhuma atividade registrada ainda")}</p>
+              <p className="text-xs mt-1">{en ? 'Activities will appear here as you use the system' : companyUiText("As atividades aparecerão aqui conforme você usar o sistema")}</p>
             </div>}
           </div>
         </CardContent>

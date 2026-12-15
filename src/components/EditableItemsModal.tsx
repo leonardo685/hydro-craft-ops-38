@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -98,7 +99,7 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
       setItems(itemsWithIds);
     } catch (error) {
       console.error('Erro ao carregar itens:', error);
-      toast.error('Erro ao carregar itens');
+      toast.error(companyUiText("Erro ao carregar itens"));
     } finally {
       setLoading(false);
     }
@@ -119,12 +120,12 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
 
       if (error) throw error;
 
-      toast.success('Itens atualizados com sucesso');
+      toast.success(companyUiText("Itens atualizados com sucesso"));
       onUpdate();
       loadItems();
     } catch (error) {
       console.error('Erro ao salvar itens:', error);
-      toast.error('Erro ao salvar itens');
+      toast.error(companyUiText("Erro ao salvar itens"));
     } finally {
       setLoading(false);
     }
@@ -141,11 +142,11 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
     };
 
     if (type === 'pecas' && !newItem.peca) {
-      toast.error('Preencha a descrição da peça');
+      toast.error(companyUiText("Preencha a descrição da peça"));
       return;
     }
     if (type === 'usinagem' && !newItem.trabalho) {
-      toast.error('Preencha a descrição do trabalho');
+      toast.error(companyUiText("Preencha a descrição do trabalho"));
       return;
     }
 
@@ -354,7 +355,7 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
     // Save the PDF com nome MH-XXX-XX
     const tipoNome = type === 'pecas' ? 'pecas' : 'usinagem';
     doc.save(`${numeroOrdemCorreto}_${tipoNome}_${new Date().getTime()}.pdf`);
-    toast.success('PDF gerado com sucesso');
+    toast.success(companyUiText("PDF gerado com sucesso"));
   };
 
   const renderItemCard = (item: Item) => {
@@ -368,7 +369,7 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
             {type === 'pecas' ? (
               <>
                 <div>
-                  <Label>Peça / Descrição</Label>
+                  <Label><CompanyText text={"Peça / Descrição"} /></Label>
                   <Input
                     value={editForm.peca || ''}
                     onChange={(e) => setEditForm({ ...editForm, peca: e.target.value })}
@@ -376,7 +377,7 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <Label>Quantidade</Label>
+                    <Label><CompanyText text={"Quantidade"} /></Label>
                     <Input
                       type="number"
                       value={editForm.quantidade || 0}
@@ -384,7 +385,7 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                     />
                   </div>
                   <div>
-                    <Label>Valor ($)</Label>
+                    <Label><CompanyText text={"Valor ($)"} /></Label>
                     <Input
                       type="number"
                       step="0.01"
@@ -397,14 +398,14 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
             ) : (
               <>
                 <div>
-                  <Label>Trabalho / Operação</Label>
+                  <Label><CompanyText text={"Trabalho / Operação"} /></Label>
                   <Input
                     value={editForm.trabalho || ''}
                     onChange={(e) => setEditForm({ ...editForm, trabalho: e.target.value })}
                   />
                 </div>
                 <div>
-                  <Label>Quantidade</Label>
+                  <Label><CompanyText text={"Quantidade"} /></Label>
                   <Input
                     type="number"
                     value={editForm.quantidade || 0}
@@ -416,11 +417,13 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
             <div className="flex gap-2">
               <Button size="sm" onClick={handleSaveEdit}>
                 <Save className="w-4 h-4 mr-1" />
-                Salvar
+                
+                <CompanyText text={"Salvar"} />
               </Button>
               <Button size="sm" variant="outline" onClick={() => setEditingId(null)}>
                 <X className="w-4 h-4 mr-1" />
-                Cancelar
+                
+                <CompanyText text={"Cancelar"} />
               </Button>
             </div>
           </div>
@@ -439,8 +442,9 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                     {type === 'pecas' ? item.peca : item.trabalho}
                   </div>
                   <div className="text-sm text-muted-foreground">
-                    Quantidade: {item.quantidade}
-                    {type === 'pecas' && item.valor && ` • Valor: $ ${item.valor.toFixed(2)}`}
+                    
+                    <CompanyText text={"Quantidade:"} /> {item.quantidade}
+                    {type === 'pecas' && item.valor && companyUiFormat(" • Valor: $ {{0}}", [item.valor.toFixed(2)])}
                   </div>
                   {compraStatus === 'cotando' && (
                     <div className="flex items-center gap-2 mt-2">
@@ -454,7 +458,8 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                         htmlFor={`comprado-${item.id}`}
                         className={`text-sm cursor-pointer ${item.comprado ? 'text-green-600 font-medium' : 'text-muted-foreground'}`}
                       >
-                        Já comprado
+                        
+                        <CompanyText text={"Já comprado"} />
                       </label>
                     </div>
                   )}
@@ -493,11 +498,13 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
         <div className="space-y-3">
           {loading ? (
             <div className="text-center py-8 text-muted-foreground">
-              Carregando...
+              
+              <CompanyText text={"Carregando..."} />
             </div>
           ) : items.length === 0 && !isAdding ? (
             <div className="text-center py-8 text-muted-foreground">
-              Nenhum item cadastrado
+              
+              <CompanyText text={"Nenhum item cadastrado"} />
             </div>
           ) : (
             items.map(renderItemCard)
@@ -509,16 +516,16 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                 {type === 'pecas' ? (
                   <>
                     <div>
-                      <Label>Peça / Descrição</Label>
+                      <Label><CompanyText text={"Peça / Descrição"} /></Label>
                       <Input
                         value={newForm.peca || ''}
                         onChange={(e) => setNewForm({ ...newForm, peca: e.target.value })}
-                        placeholder="Ex: Retentor 40x52x7"
+                        placeholder={companyUiText("Ex: Retentor 40x52x7")}
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <Label>Quantidade</Label>
+                        <Label><CompanyText text={"Quantidade"} /></Label>
                         <Input
                           type="number"
                           value={newForm.quantidade || 1}
@@ -526,7 +533,7 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                         />
                       </div>
                       <div>
-                        <Label>Valor ($)</Label>
+                        <Label><CompanyText text={"Valor ($)"} /></Label>
                         <Input
                           type="number"
                           step="0.01"
@@ -539,15 +546,15 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                 ) : (
                   <>
                     <div>
-                      <Label>Trabalho / Operação</Label>
+                      <Label><CompanyText text={"Trabalho / Operação"} /></Label>
                       <Input
                         value={newForm.trabalho || ''}
                         onChange={(e) => setNewForm({ ...newForm, trabalho: e.target.value })}
-                        placeholder="Ex: Retífica de camisa"
+                        placeholder={companyUiText("Ex: Retífica de camisa")}
                       />
                     </div>
                     <div>
-                      <Label>Quantidade</Label>
+                      <Label><CompanyText text={"Quantidade"} /></Label>
                       <Input
                         type="number"
                         value={newForm.quantidade || 1}
@@ -559,7 +566,8 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                 <div className="flex gap-2">
                   <Button size="sm" onClick={handleAdd} disabled={loading}>
                     <Save className="w-4 h-4 mr-1" />
-                    Adicionar
+                    
+                    <CompanyText text={"Adicionar"} />
                   </Button>
                   <Button 
                     size="sm" 
@@ -570,7 +578,8 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
                     }}
                   >
                     <X className="w-4 h-4 mr-1" />
-                    Cancelar
+                    
+                    <CompanyText text={"Cancelar"} />
                   </Button>
                 </div>
               </div>
@@ -583,14 +592,15 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
               disabled={loading}
             >
               <Plus className="w-4 h-4 mr-2" />
-              Adicionar Item
+              
+              <CompanyText text={"Adicionar Item"} />
             </Button>
           )}
         </div>
 
         <div className="flex justify-between items-center pt-4 border-t">
           <p className="text-sm text-muted-foreground">
-            {selectedItems.length} item(s) selecionado(s)
+            {selectedItems.length}  <CompanyText text={"item(s) selecionado(s)"} />
           </p>
           <div className="flex gap-2">
             <Button 
@@ -599,10 +609,12 @@ export function EditableItemsModal({ title, type, ordemId, onUpdate, children, c
               className="gap-2"
             >
               <Download className="h-4 w-4" />
-              Gerar PDF
+              
+              <CompanyText text={"Gerar PDF"} />
             </Button>
             <Button variant="outline" onClick={() => setOpen(false)}>
-              Fechar
+              
+              <CompanyText text={"Fechar"} />
             </Button>
           </div>
         </div>

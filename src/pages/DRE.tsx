@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -426,20 +427,20 @@ export default function DRE() {
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">DRE</h1>
-            <p className="text-muted-foreground">Demonstração do Resultado do Exercício</p>
+            <h1 className="text-3xl font-bold text-foreground"><CompanyText text={"DRE"} /></h1>
+            <p className="text-muted-foreground"><CompanyText text={"Demonstração do Resultado do Exercício"} /></p>
           </div>
           <RefreshButton onRefresh={async () => { await Promise.all([refetchLancamentos(), refetchCategorias()]); }} />
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Filtros</CardTitle>
+            <CardTitle className="text-base"><CompanyText text={"Filtros"} /></CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium">Ano</label>
+                <label className="text-sm font-medium"><CompanyText text={"Ano"} /></label>
                 <Select value={filtrosDRE.ano} onValueChange={(value) => setFiltrosDRE({ ...filtrosDRE, ano: value })}>
                   <SelectTrigger>
                     <SelectValue />
@@ -455,15 +456,15 @@ export default function DRE() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Meses</label>
+                <label className="text-sm font-medium"><CompanyText text={"Meses"} /></label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="w-full justify-between">
                       <span className="truncate">
                         {filtrosDRE.meses.length === 0
-                          ? "Todos os meses"
+                          ? companyUiText("Todos os meses")
                           : filtrosDRE.meses.length === 12
-                            ? "Todos os meses"
+                            ? companyUiText("Todos os meses")
                             : filtrosDRE.meses
                                 .slice()
                                 .sort()
@@ -475,8 +476,8 @@ export default function DRE() {
                   </PopoverTrigger>
                   <PopoverContent className="w-64 p-2" align="start">
                     <div className="flex justify-between mb-2 gap-2">
-                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, meses: MESES.map(m => m.v) }))}>Todos</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, meses: [] }))}>Limpar</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, meses: MESES.map(m => m.v) }))}><CompanyText text={"Todos"} /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, meses: [] }))}><CompanyText text={"Limpar"} /></Button>
                     </div>
                     <div className="grid grid-cols-2 gap-1 max-h-64 overflow-y-auto">
                       {MESES.map(m => (
@@ -496,28 +497,28 @@ export default function DRE() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium">Clientes</label>
+                <label className="text-sm font-medium"><CompanyText text={"Clientes"} /></label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="w-full justify-between">
                       <span className="truncate">
                         {filtrosDRE.clientes.length === 0
-                          ? "Todos os clientes"
-                          : `${filtrosDRE.clientes.length} selecionado(s)`}
+                          ? companyUiText("Todos os clientes")
+                          : companyUiFormat("{{0}} selecionado(s)", [filtrosDRE.clientes.length])}
                       </span>
                       <ChevronDown className="h-4 w-4 opacity-50 ml-2 shrink-0" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-80 p-2" align="start">
                     <Input
-                      placeholder="Buscar cliente..."
+                      placeholder={companyUiText("Buscar cliente...")}
                       value={buscaCliente}
                       onChange={e => setBuscaCliente(e.target.value)}
                       className="mb-2"
                     />
                     <div className="flex justify-between mb-2 gap-2">
-                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, clientes: listaClientes }))}>Todos</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, clientes: [] }))}>Limpar</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, clientes: listaClientes }))}><CompanyText text={"Todos"} /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, clientes: [] }))}><CompanyText text={"Limpar"} /></Button>
                     </div>
                     <div className="max-h-64 overflow-y-auto space-y-1">
                       {listaClientes
@@ -532,7 +533,7 @@ export default function DRE() {
                           </label>
                         ))}
                       {listaClientes.length === 0 && (
-                        <p className="text-xs text-muted-foreground p-2">Nenhum cliente encontrado</p>
+                        <p className="text-xs text-muted-foreground p-2"><CompanyText text={"Nenhum cliente encontrado"} /></p>
                       )}
                     </div>
                   </PopoverContent>
@@ -540,28 +541,28 @@ export default function DRE() {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">Fornecedores</label>
+                <label className="text-sm font-medium"><CompanyText text={"Fornecedores"} /></label>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="w-full justify-between">
                       <span className="truncate">
                         {filtrosDRE.fornecedores.length === 0
-                          ? "Todos os fornecedores"
-                          : `${filtrosDRE.fornecedores.length} selecionado(s)`}
+                          ? companyUiText("Todos os fornecedores")
+                          : companyUiFormat("{{0}} selecionado(s)", [filtrosDRE.fornecedores.length])}
                       </span>
                       <ChevronDown className="h-4 w-4 opacity-50 ml-2 shrink-0" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-80 p-2" align="start">
                     <Input
-                      placeholder="Buscar fornecedor..."
+                      placeholder={companyUiText("Buscar fornecedor...")}
                       value={buscaFornecedor}
                       onChange={e => setBuscaFornecedor(e.target.value)}
                       className="mb-2"
                     />
                     <div className="flex justify-between mb-2 gap-2">
-                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, fornecedores: listaFornecedores }))}>Todos</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, fornecedores: [] }))}>Limpar</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, fornecedores: listaFornecedores }))}><CompanyText text={"Todos"} /></Button>
+                      <Button size="sm" variant="ghost" onClick={() => setFiltrosDRE(p => ({ ...p, fornecedores: [] }))}><CompanyText text={"Limpar"} /></Button>
                     </div>
                     <div className="max-h-64 overflow-y-auto space-y-1">
                       {listaFornecedores
@@ -576,7 +577,7 @@ export default function DRE() {
                           </label>
                         ))}
                       {listaFornecedores.length === 0 && (
-                        <p className="text-xs text-muted-foreground p-2">Nenhum fornecedor encontrado</p>
+                        <p className="text-xs text-muted-foreground p-2"><CompanyText text={"Nenhum fornecedor encontrado"} /></p>
                       )}
                     </div>
                   </PopoverContent>
@@ -589,11 +590,11 @@ export default function DRE() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Total Receitas</CardTitle>
+              <CardTitle className="text-sm font-medium"><CompanyText text={"Total Receitas"} /></CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
-                <div className="text-sm text-muted-foreground">Carregando...</div>
+                <div className="text-sm text-muted-foreground"><CompanyText text={"Carregando..."} /></div>
               ) : (
                 <>
                   <div className="text-2xl font-bold text-green-600">
@@ -611,18 +612,19 @@ export default function DRE() {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Margem de Contribuição</CardTitle>
+              <CardTitle className="text-sm font-medium"><CompanyText text={"Margem de Contribuição"} /></CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
-                <div className="text-sm text-muted-foreground">Carregando...</div>
+                <div className="text-sm text-muted-foreground"><CompanyText text={"Carregando..."} /></div>
               ) : (
                 <>
                   <div className="text-2xl font-bold">
                     {formatCurrency(margemContribuicao)}
                   </div>
                   <Badge variant="outline" className="text-xs mt-1">
-                    Margem: {totalReceitas > 0 ? ((margemContribuicao / totalReceitas) * 100).toFixed(1) : 0}%
+                    
+                    <CompanyText text={"Margem:"} /> {totalReceitas > 0 ? ((margemContribuicao / totalReceitas) * 100).toFixed(1) : 0}%
                   </Badge>
                 </>
               )}
@@ -631,18 +633,19 @@ export default function DRE() {
 
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Lucro Líquido</CardTitle>
+              <CardTitle className="text-sm font-medium"><CompanyText text={"Lucro Líquido"} /></CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
-                <div className="text-sm text-muted-foreground">Carregando...</div>
+                <div className="text-sm text-muted-foreground"><CompanyText text={"Carregando..."} /></div>
               ) : (
                 <>
                   <div className="text-2xl font-bold text-primary">
                     {formatCurrency(lucroLiquido)}
                   </div>
                   <Badge variant="outline" className="text-xs mt-1">
-                    Margem: {totalReceitas > 0 ? ((lucroLiquido / totalReceitas) * 100).toFixed(1) : 0}%
+                    
+                    <CompanyText text={"Margem:"} /> {totalReceitas > 0 ? ((lucroLiquido / totalReceitas) * 100).toFixed(1) : 0}%
                   </Badge>
                 </>
               )}
@@ -652,15 +655,15 @@ export default function DRE() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Demonstração Detalhada do Resultado do Exercício</CardTitle>
+            <CardTitle><CompanyText text={"Demonstração Detalhada do Resultado do Exercício"} /></CardTitle>
           </CardHeader>
           <CardContent>
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Código</TableHead>
-                  <TableHead>Conta</TableHead>
-                  <TableHead className="text-right">Valor</TableHead>
+                  <TableHead><CompanyText text={"Código"} /></TableHead>
+                  <TableHead><CompanyText text={"Conta"} /></TableHead>
+                  <TableHead className="text-right"><CompanyText text={"Valor"} /></TableHead>
                   <TableHead className="text-right">%</TableHead>
                 </TableRow>
               </TableHeader>
@@ -668,7 +671,8 @@ export default function DRE() {
                 {loading ? (
                   <TableRow>
                     <TableCell colSpan={4} className="text-center text-muted-foreground">
-                      Carregando dados...
+                      
+                      <CompanyText text={"Carregando dados..."} />
                     </TableCell>
                   </TableRow>
                 ) : (

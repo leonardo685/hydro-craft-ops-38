@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -212,7 +213,7 @@ export default function AdminPermissions() {
       }
     } catch (error) {
       console.error('Erro ao carregar dados:', error);
-      toast.error('Erro ao carregar dados');
+      toast.error(companyUiText("Erro ao carregar dados"));
     } finally {
       setLoading(false);
     }
@@ -241,11 +242,11 @@ export default function AdminPermissions() {
         if (error) throw error;
       }
 
-      toast.success('Role atualizada com sucesso');
+      toast.success(companyUiText("Role atualizada com sucesso"));
       fetchData();
     } catch (error) {
       console.error('Erro ao atualizar role:', error);
-      toast.error('Erro ao atualizar role');
+      toast.error(companyUiText("Erro ao atualizar role"));
     }
   };
 
@@ -259,16 +260,16 @@ export default function AdminPermissions() {
 
       if (error) throw error;
 
-      toast.success('Permissão atualizada');
+      toast.success(companyUiText("Permissão atualizada"));
       fetchData();
     } catch (error) {
       console.error('Erro ao atualizar permissão:', error);
-      toast.error('Erro ao atualizar permissão');
+      toast.error(companyUiText("Erro ao atualizar permissão"));
     }
   };
 
   const getRoleBadge = (role: AppRole | null) => {
-    if (!role) return <Badge variant="outline">Sem Role</Badge>;
+    if (!role) return <Badge variant="outline"><CompanyText text={"Sem Role"} /></Badge>;
     
     const variants = {
       admin: 'default',
@@ -305,18 +306,18 @@ export default function AdminPermissions() {
 
   const salvarAprovador = async () => {
     if (!formAprovador.nome.trim() || !formAprovador.telefone.trim()) {
-      toast.error('Preencha todos os campos obrigatórios');
+      toast.error(companyUiText("Preencha todos os campos obrigatórios"));
       return;
     }
 
     const telefoneRegex = /^\+\d{12,13}$/;
     if (!telefoneRegex.test(formAprovador.telefone)) {
-      toast.error('Telefone inválido. Use o formato: +5519996449359');
+      toast.error(companyUiText("Telefone inválido. Use o formato: +5519996449359"));
       return;
     }
 
     if (!empresaId) {
-      toast.error('Selecione uma empresa antes de cadastrar aprovadores');
+      toast.error(companyUiText("Selecione uma empresa antes de cadastrar aprovadores"));
       return;
     }
 
@@ -334,7 +335,7 @@ export default function AdminPermissions() {
           .eq('id', editandoAprovador.id);
 
         if (error) throw error;
-        toast.success('Aprovador atualizado com sucesso');
+        toast.success(companyUiText("Aprovador atualizado com sucesso"));
       } else {
         const { error } = await supabase
           .from('aprovadores_fluxo')
@@ -347,14 +348,14 @@ export default function AdminPermissions() {
           });
 
         if (error) throw error;
-        toast.success('Aprovador cadastrado com sucesso');
+        toast.success(companyUiText("Aprovador cadastrado com sucesso"));
       }
 
       setDialogAprovadorOpen(false);
       fetchData();
     } catch (error) {
       console.error('Erro ao salvar aprovador:', error);
-      toast.error('Erro ao salvar aprovador');
+      toast.error(companyUiText("Erro ao salvar aprovador"));
     }
   };
 
@@ -371,7 +372,7 @@ export default function AdminPermissions() {
       fetchData();
     } catch (error) {
       console.error('Erro ao alterar status:', error);
-      toast.error('Erro ao alterar status');
+      toast.error(companyUiText("Erro ao alterar status"));
     }
   };
 
@@ -389,7 +390,7 @@ export default function AdminPermissions() {
 
   const removerUsuarioEmpresa = async (userEmpresaId: string, isOwner: boolean) => {
     if (isOwner) {
-      toast.error('Não é possível remover o proprietário da empresa');
+      toast.error(companyUiText("Não é possível remover o proprietário da empresa"));
       return;
     }
 
@@ -401,11 +402,11 @@ export default function AdminPermissions() {
 
       if (error) throw error;
 
-      toast.success('Usuário removido da empresa');
+      toast.success(companyUiText("Usuário removido da empresa"));
       fetchData();
     } catch (error) {
       console.error('Erro ao remover usuário:', error);
-      toast.error('Erro ao remover usuário');
+      toast.error(companyUiText("Erro ao remover usuário"));
     }
   };
 
@@ -428,7 +429,7 @@ export default function AdminPermissions() {
         <div className="flex items-center justify-center min-h-[400px]">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Carregando...</p>
+            <p className="text-muted-foreground"><CompanyText text={"Carregando..."} /></p>
           </div>
         </div>
       </AppLayout>
@@ -441,19 +442,21 @@ export default function AdminPermissions() {
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-2">
             <Shield className="h-8 w-8" />
-            Gerenciamento de Permissões
+            
+            <CompanyText text={"Gerenciamento de Permissões"} />
           </h1>
           <p className="text-muted-foreground mt-2">
-            Gerencie roles, permissões, empresas e fluxo de aprovações
+            
+            <CompanyText text={"Gerencie roles, permissões, empresas e fluxo de aprovações"} />
           </p>
         </div>
 
         <Tabs defaultValue="users" className="space-y-6">
           <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="users">Usuários e Roles</TabsTrigger>
-            <TabsTrigger value="empresas">Empresas</TabsTrigger>
-            <TabsTrigger value="permissions">Permissões de Menu</TabsTrigger>
-            <TabsTrigger value="approvals">Fluxo de Aprovações</TabsTrigger>
+            <TabsTrigger value="users"><CompanyText text={"Usuários e Roles"} /></TabsTrigger>
+            <TabsTrigger value="empresas"><CompanyText text={"Empresas"} /></TabsTrigger>
+            <TabsTrigger value="permissions"><CompanyText text={"Permissões de Menu"} /></TabsTrigger>
+            <TabsTrigger value="approvals"><CompanyText text={"Fluxo de Aprovações"} /></TabsTrigger>
           </TabsList>
 
           {/* Aba: Usuários e Roles */}
@@ -463,10 +466,12 @@ export default function AdminPermissions() {
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <Users className="h-5 w-5" />
-                    Usuários e Roles
+                    
+                    <CompanyText text={"Usuários e Roles"} />
                   </CardTitle>
                   <CardDescription>
-                    Defina o papel de cada usuário da sua empresa
+                    
+                    <CompanyText text={"Defina o papel de cada usuário da sua empresa"} />
                   </CardDescription>
                 </div>
                 <Button onClick={() => {
@@ -474,23 +479,25 @@ export default function AdminPermissions() {
                   setConvidarModalOpen(true);
                 }}>
                   <UserPlus className="h-4 w-4 mr-2" />
-                  Convidar Usuário
+                  
+                  <CompanyText text={"Convidar Usuário"} />
                 </Button>
               </CardHeader>
               <CardContent>
                 {usersEmpresaAtual.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
-                    Nenhum usuário vinculado a esta empresa
+                    
+                    <CompanyText text={"Nenhum usuário vinculado a esta empresa"} />
                   </div>
                 ) : (
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Nome</TableHead>
+                        <TableHead><CompanyText text={"Nome"} /></TableHead>
                         <TableHead>Email</TableHead>
-                        <TableHead>Role Atual</TableHead>
-                        <TableHead>Alterar Role</TableHead>
-                        <TableHead className="text-right">Ações</TableHead>
+                        <TableHead><CompanyText text={"Role Atual"} /></TableHead>
+                        <TableHead><CompanyText text={"Alterar Role"} /></TableHead>
+                        <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -512,12 +519,12 @@ export default function AdminPermissions() {
                               onValueChange={(value) => updateUserRole(user.id, value as AppRole)}
                             >
                               <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Selecionar role" />
+                                <SelectValue placeholder={companyUiText("Selecionar role")} />
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="admin">Admin</SelectItem>
-                                <SelectItem value="gestor">Gestor</SelectItem>
-                                <SelectItem value="operador">Operador</SelectItem>
+                                <SelectItem value="gestor"><CompanyText text={"Gestor"} /></SelectItem>
+                                <SelectItem value="operador"><CompanyText text={"Operador"} /></SelectItem>
                               </SelectContent>
                             </Select>
                           </TableCell>
@@ -528,25 +535,27 @@ export default function AdminPermissions() {
                                   variant="ghost" 
                                   size="sm"
                                   disabled={user.isOwner}
-                                  title={user.isOwner ? 'Não é possível remover o proprietário' : 'Remover usuário da empresa'}
+                                  title={user.isOwner ? companyUiText("Não é possível remover o proprietário") : companyUiText("Remover usuário da empresa")}
                                 >
                                   <Trash2 className={`h-4 w-4 ${user.isOwner ? 'text-muted-foreground' : 'text-destructive'}`} />
                                 </Button>
                               </AlertDialogTrigger>
                               <AlertDialogContent>
                                 <AlertDialogHeader>
-                                  <AlertDialogTitle>Remover usuário</AlertDialogTitle>
+                                  <AlertDialogTitle><CompanyText text={"Remover usuário"} /></AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    Tem certeza que deseja remover <strong>{user.nome}</strong> ({user.email}) desta empresa? Esta ação não pode ser desfeita.
+                                    
+                                    <CompanyText text={"Tem certeza que deseja remover"} /> <strong>{user.nome}</strong> ({user.email}<CompanyText text={") desta empresa? Esta ação não pode ser desfeita."} />
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                  <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                  <AlertDialogCancel><CompanyText text={"Cancelar"} /></AlertDialogCancel>
                                   <AlertDialogAction
                                     onClick={() => removerUsuarioEmpresa(user.userEmpresaId, user.isOwner)}
                                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                   >
-                                    Remover
+                                    
+                                    <CompanyText text={"Remover"} />
                                   </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
@@ -569,20 +578,24 @@ export default function AdminPermissions() {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <Building2 className="h-5 w-5" />
-                      Empresas e Usuários
+                      
+                      <CompanyText text={"Empresas e Usuários"} />
                     </CardTitle>
                     <CardDescription>
-                      Gerencie empresas e seus usuários vinculados
+                      
+                      <CompanyText text={"Gerencie empresas e seus usuários vinculados"} />
                     </CardDescription>
                   </div>
                   <div className="flex gap-2">
                     <Button variant="outline" onClick={() => abrirConvidarModal()}>
                       <UserPlus className="h-4 w-4 mr-2" />
-                      Adicionar Usuário
+                      
+                      <CompanyText text={"Adicionar Usuário"} />
                     </Button>
                     <Button onClick={() => setCriarEmpresaModalOpen(true)}>
                       <Plus className="h-4 w-4 mr-2" />
-                      Nova Empresa
+                      
+                      <CompanyText text={"Nova Empresa"} />
                     </Button>
                   </div>
                 </div>
@@ -590,7 +603,8 @@ export default function AdminPermissions() {
               <CardContent className="space-y-4">
                 {empresasComUsuarios.length === 0 ? (
                   <div className="text-center py-8 text-muted-foreground">
-                    Nenhuma empresa cadastrada
+                    
+                    <CompanyText text={"Nenhuma empresa cadastrada"} />
                   </div>
                 ) : (
                   empresasComUsuarios.map((empresa) => (
@@ -616,12 +630,12 @@ export default function AdminPermissions() {
                                 )}
                               </div>
                               <Badge variant={empresa.ativo ? 'default' : 'secondary'} className="ml-2">
-                                {empresa.ativo ? 'Ativa' : 'Inativa'}
+                                {empresa.ativo ? companyUiText("Ativa") : companyUiText("Inativa")}
                               </Badge>
                             </div>
                             <div className="flex items-center gap-2">
                               <span className="text-sm text-muted-foreground">
-                                {empresa.usuarios.length} usuário(s)
+                                {empresa.usuarios.length}  <CompanyText text={"usuário(s)"} />
                               </span>
                               <Button 
                                 variant="ghost" 
@@ -641,18 +655,19 @@ export default function AdminPermissions() {
                             <Table>
                               <TableHeader>
                                 <TableRow>
-                                  <TableHead>Nome</TableHead>
+                                  <TableHead><CompanyText text={"Nome"} /></TableHead>
                                   <TableHead>Email</TableHead>
                                   <TableHead>Role</TableHead>
-                                  <TableHead>Tipo</TableHead>
-                                  <TableHead className="text-right">Ações</TableHead>
+                                  <TableHead><CompanyText text={"Tipo"} /></TableHead>
+                                  <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
                                 </TableRow>
                               </TableHeader>
                               <TableBody>
                                 {empresa.usuarios.length === 0 ? (
                                   <TableRow>
                                     <TableCell colSpan={5} className="text-center text-muted-foreground">
-                                      Nenhum usuário vinculado
+                                      
+                                      <CompanyText text={"Nenhum usuário vinculado"} />
                                     </TableCell>
                                   </TableRow>
                                 ) : (
@@ -670,7 +685,7 @@ export default function AdminPermissions() {
                                       <TableCell>{getRoleBadge(usuario.user_role)}</TableCell>
                                       <TableCell>
                                         <Badge variant={usuario.is_owner ? 'default' : 'outline'}>
-                                          {usuario.is_owner ? 'Proprietário' : 'Membro'}
+                                          {usuario.is_owner ? companyUiText("Proprietário") : companyUiText("Membro")}
                                         </Badge>
                                       </TableCell>
                                       <TableCell className="text-right">
@@ -679,7 +694,7 @@ export default function AdminPermissions() {
                                           size="sm"
                                           onClick={() => removerUsuarioEmpresa(usuario.id, usuario.is_owner)}
                                           disabled={usuario.is_owner}
-                                          title={usuario.is_owner ? 'Não é possível remover o proprietário' : 'Remover usuário da empresa'}
+                                          title={usuario.is_owner ? companyUiText("Não é possível remover o proprietário") : companyUiText("Remover usuário da empresa")}
                                         >
                                           <Trash2 className={`h-4 w-4 ${usuario.is_owner ? 'text-muted-foreground' : 'text-destructive'}`} />
                                         </Button>
@@ -703,9 +718,10 @@ export default function AdminPermissions() {
           <TabsContent value="permissions">
             <Card>
               <CardHeader>
-                <CardTitle>Permissões de Acesso por Role</CardTitle>
+                <CardTitle><CompanyText text={"Permissões de Acesso por Role"} /></CardTitle>
                 <CardDescription>
-                  Configure quais menus cada role pode acessar
+                  
+                  <CompanyText text={"Configure quais menus cada role pode acessar"} />
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -714,8 +730,8 @@ export default function AdminPermissions() {
                     <TableRow>
                       <TableHead>Menu</TableHead>
                       <TableHead className="text-center">Admin</TableHead>
-                      <TableHead className="text-center">Gestor</TableHead>
-                      <TableHead className="text-center">Operador</TableHead>
+                      <TableHead className="text-center"><CompanyText text={"Gestor"} /></TableHead>
+                      <TableHead className="text-center"><CompanyText text={"Operador"} /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -757,15 +773,18 @@ export default function AdminPermissions() {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <FileText className="h-5 w-5" />
-                      Fiscal - Nota de Retorno
+                      
+                      <CompanyText text={"Fiscal - Nota de Retorno"} />
                     </CardTitle>
                     <CardDescription>
-                      Aprovadores que receberão notificações sobre notas de retorno
+                      
+                      <CompanyText text={"Aprovadores que receberão notificações sobre notas de retorno"} />
                     </CardDescription>
                   </div>
                   <Button onClick={() => abrirDialogAprovador('fiscal')}>
                     <Plus className="h-4 w-4 mr-2" />
-                    Adicionar Aprovador
+                    
+                    <CompanyText text={"Adicionar Aprovador"} />
                   </Button>
                 </div>
               </CardHeader>
@@ -773,17 +792,18 @@ export default function AdminPermissions() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Nome</TableHead>
-                      <TableHead>Telefone</TableHead>
+                      <TableHead><CompanyText text={"Nome"} /></TableHead>
+                      <TableHead><CompanyText text={"Telefone"} /></TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
+                      <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {aprovadoresFiscal.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={4} className="text-center text-muted-foreground">
-                          Nenhum aprovador cadastrado
+                          
+                          <CompanyText text={"Nenhum aprovador cadastrado"} />
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -793,7 +813,7 @@ export default function AdminPermissions() {
                           <TableCell>{aprovador.telefone}</TableCell>
                           <TableCell>
                             <Badge variant={aprovador.ativo ? 'default' : 'secondary'}>
-                              {aprovador.ativo ? 'Ativo' : 'Inativo'}
+                              {aprovador.ativo ? companyUiText("Ativo") : companyUiText("Inativo")}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
@@ -819,15 +839,18 @@ export default function AdminPermissions() {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <ClipboardCheck className="h-5 w-5" />
-                      Ordens de Serviço - Faturamento
+                      
+                      <CompanyText text={"Ordens de Serviço - Faturamento"} />
                     </CardTitle>
                     <CardDescription>
-                      Aprovadores que receberão notificações sobre ordens finalizadas para faturamento
+                      
+                      <CompanyText text={"Aprovadores que receberão notificações sobre ordens finalizadas para faturamento"} />
                     </CardDescription>
                   </div>
                   <Button onClick={() => abrirDialogAprovador('ordem_servico')}>
                     <Plus className="h-4 w-4 mr-2" />
-                    Adicionar Aprovador
+                    
+                    <CompanyText text={"Adicionar Aprovador"} />
                   </Button>
                 </div>
               </CardHeader>
@@ -835,17 +858,18 @@ export default function AdminPermissions() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Nome</TableHead>
-                      <TableHead>Telefone</TableHead>
+                      <TableHead><CompanyText text={"Nome"} /></TableHead>
+                      <TableHead><CompanyText text={"Telefone"} /></TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
+                      <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {aprovadoresOrdem.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={4} className="text-center text-muted-foreground">
-                          Nenhum aprovador cadastrado
+                          
+                          <CompanyText text={"Nenhum aprovador cadastrado"} />
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -855,7 +879,7 @@ export default function AdminPermissions() {
                           <TableCell>{aprovador.telefone}</TableCell>
                           <TableCell>
                             <Badge variant={aprovador.ativo ? 'default' : 'secondary'}>
-                              {aprovador.ativo ? 'Ativo' : 'Inativo'}
+                              {aprovador.ativo ? companyUiText("Ativo") : companyUiText("Inativo")}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
@@ -881,15 +905,18 @@ export default function AdminPermissions() {
                   <div>
                     <CardTitle className="flex items-center gap-2">
                       <DollarSign className="h-5 w-5" />
-                      Orçamentos - Aprovação
+                      
+                      <CompanyText text={"Orçamentos - Aprovação"} />
                     </CardTitle>
                     <CardDescription>
-                      Aprovadores que receberão notificações sobre orçamentos aprovados
+                      
+                      <CompanyText text={"Aprovadores que receberão notificações sobre orçamentos aprovados"} />
                     </CardDescription>
                   </div>
                   <Button onClick={() => abrirDialogAprovador('orcamento')}>
                     <Plus className="h-4 w-4 mr-2" />
-                    Adicionar Aprovador
+                    
+                    <CompanyText text={"Adicionar Aprovador"} />
                   </Button>
                 </div>
               </CardHeader>
@@ -897,17 +924,18 @@ export default function AdminPermissions() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Nome</TableHead>
-                      <TableHead>Telefone</TableHead>
+                      <TableHead><CompanyText text={"Nome"} /></TableHead>
+                      <TableHead><CompanyText text={"Telefone"} /></TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
+                      <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {aprovadoresOrcamento.length === 0 ? (
                       <TableRow>
                         <TableCell colSpan={4} className="text-center text-muted-foreground">
-                          Nenhum aprovador cadastrado
+                          
+                          <CompanyText text={"Nenhum aprovador cadastrado"} />
                         </TableCell>
                       </TableRow>
                     ) : (
@@ -917,7 +945,7 @@ export default function AdminPermissions() {
                           <TableCell>{aprovador.telefone}</TableCell>
                           <TableCell>
                             <Badge variant={aprovador.ativo ? 'default' : 'secondary'}>
-                              {aprovador.ativo ? 'Ativo' : 'Inativo'}
+                              {aprovador.ativo ? companyUiText("Ativo") : companyUiText("Inativo")}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right">
@@ -943,7 +971,7 @@ export default function AdminPermissions() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {editandoAprovador ? 'Editar Aprovador' : 'Novo Aprovador'}
+                {editandoAprovador ? companyUiText("Editar Aprovador") : companyUiText("Novo Aprovador")}
               </DialogTitle>
               <DialogDescription>
                 {getFluxoLabel(fluxoSelecionado)}
@@ -952,28 +980,29 @@ export default function AdminPermissions() {
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label>Nome</Label>
+                <Label><CompanyText text={"Nome"} /></Label>
                 <Input 
                   value={formAprovador.nome}
                   onChange={(e) => setFormAprovador({...formAprovador, nome: e.target.value})}
-                  placeholder="Ex: Leonardo"
+                  placeholder={companyUiText("Ex: Leonardo")}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label>Telefone (WhatsApp)</Label>
+                <Label><CompanyText text={"Telefone (WhatsApp)"} /></Label>
                 <Input 
                   value={formAprovador.telefone}
                   onChange={(e) => setFormAprovador({...formAprovador, telefone: e.target.value})}
                   placeholder="Ex: +5519996449359"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Formato: +55 (DDD) 9XXXX-XXXX
+                  
+                  <CompanyText text={"Formato: +55 (DDD) 9XXXX-XXXX"} />
                 </p>
               </div>
 
               <div className="space-y-2">
-                <Label>Fluxo de Permissão</Label>
+                <Label><CompanyText text={"Fluxo de Permissão"} /></Label>
                 <Select 
                   value={formAprovador.fluxo_permissao}
                   onValueChange={(value) => setFormAprovador({...formAprovador, fluxo_permissao: value as FluxoPermissao})}
@@ -985,19 +1014,22 @@ export default function AdminPermissions() {
                     <SelectItem value="fiscal">
                       <div className="flex items-center gap-2">
                         <FileText className="h-4 w-4" />
-                        Fiscal - Nota de Retorno
+                        
+                        <CompanyText text={"Fiscal - Nota de Retorno"} />
                       </div>
                     </SelectItem>
                     <SelectItem value="ordem_servico">
                       <div className="flex items-center gap-2">
                         <ClipboardCheck className="h-4 w-4" />
-                        Ordens de Serviço - Faturamento
+                        
+                        <CompanyText text={"Ordens de Serviço - Faturamento"} />
                       </div>
                     </SelectItem>
                     <SelectItem value="orcamento">
                       <div className="flex items-center gap-2">
                         <DollarSign className="h-4 w-4" />
-                        Orçamentos - Aprovação
+                        
+                        <CompanyText text={"Orçamentos - Aprovação"} />
                       </div>
                     </SelectItem>
                   </SelectContent>
@@ -1010,16 +1042,17 @@ export default function AdminPermissions() {
                   checked={formAprovador.ativo}
                   onCheckedChange={(checked) => setFormAprovador({...formAprovador, ativo: checked as boolean})}
                 />
-                <Label htmlFor="ativo">Ativo</Label>
+                <Label htmlFor="ativo"><CompanyText text={"Ativo"} /></Label>
               </div>
             </div>
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setDialogAprovadorOpen(false)}>
-                Cancelar
+                
+                <CompanyText text={"Cancelar"} />
               </Button>
               <Button onClick={salvarAprovador}>
-                {editandoAprovador ? 'Atualizar' : 'Cadastrar'}
+                {editandoAprovador ? companyUiText("Atualizar") : companyUiText("Cadastrar")}
               </Button>
             </DialogFooter>
           </DialogContent>

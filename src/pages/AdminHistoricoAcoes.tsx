@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -56,7 +57,7 @@ export default function AdminHistoricoAcoes() {
       .limit(500);
     if (error) {
       console.error(error);
-      toast({ title: "Erro", description: "Não foi possível carregar o histórico", variant: "destructive" });
+      toast({ title: companyUiText("Erro"), description: companyUiText("Não foi possível carregar o histórico"), variant: "destructive" });
     } else {
       setAcoes((data || []) as Acao[]);
     }
@@ -116,13 +117,13 @@ export default function AdminHistoricoAcoes() {
         .eq("id", acao.id);
       if (errMark) throw errMark;
 
-      toast({ title: "Ação desfeita", description: acao.descricao });
+      toast({ title: companyUiText("Ação desfeita"), description: acao.descricao });
       setAcaoSelecionada(null);
       carregar();
     } catch (e: any) {
       console.error(e);
       toast({
-        title: "Erro ao desfazer",
+        title: companyUiText("Erro ao desfazer"),
         description: e.message || "Falha ao reverter a ação",
         variant: "destructive",
       });
@@ -136,9 +137,10 @@ export default function AdminHistoricoAcoes() {
       <div className="p-8 max-w-2xl mx-auto">
         <Card className="p-8 text-center space-y-4">
           <ShieldAlert className="h-12 w-12 mx-auto text-destructive" />
-          <h2 className="text-xl font-semibold">Acesso restrito</h2>
+          <h2 className="text-xl font-semibold"><CompanyText text={"Acesso restrito"} /></h2>
           <p className="text-muted-foreground">
-            Apenas administradores podem visualizar o histórico de ações.
+            
+            <CompanyText text={"Apenas administradores podem visualizar o histórico de ações."} />
           </p>
         </Card>
       </div>
@@ -161,16 +163,17 @@ export default function AdminHistoricoAcoes() {
       <div className="flex items-center gap-3">
         <History className="h-6 w-6" />
         <div>
-          <h1 className="text-2xl font-bold">Histórico de Ações</h1>
+          <h1 className="text-2xl font-bold"><CompanyText text={"Histórico de Ações"} /></h1>
           <p className="text-sm text-muted-foreground">
-            Visualize e desfaça ações realizadas por usuários (apenas admin).
+            
+            <CompanyText text={"Visualize e desfaça ações realizadas por usuários (apenas admin)."} />
           </p>
         </div>
       </div>
 
       <Card className="p-4 flex flex-col md:flex-row gap-3">
         <Input
-          placeholder="Buscar por descrição, usuário..."
+          placeholder={companyUiText("Buscar por descrição, usuário...")}
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           className="flex-1"
@@ -180,9 +183,9 @@ export default function AdminHistoricoAcoes() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="todas">Todas</SelectItem>
-            <SelectItem value="pendentes">Não desfeitas</SelectItem>
-            <SelectItem value="desfeitas">Desfeitas</SelectItem>
+            <SelectItem value="todas"><CompanyText text={"Todas"} /></SelectItem>
+            <SelectItem value="pendentes"><CompanyText text={"Não desfeitas"} /></SelectItem>
+            <SelectItem value="desfeitas"><CompanyText text={"Desfeitas"} /></SelectItem>
           </SelectContent>
         </Select>
       </Card>
@@ -191,19 +194,19 @@ export default function AdminHistoricoAcoes() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Data</TableHead>
-              <TableHead>Tipo</TableHead>
-              <TableHead>Descrição</TableHead>
-              <TableHead>Usuário</TableHead>
+              <TableHead><CompanyText text={"Data"} /></TableHead>
+              <TableHead><CompanyText text={"Tipo"} /></TableHead>
+              <TableHead><CompanyText text={"Descrição"} /></TableHead>
+              <TableHead><CompanyText text={"Usuário"} /></TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+              <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
-              <TableRow><TableCell colSpan={6} className="text-center py-8">Carregando...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center py-8"><CompanyText text={"Carregando..."} /></TableCell></TableRow>
             ) : filtradas.length === 0 ? (
-              <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground">Nenhuma ação encontrada.</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center py-8 text-muted-foreground"><CompanyText text={"Nenhuma ação encontrada."} /></TableCell></TableRow>
             ) : (
               filtradas.map((a) => (
                 <TableRow key={a.id}>
@@ -219,9 +222,9 @@ export default function AdminHistoricoAcoes() {
                   </TableCell>
                   <TableCell>
                     {a.desfeita ? (
-                      <Badge variant="secondary">Desfeita</Badge>
+                      <Badge variant="secondary"><CompanyText text={"Desfeita"} /></Badge>
                     ) : (
-                      <Badge>Ativa</Badge>
+                      <Badge><CompanyText text={"Ativa"} /></Badge>
                     )}
                   </TableCell>
                   <TableCell className="text-right">
@@ -232,7 +235,8 @@ export default function AdminHistoricoAcoes() {
                         onClick={() => setAcaoSelecionada(a)}
                       >
                         <RotateCcw className="h-4 w-4 mr-1" />
-                        Desfazer
+                        
+                        <CompanyText text={"Desfazer"} />
                       </Button>
                     )}
                   </TableCell>
@@ -246,17 +250,16 @@ export default function AdminHistoricoAcoes() {
       <AlertDialog open={!!acaoSelecionada} onOpenChange={(o) => !o && setAcaoSelecionada(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Desfazer ação?</AlertDialogTitle>
+            <AlertDialogTitle><CompanyText text={"Desfazer ação?"} /></AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação restaurará o estado anterior. Para "Orçamento aprovado",
-              o orçamento voltará para <strong>aguardando aprovação</strong> e a OS
-              vinculada (se houver) voltará ao status anterior.
+              
+              <CompanyText text={"Esta ação restaurará o estado anterior. Para \"Orçamento aprovado\", o orçamento voltará para"} /> <strong><CompanyText text={"aguardando aprovação"} /></strong>  <CompanyText text={"e a OS vinculada (se houver) voltará ao status anterior."} />
               <br /><br />
               <strong>{acaoSelecionada?.descricao}</strong>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={desfazendo}>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={desfazendo}><CompanyText text={"Cancelar"} /></AlertDialogCancel>
             <AlertDialogAction
               disabled={desfazendo}
               onClick={(e) => {
@@ -264,7 +267,7 @@ export default function AdminHistoricoAcoes() {
                 if (acaoSelecionada) desfazer(acaoSelecionada);
               }}
             >
-              {desfazendo ? "Desfazendo..." : "Confirmar"}
+              {desfazendo ? companyUiText("Desfazendo...") : companyUiText("Confirmar")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

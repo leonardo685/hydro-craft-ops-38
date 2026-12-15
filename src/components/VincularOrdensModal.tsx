@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -89,7 +90,7 @@ export function VincularOrdensModal({
 
     } catch (error) {
       console.error('Erro ao carregar ordens:', error);
-      toast.error('Erro ao carregar ordens de serviço');
+      toast.error(companyUiText("Erro ao carregar ordens de serviço"));
     } finally {
       setLoading(false);
     }
@@ -146,12 +147,12 @@ export function VincularOrdensModal({
 
   const handleSalvar = async () => {
     if (!empresaAtual?.id || orcamento?.empresa_id !== empresaAtual.id) {
-      toast.error('Selecione um orçamento da empresa atual');
+      toast.error(companyUiText("Selecione um orçamento da empresa atual"));
       return;
     }
 
     if (ordensSelecionadas.length === 0 && ordensParaDesvincular.length === 0) {
-      toast.error('Selecione pelo menos uma ordem para vincular ou desvincular');
+      toast.error(companyUiText("Selecione pelo menos uma ordem para vincular ou desvincular"));
       return;
     }
 
@@ -238,7 +239,7 @@ export function VincularOrdensModal({
 
     } catch (error) {
       console.error('Erro ao vincular ordens:', error);
-      toast.error('Erro ao vincular ordens de serviço');
+      toast.error(companyUiText("Erro ao vincular ordens de serviço"));
     } finally {
       setSaving(false);
     }
@@ -260,10 +261,12 @@ export function VincularOrdensModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Link2 className="h-5 w-5" />
-            Vincular Ordens de Serviço
+            
+            <CompanyText text={"Vincular Ordens de Serviço"} />
           </DialogTitle>
           <DialogDescription>
-            Orçamento #{orcamento?.numero} - {orcamento?.cliente_nome}
+            
+            <CompanyText text={"Orçamento #"} />{orcamento?.numero} - {orcamento?.cliente_nome}
           </DialogDescription>
         </DialogHeader>
 
@@ -272,7 +275,7 @@ export function VincularOrdensModal({
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar por número, cliente ou equipamento..."
+              placeholder={companyUiText("Buscar por número, cliente ou equipamento...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9"
@@ -289,12 +292,14 @@ export function VincularOrdensModal({
               <div className="space-y-2">
                 <h3 className="text-sm font-medium flex items-center gap-2">
                   <span className="text-green-600">●</span>
-                  Ordens Vinculadas ({ordensVinculadas.length})
+                  
+                  <CompanyText text={"Ordens Vinculadas ("} />{ordensVinculadas.length})
                 </h3>
                 <ScrollArea className="h-[300px] border rounded-md p-2">
                   {ordensVinculadas.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-4">
-                      Nenhuma ordem vinculada
+                      
+                      <CompanyText text={"Nenhuma ordem vinculada"} />
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -337,7 +342,8 @@ export function VincularOrdensModal({
                             {isSelected && (
                               <div className="mt-2 flex items-center gap-1 text-xs text-red-600">
                                 <Unlink className="h-3 w-3" />
-                                Será desvinculada
+                                
+                                <CompanyText text={"Será desvinculada"} />
                               </div>
                             )}
                           </div>
@@ -352,12 +358,14 @@ export function VincularOrdensModal({
               <div className="space-y-2">
                 <h3 className="text-sm font-medium flex items-center gap-2">
                   <span className="text-gray-400">●</span>
-                  Ordens Disponíveis ({ordensDisponiveis.length})
+                  
+                  <CompanyText text={"Ordens Disponíveis ("} />{ordensDisponiveis.length})
                 </h3>
                 <ScrollArea className="h-[300px] border rounded-md p-2">
                   {ordensDisponiveis.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-4">
-                      Nenhuma ordem disponível
+                      
+                      <CompanyText text={"Nenhuma ordem disponível"} />
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -400,7 +408,8 @@ export function VincularOrdensModal({
                             {isSelected && (
                               <div className="mt-2 flex items-center gap-1 text-xs text-primary">
                                 <Link2 className="h-3 w-3" />
-                                Será vinculada
+                                
+                                <CompanyText text={"Será vinculada"} />
                               </div>
                             )}
                           </div>
@@ -419,13 +428,13 @@ export function VincularOrdensModal({
               {ordensSelecionadas.length > 0 && (
                 <span className="text-primary">
                   <Link2 className="h-4 w-4 inline mr-1" />
-                  {ordensSelecionadas.length} para vincular
+                  {ordensSelecionadas.length}  <CompanyText text={"para vincular"} />
                 </span>
               )}
               {ordensParaDesvincular.length > 0 && (
                 <span className="text-red-600">
                   <Unlink className="h-4 w-4 inline mr-1" />
-                  {ordensParaDesvincular.length} para desvincular
+                  {ordensParaDesvincular.length}  <CompanyText text={"para desvincular"} />
                 </span>
               )}
             </div>
@@ -434,21 +443,24 @@ export function VincularOrdensModal({
           {/* Info sobre aprovação automática */}
           {(orcamento?.status === 'aprovado' || orcamento?.status === 'faturamento') && ordensSelecionadas.length > 0 && (
             <div className="p-3 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-sm text-green-700 dark:text-green-400">
-              As ordens vinculadas serão automaticamente aprovadas pois o orçamento já está aprovado.
+              
+              <CompanyText text={"As ordens vinculadas serão automaticamente aprovadas pois o orçamento já está aprovado."} />
             </div>
           )}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancelar
+            
+            <CompanyText text={"Cancelar"} />
           </Button>
           <Button 
             onClick={handleSalvar}
             disabled={saving || (ordensSelecionadas.length === 0 && ordensParaDesvincular.length === 0)}
           >
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            Salvar Alterações
+            
+            <CompanyText text={"Salvar Alterações"} />
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -93,8 +94,8 @@ export function UploadProdutoProntoModal({
   const handleUploadOnly = async () => {
     if (selectedFiles.length === 0) {
       toast({
-        title: "Atenção",
-        description: "Por favor, selecione pelo menos uma foto do produto pronto",
+        title: companyUiText("Atenção"),
+        description: companyUiText("Por favor, selecione pelo menos uma foto do produto pronto"),
         variant: "destructive",
       });
       return;
@@ -105,8 +106,8 @@ export function UploadProdutoProntoModal({
       await uploadPhotos();
 
       toast({
-        title: "Upload concluído",
-        description: `${selectedFiles.length} foto(s) do produto pronto enviada(s) com sucesso`,
+        title: companyUiText("Upload concluído"),
+        description: companyUiFormat("{{0}} foto(s) do produto pronto enviada(s) com sucesso", [selectedFiles.length]),
       });
 
       // Limpar estado e fechar modal
@@ -116,7 +117,7 @@ export function UploadProdutoProntoModal({
     } catch (error) {
       console.error('Erro detalhado no upload:', error);
       toast({
-        title: "Erro no upload",
+        title: companyUiText("Erro no upload"),
         description: error instanceof Error ? error.message : "Erro ao enviar as fotos do produto pronto",
         variant: "destructive",
       });
@@ -128,8 +129,8 @@ export function UploadProdutoProntoModal({
   const handleRequestFinalize = () => {
     if (selectedFiles.length === 0) {
       toast({
-        title: "Atenção",
-        description: "Por favor, selecione pelo menos uma foto do produto pronto",
+        title: companyUiText("Atenção"),
+        description: companyUiText("Por favor, selecione pelo menos uma foto do produto pronto"),
         variant: "destructive",
       });
       return;
@@ -145,8 +146,8 @@ export function UploadProdutoProntoModal({
       await uploadPhotos();
 
       toast({
-        title: "Upload concluído",
-        description: `${selectedFiles.length} foto(s) do produto pronto enviada(s) com sucesso`,
+        title: companyUiText("Upload concluído"),
+        description: companyUiFormat("{{0}} foto(s) do produto pronto enviada(s) com sucesso", [selectedFiles.length]),
       });
 
       // Limpar estado e fechar modal
@@ -161,7 +162,7 @@ export function UploadProdutoProntoModal({
       console.error('Ordem:', ordem);
       console.error('Arquivos selecionados:', selectedFiles.length);
       toast({
-        title: "Erro no upload",
+        title: companyUiText("Erro no upload"),
         description: error instanceof Error ? error.message : "Erro ao enviar as fotos do produto pronto",
         variant: "destructive",
       });
@@ -174,9 +175,10 @@ export function UploadProdutoProntoModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Upload do Produto Pronto</DialogTitle>
+          <DialogTitle><CompanyText text={"Upload do Produto Pronto"} /></DialogTitle>
           <DialogDescription>
-            Ordem: {ordem.recebimentos?.numero_ordem || ordem.numero_ordem} - {ordem.equipamento}
+            
+            <CompanyText text={"Ordem:"} /> {ordem.recebimentos?.numero_ordem || ordem.numero_ordem} - {ordem.equipamento}
           </DialogDescription>
         </DialogHeader>
 
@@ -198,10 +200,12 @@ export function UploadProdutoProntoModal({
             >
               <Upload className="h-10 w-10 text-muted-foreground" />
               <p className="text-sm text-muted-foreground">
-                Clique para selecionar fotos do produto pronto
+                
+                <CompanyText text={"Clique para selecionar fotos do produto pronto"} />
               </p>
               <p className="text-xs text-muted-foreground">
-                Você pode selecionar múltiplas fotos
+                
+                <CompanyText text={"Você pode selecionar múltiplas fotos"} />
               </p>
             </label>
           </div>
@@ -235,7 +239,7 @@ export function UploadProdutoProntoModal({
           <div className="bg-muted/50 p-4 rounded-lg">
             <p className="text-sm text-muted-foreground flex items-center gap-2">
               <ImageIcon className="h-4 w-4" />
-              {selectedFiles.length} foto(s) selecionada(s)
+              {selectedFiles.length}  <CompanyText text={"foto(s) selecionada(s)"} />
             </p>
           </div>
 
@@ -250,7 +254,8 @@ export function UploadProdutoProntoModal({
               }}
               disabled={uploading}
             >
-              Cancelar
+              
+              <CompanyText text={"Cancelar"} />
             </Button>
             <Button
               variant="secondary"
@@ -260,12 +265,14 @@ export function UploadProdutoProntoModal({
               {uploading ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Enviando...
+                  
+                  <CompanyText text={"Enviando..."} />
                 </>
               ) : (
                 <>
                   <Upload className="h-4 w-4 mr-2" />
-                  Apenas Enviar Fotos
+                  
+                  <CompanyText text={"Apenas Enviar Fotos"} />
                 </>
               )}
             </Button>
@@ -277,12 +284,14 @@ export function UploadProdutoProntoModal({
               {uploading ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Enviando...
+                  
+                  <CompanyText text={"Enviando..."} />
                 </>
               ) : (
                 <>
                   <Upload className="h-4 w-4 mr-2" />
-                  Enviar e Finalizar
+                  
+                  <CompanyText text={"Enviar e Finalizar"} />
                 </>
               )}
             </Button>
@@ -294,17 +303,20 @@ export function UploadProdutoProntoModal({
       <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Finalização</AlertDialogTitle>
+            <AlertDialogTitle><CompanyText text={"Confirmar Finalização"} /></AlertDialogTitle>
             <AlertDialogDescription>
-              Tem certeza que deseja finalizar a produção da ordem <strong>{ordem.recebimentos?.numero_ordem || ordem.numero_ordem}</strong>?
+              
+              <CompanyText text={"Tem certeza que deseja finalizar a produção da ordem"} /> <strong>{ordem.recebimentos?.numero_ordem || ordem.numero_ordem}</strong>?
               <br /><br />
-              Esta ação irá enviar as fotos e marcar a ordem como finalizada para faturamento.
+              
+              <CompanyText text={"Esta ação irá enviar as fotos e marcar a ordem como finalizada para faturamento."} />
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel><CompanyText text={"Cancelar"} /></AlertDialogCancel>
             <AlertDialogAction onClick={handleUploadAndFinalize} className="bg-gradient-primary">
-              Sim, Finalizar
+              
+              <CompanyText text={"Sim, Finalizar"} />
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

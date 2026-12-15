@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -76,7 +77,7 @@ export function EnviarQRCodeClienteModal({
   const handleAdicionarEmail = async () => {
     const email = novoEmail.trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast({ title: "E-mail inválido", description: "Informe um e-mail válido", variant: "destructive" });
+      toast({ title: companyUiText("E-mail inválido"), description: companyUiText("Informe um e-mail válido"), variant: "destructive" });
       return;
     }
     if (emailsSelecionados.includes(email)) {
@@ -112,8 +113,8 @@ export function EnviarQRCodeClienteModal({
   const handleEnviar = async () => {
     if (emailsSelecionados.length === 0) {
       toast({
-        title: "Selecione um e-mail",
-        description: "Escolha ao menos um destinatário",
+        title: companyUiText("Selecione um e-mail"),
+        description: companyUiText("Escolha ao menos um destinatário"),
         variant: "destructive",
       });
       return;
@@ -135,14 +136,14 @@ export function EnviarQRCodeClienteModal({
       if (data?.error) throw new Error(data.error);
 
       toast({
-        title: "QR Code enviado",
-        description: `Enviado para ${emailsSelecionados.length} destinatário(s)`,
+        title: companyUiText("QR Code enviado"),
+        description: companyUiFormat("Enviado para {{0}} destinatário(s)", [emailsSelecionados.length]),
       });
       onOpenChange(false);
     } catch (err: any) {
       console.error("Erro ao enviar QR Code:", err);
       toast({
-        title: "Erro ao enviar",
+        title: companyUiText("Erro ao enviar"),
         description: err?.message || "Não foi possível enviar o e-mail",
         variant: "destructive",
       });
@@ -155,10 +156,10 @@ export function EnviarQRCodeClienteModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Enviar QR Code ao cliente</DialogTitle>
+          <DialogTitle><CompanyText text={"Enviar QR Code ao cliente"} /></DialogTitle>
           <DialogDescription>
-            O cliente acompanha o andamento do serviço da ordem {numeroOrdem} e, ao finalizar, acessa o laudo
-            técnico pelo mesmo QR Code.
+            
+            <CompanyText text={"O cliente acompanha o andamento do serviço da ordem"} /> {numeroOrdem}  <CompanyText text={"e, ao finalizar, acessa o laudo técnico pelo mesmo QR Code."} />
           </DialogDescription>
         </DialogHeader>
 
@@ -174,11 +175,13 @@ export function EnviarQRCodeClienteModal({
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={handleDownload} disabled={!qrDataUrl}>
                 <Download className="w-4 h-4 mr-2" />
-                Baixar PNG
+                
+                <CompanyText text={"Baixar PNG"} />
               </Button>
               <Button variant="outline" size="sm" onClick={handleCopiarLink}>
                 {copiado ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
-                Copiar link
+                
+                <CompanyText text={"Copiar link"} />
               </Button>
             </div>
             <p className="text-xs text-muted-foreground break-all text-center">{link}</p>
@@ -189,12 +192,14 @@ export function EnviarQRCodeClienteModal({
           <div className="space-y-3">
             <Label className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-muted-foreground" />
-              Destinatários
+              
+              <CompanyText text={"Destinatários"} />
             </Label>
 
             {emailsSelecionados.length === 0 && emailsDisponiveis.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Nenhum e-mail cadastrado para este cliente. Adicione um abaixo.
+                
+                <CompanyText text={"Nenhum e-mail cadastrado para este cliente. Adicione um abaixo."} />
               </p>
             )}
 
@@ -235,12 +240,14 @@ export function EnviarQRCodeClienteModal({
             {enviando ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Enviando...
+                
+                <CompanyText text={"Enviando..."} />
               </>
             ) : (
               <>
                 <Send className="w-4 h-4 mr-2" />
-                Enviar por e-mail
+                
+                <CompanyText text={"Enviar por e-mail"} />
               </>
             )}
           </Button>

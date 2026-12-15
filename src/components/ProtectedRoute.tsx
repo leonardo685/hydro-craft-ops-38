@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEmpresa } from '@/contexts/EmpresaContext';
@@ -17,7 +18,7 @@ export function ProtectedRoute({ children, requiredPermission }: ProtectedRouteP
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Carregando...</p>
+          <p className="text-muted-foreground"><CompanyText text={"Carregando..."} /></p>
         </div>
       </div>
     );
@@ -35,12 +36,14 @@ export function ProtectedRoute({ children, requiredPermission }: ProtectedRouteP
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="text-center max-w-md">
-          <h1 className="text-4xl font-bold mb-4">Acesso Negado</h1>
+          <h1 className="text-4xl font-bold mb-4"><CompanyText text={"Acesso Negado"} /></h1>
           <p className="text-muted-foreground mb-4">
-            Você não tem permissão para acessar esta página.
+            
+            <CompanyText text={"Você não tem permissão para acessar esta página."} />
           </p>
           <a href="/" className="text-primary hover:underline">
-            Voltar para a página inicial
+            
+            <CompanyText text={"Voltar para a página inicial"} />
           </a>
         </div>
       </div>

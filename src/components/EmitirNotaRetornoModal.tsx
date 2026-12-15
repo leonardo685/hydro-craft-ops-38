@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState, useMemo, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -108,11 +109,11 @@ export function EmitirNotaRetornoModal({
   const handleAdicionarEmail = async () => {
     const emailTrimmed = novoEmail.trim().toLowerCase();
     if (!emailTrimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
-      toast({ title: "Email inválido", description: "Informe um email válido", variant: "destructive" });
+      toast({ title: companyUiText("Email inválido"), description: companyUiText("Informe um email válido"), variant: "destructive" });
       return;
     }
     if (emailsDisponiveis.includes(emailTrimmed)) {
-      toast({ title: "Email já cadastrado", description: "Este email já está na lista", variant: "destructive" });
+      toast({ title: companyUiText("Email já cadastrado"), description: companyUiText("Este email já está na lista"), variant: "destructive" });
       return;
     }
     if (clienteEncontrado) {
@@ -128,7 +129,7 @@ export function EmitirNotaRetornoModal({
 
   const handleEnviarPorEmail = async () => {
     if (emailsSelecionados.length === 0) {
-      toast({ title: "Selecione emails", description: "Selecione pelo menos um email destinatário", variant: "destructive" });
+      toast({ title: companyUiText("Selecione emails"), description: companyUiText("Selecione pelo menos um email destinatário"), variant: "destructive" });
       return;
     }
     setEnviandoEmail(true);
@@ -189,13 +190,13 @@ export function EmitirNotaRetornoModal({
       });
 
       if (response.ok) {
-        toast({ title: "Email enviado!", description: `Nota de retorno enviada para ${emailsSelecionados.length} destinatário(s)` });
+        toast({ title: companyUiText("Email enviado!"), description: companyUiFormat("Nota de retorno enviada para {{0}} destinatário(s)", [emailsSelecionados.length]) });
         setMostrarEmailSection(false);
       } else {
-        toast({ title: "Erro", description: "Falha ao enviar webhook de email", variant: "destructive" });
+        toast({ title: companyUiText("Erro"), description: companyUiText("Falha ao enviar webhook de email"), variant: "destructive" });
       }
     } catch {
-      toast({ title: "Erro", description: "Erro ao enviar email", variant: "destructive" });
+      toast({ title: companyUiText("Erro"), description: companyUiText("Erro ao enviar email"), variant: "destructive" });
     } finally {
       setEnviandoEmail(false);
     }
@@ -209,14 +210,14 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
       await navigator.clipboard.writeText(textoNota);
       setCopied(true);
       toast({
-        title: "Texto copiado!",
-        description: "O texto foi copiado para a área de transferência",
+        title: companyUiText("Texto copiado!"),
+        description: companyUiText("O texto foi copiado para a área de transferência"),
       });
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       toast({
-        title: "Erro",
-        description: "Erro ao copiar texto para área de transferência",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao copiar texto para área de transferência"),
         variant: "destructive",
       });
     }
@@ -230,7 +231,7 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
     onConfirm(ordem.id);
     setShowUploadModal(false);
     setNotaEmitida(true);
-    toast({ title: "Nota de retorno emitida!", description: "Agora você pode enviar por email ou concluir." });
+    toast({ title: companyUiText("Nota de retorno emitida!"), description: companyUiText("Agora você pode enviar por email ou concluir.") });
   };
 
   const handleConcluir = async () => {
@@ -287,7 +288,8 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FileText className="h-5 w-5 text-primary" />
-              Emitir Nota de Retorno
+              
+              <CompanyText text={"Emitir Nota de Retorno"} />
             </DialogTitle>
           </DialogHeader>
 
@@ -297,7 +299,7 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Data de Entrada</p>
+                  <p className="text-sm text-muted-foreground"><CompanyText text={"Data de Entrada"} /></p>
                   <p className="font-medium">
                     {new Date(ordem.data_entrada).toLocaleDateString('pt-BR')}
                   </p>
@@ -307,7 +309,7 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
               <div className="flex items-center gap-2">
                 <User className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Cliente</p>
+                  <p className="text-sm text-muted-foreground"><CompanyText text={"Cliente"} /></p>
                   <p className="font-medium">{ordem.cliente_nome}</p>
                 </div>
               </div>
@@ -315,7 +317,7 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-sm text-muted-foreground">Nº da Nota</p>
+                  <p className="text-sm text-muted-foreground"><CompanyText text={"Nº da Nota"} /></p>
                   <p className="font-medium">{ordem.nota_fiscal || 'N/A'}</p>
                 </div>
               </div>
@@ -324,7 +326,7 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
                 <div className="flex items-center gap-2 pt-2 border-t border-border">
                   <Link className="h-4 w-4 text-green-500" />
                   <div>
-                    <p className="text-sm text-muted-foreground">Orçamento Vinculado</p>
+                    <p className="text-sm text-muted-foreground"><CompanyText text={"Orçamento Vinculado"} /></p>
                     <p className="font-medium text-green-600">{ordem.orcamento_vinculado}</p>
                   </div>
                 </div>
@@ -333,7 +335,7 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
 
             {/* Área de Texto */}
             <div className="space-y-2">
-              <label className="text-sm font-medium">Texto da Nota de Retorno:</label>
+              <label className="text-sm font-medium"><CompanyText text={"Texto da Nota de Retorno:"} /></label>
               <Textarea
                 value={textoNota}
                 readOnly
@@ -348,12 +350,14 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
                 {copied ? (
                   <>
                     <Check className="h-4 w-4 mr-2" />
-                    Copiado!
+                    
+                    <CompanyText text={"Copiado!"} />
                   </>
                 ) : (
                   <>
                     <Copy className="h-4 w-4 mr-2" />
-                    Copiar para Área de Transferência
+                    
+                    <CompanyText text={"Copiar para Área de Transferência"} />
                   </>
                 )}
               </Button>
@@ -364,18 +368,21 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
               <div className="space-y-3 p-4 border rounded-lg bg-muted/30">
                 <Label className="text-sm font-semibold flex items-center gap-2">
                   <Mail className="h-4 w-4" />
-                  Selecionar destinatários
+                  
+                  <CompanyText text={"Selecionar destinatários"} />
                 </Label>
                 
                 {emailsDisponiveis.length === 0 && !clienteEncontrado && (
                   <p className="text-sm text-muted-foreground">
-                    Cliente não encontrado no cadastro. Adicione um email abaixo.
+                    
+                    <CompanyText text={"Cliente não encontrado no cadastro. Adicione um email abaixo."} />
                   </p>
                 )}
 
                 {emailsDisponiveis.length === 0 && clienteEncontrado && (
                   <p className="text-sm text-muted-foreground">
-                    Nenhum email cadastrado para este cliente. Adicione abaixo.
+                    
+                    <CompanyText text={"Nenhum email cadastrado para este cliente. Adicione abaixo."} />
                   </p>
                 )}
 
@@ -403,11 +410,13 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
                   />
                   <Button variant="outline" size="sm" onClick={handleAdicionarEmail} disabled={!clienteEncontrado}>
                     <Plus className="h-4 w-4 mr-1" />
-                    Adicionar
+                    
+                    <CompanyText text={"Adicionar"} />
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Emails adicionados serão salvos no cadastro do cliente
+                  
+                  <CompanyText text={"Emails adicionados serão salvos no cadastro do cliente"} />
                 </p>
 
                 <Button
@@ -418,12 +427,14 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
                   {enviandoEmail ? (
                     <>
                       <Send className="h-4 w-4 mr-2 animate-pulse" />
-                      Enviando...
+                      
+                      <CompanyText text={"Enviando..."} />
                     </>
                   ) : (
                     <>
                       <Send className="h-4 w-4 mr-2" />
-                      Enviar para {emailsSelecionados.length} destinatário(s)
+                      
+                      <CompanyText text={"Enviar para"} /> {emailsSelecionados.length}  <CompanyText text={"destinatário(s)"} />
                     </>
                   )}
                 </Button>
@@ -433,7 +444,7 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
             {/* Botões de Ação */}
             <div className="flex gap-2 pt-4">
               <Button variant="outline" onClick={() => onOpenChange(false)} className="flex-1">
-                {notaEmitida ? 'Fechar' : 'Cancelar'}
+                {notaEmitida ? companyUiText("Fechar") : companyUiText("Cancelar")}
               </Button>
               {notaEmitida && (
                 <Button
@@ -447,11 +458,13 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
               )}
               {!notaEmitida ? (
                 <Button onClick={handleConfirm} className="flex-1 bg-gradient-primary">
-                  Confirmar Emissão
+                  
+                  <CompanyText text={"Confirmar Emissão"} />
                 </Button>
               ) : (
                 <Button onClick={handleConcluir} className="flex-1 bg-gradient-primary">
-                  Concluir
+                  
+                  <CompanyText text={"Concluir"} />
                 </Button>
               )}
             </div>
@@ -474,22 +487,26 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <DollarSign className="h-5 w-5 text-green-500" />
-              Orçamento Vinculado Detectado
+              
+              <CompanyText text={"Orçamento Vinculado Detectado"} />
             </DialogTitle>
           </DialogHeader>
           
           <div className="space-y-4">
             <div className="bg-green-50 dark:bg-green-950/30 p-4 rounded-lg border border-green-200 dark:border-green-900">
               <p className="text-sm text-muted-foreground mb-2">
-                A nota de retorno da ordem <strong>{ordem.numero_ordem}</strong> foi emitida com sucesso!
+                
+                <CompanyText text={"A nota de retorno da ordem"} /> <strong>{ordem.numero_ordem}</strong>  <CompanyText text={"foi emitida com sucesso!"} />
               </p>
               <p className="text-foreground">
-                Esta ordem está vinculada ao orçamento <strong className="text-green-600">{ordem.orcamento_vinculado}</strong>.
+                
+                <CompanyText text={"Esta ordem está vinculada ao orçamento"} /> <strong className="text-green-600">{ordem.orcamento_vinculado}</strong>.
               </p>
             </div>
             
             <p className="text-center font-medium">
-              Deseja emitir a nota de faturamento agora?
+              
+              <CompanyText text={"Deseja emitir a nota de faturamento agora?"} />
             </p>
             
             <div className="flex gap-2 pt-4">
@@ -498,14 +515,16 @@ II - Pedido ${numeroPedido || 'N (a configurar)'}`;
                 className="flex-1"
                 onClick={handleRecusarFaturamento}
               >
-                Não, apenas retorno
+                
+                <CompanyText text={"Não, apenas retorno"} />
               </Button>
               <Button 
                 className="flex-1 bg-green-600 hover:bg-green-700"
                 onClick={handleConfirmarFaturamento}
               >
                 <DollarSign className="h-4 w-4 mr-1" />
-                Sim, emitir faturamento
+                
+                <CompanyText text={"Sim, emitir faturamento"} />
               </Button>
             </div>
           </div>

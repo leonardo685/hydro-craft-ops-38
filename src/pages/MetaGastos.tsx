@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -1123,7 +1124,7 @@ export default function MetaGastos() {
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="space-y-2">
-                  <Label>Tipo de Meta *</Label>
+                  <Label><CompanyText text={"Tipo de Meta *"} /></Label>
                   <Select
                     value={metaForm.escopo}
                     onValueChange={(value: 'categoria' | 'total_entradas' | 'total_saidas') =>
@@ -1134,9 +1135,9 @@ export default function MetaGastos() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="categoria">Por Categoria</SelectItem>
-                      <SelectItem value="total_entradas">Total de Entradas</SelectItem>
-                      <SelectItem value="total_saidas">Total de Saídas</SelectItem>
+                      <SelectItem value="categoria"><CompanyText text={"Por Categoria"} /></SelectItem>
+                      <SelectItem value="total_entradas"><CompanyText text={"Total de Entradas"} /></SelectItem>
+                      <SelectItem value="total_saidas"><CompanyText text={"Total de Saídas"} /></SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1279,7 +1280,7 @@ export default function MetaGastos() {
           <TabsList className="grid w-full grid-cols-3 max-w-2xl">
             <TabsTrigger value="metas">{t('metaGastos.spendingGoals')}</TabsTrigger>
             <TabsTrigger value="estrategico">{t('metaGastos.strategicPlanning')}</TabsTrigger>
-            <TabsTrigger value="planejamento-caixa">Planejamento de Caixa</TabsTrigger>
+            <TabsTrigger value="planejamento-caixa"><CompanyText text={"Planejamento de Caixa"} /></TabsTrigger>
           </TabsList>
 
           {/* ABA 1: METAS DE GASTOS */}

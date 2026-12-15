@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -94,7 +95,8 @@ export function ItensNFeModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Package className="h-5 w-5" />
-            Itens da Nota Fiscal {dadosNFe.numero}
+            
+            <CompanyText text={"Itens da Nota Fiscal"} /> {dadosNFe.numero}
           </DialogTitle>
         </DialogHeader>
         
@@ -104,11 +106,14 @@ export function ItensNFeModal({
               <AlertTriangle className="h-4 w-4" />
               <AlertDescription>
                 <p className="font-medium">
-                  Esta nota já possui {ordensExistentes} ordem{ordensExistentes !== 1 ? 's' : ''} de serviço criada{ordensExistentes !== 1 ? 's' : ''}.
+                  
+                  <CompanyText text={"Esta nota já possui"} /> {ordensExistentes}  <CompanyText text={"ordem"} />{ordensExistentes !== 1 ? 's' : ''}  <CompanyText text={"de serviço criada"} />{ordensExistentes !== 1 ? 's' : ''}.
                 </p>
                 <p className="text-sm">
-                  Você pode criar no máximo mais {ordensDisponiveis} ordem{ordensDisponiveis !== 1 ? 's' : ''} 
-                  (total de itens: {totalItens}).
+                  
+                  <CompanyText text={"Você pode criar no máximo mais"} /> {ordensDisponiveis}  <CompanyText text={"ordem"} />{ordensDisponiveis !== 1 ? 's' : ''} 
+                   
+                  <CompanyText text={"(total de itens:"} /> {totalItens}).
                 </p>
               </AlertDescription>
             </Alert>
@@ -118,14 +123,14 @@ export function ItensNFeModal({
             <CheckCircle2 className="h-4 w-4" />
             <AlertDescription>
               <div className="space-y-1">
-                <p className="font-medium">Selecione os itens para criar ordens de serviço</p>
+                <p className="font-medium"><CompanyText text={"Selecione os itens para criar ordens de serviço"} /></p>
                 <div className="text-sm space-y-1">
-                  <p><strong>Cliente:</strong> {dadosNFe.cnpjEmitente}</p>
-                  <p><strong>Nota Fiscal:</strong> {dadosNFe.numero} - Série {dadosNFe.serie}</p>
-                  <p><strong>Total de itens:</strong> {totalItens}</p>
+                  <p><strong><CompanyText text={"Cliente:"} /></strong> {dadosNFe.cnpjEmitente}</p>
+                  <p><strong><CompanyText text={"Nota Fiscal:"} /></strong> {dadosNFe.numero}  <CompanyText text={"- Série"} /> {dadosNFe.serie}</p>
+                  <p><strong><CompanyText text={"Total de itens:"} /></strong> {totalItens}</p>
                   {ordensExistentes > 0 && (
                     <p className="text-amber-600">
-                      <strong>Ordens disponíveis:</strong> {ordensDisponiveis} de {totalItens}
+                      <strong><CompanyText text={"Ordens disponíveis:"} /></strong> {ordensDisponiveis} de {totalItens}
                     </p>
                   )}
                 </div>
@@ -142,8 +147,8 @@ export function ItensNFeModal({
               />
               <label htmlFor="selecionar-todos" className="text-sm font-medium cursor-pointer">
                 {ordensDisponiveis < totalItens 
-                  ? `Selecionar ${ordensDisponiveis} itens disponíveis`
-                  : 'Selecionar todos os itens'
+                  ? companyUiFormat("Selecionar {{0}} itens disponíveis", [ordensDisponiveis])
+                  : companyUiText("Selecionar todos os itens")
                 }
               </label>
             </div>
@@ -154,10 +159,10 @@ export function ItensNFeModal({
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-12"></TableHead>
-                  <TableHead className="w-[120px]">Código</TableHead>
-                  <TableHead>Descrição</TableHead>
-                  <TableHead className="w-[100px]">Valor Unit.</TableHead>
-                  <TableHead className="w-[100px]">Valor Total</TableHead>
+                  <TableHead className="w-[120px]"><CompanyText text={"Código"} /></TableHead>
+                  <TableHead><CompanyText text={"Descrição"} /></TableHead>
+                  <TableHead className="w-[100px]"><CompanyText text={"Valor Unit."} /></TableHead>
+                  <TableHead className="w-[100px]"><CompanyText text={"Valor Total"} /></TableHead>
                   <TableHead className="w-[140px]">Status</TableHead>
                 </TableRow>
               </TableHeader>
@@ -200,7 +205,8 @@ export function ItensNFeModal({
                         ) : (
                           <Badge variant="outline" className="gap-1 text-muted-foreground">
                             <FileText className="h-3 w-3" />
-                            Disponível
+                            
+                            <CompanyText text={"Disponível"} />
                           </Badge>
                         )}
                       </TableCell>
@@ -213,14 +219,15 @@ export function ItensNFeModal({
 
           <div className="flex gap-2 pt-4">
             <Button variant="outline" onClick={handleFechar} className="flex-1">
-              Cancelar
+              
+              <CompanyText text={"Cancelar"} />
             </Button>
             <Button 
               onClick={handleConfirmar} 
               className="flex-1"
               disabled={itensSelecionados.length === 0 || salvando || ordensDisponiveis === 0}
             >
-              {salvando ? "Salvando..." : `Criar ${itensSelecionados.length} Ordem${itensSelecionados.length !== 1 ? 's' : ''}`}
+              {salvando ? companyUiText("Salvando...") : companyUiFormat("Criar {{0}} Ordem{{1}}", [itensSelecionados.length, itensSelecionados.length !== 1 ? 's' : ''])}
             </Button>
           </div>
         </div>

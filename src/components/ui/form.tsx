@@ -11,6 +11,7 @@ import {
 } from "react-hook-form"
 
 import { cn } from "@/lib/utils"
+import { CompanyText } from "@/components/CompanyText"
 import { Label } from "@/components/ui/label"
 
 const Form = FormProvider
@@ -158,7 +159,7 @@ const FormMessage = React.forwardRef<
       className={cn("text-sm font-medium text-destructive", className)}
       {...props}
     >
-      {body}
+      {typeof body === 'string' ? <CompanyText text={body} /> : body}
     </p>
   )
 })

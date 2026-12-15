@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -114,7 +115,7 @@ export default function Auth() {
 
   const verificarConvite = async (token: string) => {
     if (!token.trim()) {
-      toast.error('Por favor, insira o código do convite');
+      toast.error(companyUiText("Por favor, insira o código do convite"));
       return;
     }
 
@@ -137,7 +138,7 @@ export default function Auth() {
         .single();
 
       if (error || !data) {
-        toast.error('Convite inválido, expirado ou já utilizado.');
+        toast.error(companyUiText("Convite inválido, expirado ou já utilizado."));
         return;
       }
 
@@ -152,10 +153,10 @@ export default function Auth() {
         setConviteForm(prev => ({ ...prev, email: conviteData.email! }));
       }
 
-      toast.success('Convite válido! Preencha seus dados.');
+      toast.success(companyUiText("Convite válido! Preencha seus dados."));
     } catch (err) {
       console.error('Erro ao verificar convite:', err);
-      toast.error('Erro ao verificar convite. Tente novamente.');
+      toast.error(companyUiText("Erro ao verificar convite. Tente novamente."));
     } finally {
       setVerificandoConvite(false);
     }
@@ -167,12 +168,12 @@ export default function Auth() {
     if (!convite) return;
 
     if (conviteForm.senha !== conviteForm.confirmarSenha) {
-      toast.error('As senhas não coincidem');
+      toast.error(companyUiText("As senhas não coincidem"));
       return;
     }
 
     if (conviteForm.senha.length < 6) {
-      toast.error('A senha deve ter pelo menos 6 caracteres');
+      toast.error(companyUiText("A senha deve ter pelo menos 6 caracteres"));
       return;
     }
 
@@ -193,7 +194,7 @@ export default function Auth() {
 
       if (authError) {
         if (authError.message.includes('already registered')) {
-          toast.error('Este email já está cadastrado. Faça login na sua conta.');
+          toast.error(companyUiText("Este email já está cadastrado. Faça login na sua conta."));
         } else {
           toast.error(authError.message);
         }
@@ -201,7 +202,7 @@ export default function Auth() {
       }
 
       if (!authData.user) {
-        toast.error('Erro ao criar usuário');
+        toast.error(companyUiText("Erro ao criar usuário"));
         return;
       }
 
@@ -217,7 +218,7 @@ export default function Auth() {
 
       if (aceitarError) {
         console.error('Erro ao aceitar convite:', aceitarError);
-        toast.error('Erro ao vincular conta. Entre em contato com o administrador.');
+        toast.error(companyUiText("Erro ao vincular conta. Entre em contato com o administrador."));
         return;
       }
 
@@ -231,11 +232,11 @@ export default function Auth() {
       await refetchUserRole();
 
       setConviteSuccess(true);
-      toast.success('Conta criada com sucesso!');
+      toast.success(companyUiText("Conta criada com sucesso!"));
 
     } catch (err) {
       console.error('Erro ao criar conta:', err);
-      toast.error('Erro ao criar conta. Tente novamente.');
+      toast.error(companyUiText("Erro ao criar conta. Tente novamente."));
     } finally {
       setIsLoading(false);
     }
@@ -247,12 +248,12 @@ export default function Auth() {
     
     if (error) {
       if (error.message.includes('Invalid login credentials')) {
-        toast.error('Email ou senha incorretos');
+        toast.error(companyUiText("Email ou senha incorretos"));
       } else {
       toast.error('Erro ao fazer login: ' + error.message);
       }
     } else {
-      toast.success('Login realizado com sucesso!');
+      toast.success(companyUiText("Login realizado com sucesso!"));
       navigate(redirectTo);
     }
     setIsLoading(false);
@@ -262,7 +263,7 @@ export default function Auth() {
     e.preventDefault();
     
     if (!resetEmail.trim()) {
-      toast.error('Por favor, insira seu email');
+      toast.error(companyUiText("Por favor, insira seu email"));
       return;
     }
 
@@ -279,10 +280,10 @@ export default function Auth() {
       }
 
       setResetSuccess(true);
-      toast.success('Email de recuperação enviado!');
+      toast.success(companyUiText("Email de recuperação enviado!"));
     } catch (err) {
       console.error('Erro ao enviar email de recuperação:', err);
-      toast.error('Erro ao enviar email. Tente novamente.');
+      toast.error(companyUiText("Erro ao enviar email. Tente novamente."));
     } finally {
       setResetLoading(false);
     }
@@ -313,9 +314,10 @@ export default function Auth() {
             <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-green-500/10 flex items-center justify-center">
               <CheckCircle2 className="h-6 w-6 text-green-500" />
             </div>
-            <CardTitle>Conta Criada!</CardTitle>
+            <CardTitle><CompanyText text={"Conta Criada!"} /></CardTitle>
             <CardDescription>
-              Sua conta foi criada com sucesso. Verifique seu email para confirmar o cadastro e depois faça login.
+              
+              <CompanyText text={"Sua conta foi criada com sucesso. Verifique seu email para confirmar o cadastro e depois faça login."} />
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -326,7 +328,8 @@ export default function Auth() {
                 setActiveTab('login');
               }}
             >
-              Ir para Login
+              
+              <CompanyText text={"Ir para Login"} />
             </Button>
           </CardContent>
         </Card>
@@ -346,7 +349,7 @@ export default function Auth() {
           </div>
           <div>
             <CardTitle className="text-2xl">FixZys</CardTitle>
-            <CardDescription>Sistema de Gestão</CardDescription>
+            <CardDescription><CompanyText text={"Sistema de Gestão"} /></CardDescription>
           </div>
         </CardHeader>
         <CardContent>
@@ -355,7 +358,8 @@ export default function Auth() {
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="convite" className="flex items-center gap-1">
                 <Ticket className="h-3 w-3" />
-                Convite
+                
+                <CompanyText text={"Convite"} />
               </TabsTrigger>
             </TabsList>
 
@@ -369,7 +373,7 @@ export default function Auth() {
                       <FormItem>
                         <FormLabel>Email</FormLabel>
                         <FormControl>
-                          <Input placeholder="seu@email.com" {...field} />
+                          <Input placeholder={companyUiText("seu@email.com")} {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -380,7 +384,7 @@ export default function Auth() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Senha</FormLabel>
+                        <FormLabel><CompanyText text={"Senha"} /></FormLabel>
                         <FormControl>
                           <Input type="password" placeholder="••••••" {...field} />
                         </FormControl>
@@ -389,7 +393,7 @@ export default function Auth() {
                     )}
                   />
                   <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? 'Entrando...' : 'Entrar'}
+                    {isLoading ? companyUiText("Entrando...") : companyUiText("Entrar")}
                   </Button>
                   
                   <div className="text-center">
@@ -399,7 +403,8 @@ export default function Auth() {
                       className="text-sm text-muted-foreground hover:text-primary"
                       onClick={() => setResetPasswordOpen(true)}
                     >
-                      Esqueceu a senha?
+                      
+                      <CompanyText text={"Esqueceu a senha?"} />
                     </Button>
                   </div>
                 </form>
@@ -411,17 +416,18 @@ export default function Auth() {
               {!convite ? (
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="token">Código do Convite</Label>
+                    <Label htmlFor="token"><CompanyText text={"Código do Convite"} /></Label>
                     <Input
                       id="token"
                       type="text"
                       value={tokenInput}
                       onChange={(e) => setTokenInput(e.target.value)}
-                      placeholder="Cole o código do convite aqui"
+                      placeholder={companyUiText("Cole o código do convite aqui")}
                       className="font-mono text-sm"
                     />
                     <p className="text-xs text-muted-foreground">
-                      Cole o token do convite que você recebeu
+                      
+                      <CompanyText text={"Cole o token do convite que você recebeu"} />
                     </p>
                   </div>
                   <Button 
@@ -432,7 +438,8 @@ export default function Auth() {
                     {verificandoConvite ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Verificando...
+                        
+                        <CompanyText text={"Verificando..."} />
                       </>
                     ) : (
                       'Verificar Convite'
@@ -444,26 +451,28 @@ export default function Auth() {
                   <div className="text-center p-4 bg-primary/5 rounded-lg border">
                     <Building2 className="h-8 w-8 text-primary mx-auto mb-2" />
                     <p className="text-sm text-muted-foreground">
-                      Você foi convidado para fazer parte de
+                      
+                      <CompanyText text={"Você foi convidado para fazer parte de"} />
                     </p>
                     <p className="font-semibold text-foreground">
                       {convite.empresa?.nome}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Função: {convite.role}
+                      
+                      <CompanyText text={"Função:"} /> {convite.role}
                     </p>
                   </div>
 
                   <form onSubmit={handleConviteSubmit} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="convite-nome">Nome completo</Label>
+                      <Label htmlFor="convite-nome"><CompanyText text={"Nome completo"} /></Label>
                       <Input
                         id="convite-nome"
                         type="text"
                         required
                         value={conviteForm.nome}
                         onChange={(e) => setConviteForm({ ...conviteForm, nome: e.target.value })}
-                        placeholder="Seu nome"
+                        placeholder={companyUiText("Seu nome")}
                       />
                     </div>
 
@@ -475,32 +484,32 @@ export default function Auth() {
                         required
                         value={conviteForm.email}
                         onChange={(e) => setConviteForm({ ...conviteForm, email: e.target.value })}
-                        placeholder="seu@email.com"
+                        placeholder={companyUiText("seu@email.com")}
                         disabled={!!convite.email}
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="convite-senha">Senha</Label>
+                      <Label htmlFor="convite-senha"><CompanyText text={"Senha"} /></Label>
                       <Input
                         id="convite-senha"
                         type="password"
                         required
                         value={conviteForm.senha}
                         onChange={(e) => setConviteForm({ ...conviteForm, senha: e.target.value })}
-                        placeholder="Mínimo 6 caracteres"
+                        placeholder={companyUiText("Mínimo 6 caracteres")}
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="convite-confirmar">Confirmar senha</Label>
+                      <Label htmlFor="convite-confirmar"><CompanyText text={"Confirmar senha"} /></Label>
                       <Input
                         id="convite-confirmar"
                         type="password"
                         required
                         value={conviteForm.confirmarSenha}
                         onChange={(e) => setConviteForm({ ...conviteForm, confirmarSenha: e.target.value })}
-                        placeholder="Repita a senha"
+                        placeholder={companyUiText("Repita a senha")}
                       />
                     </div>
 
@@ -508,7 +517,8 @@ export default function Auth() {
                       {isLoading ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Criando conta...
+                          
+                          <CompanyText text={"Criando conta..."} />
                         </>
                       ) : (
                         'Criar conta'
@@ -521,7 +531,8 @@ export default function Auth() {
                       className="w-full"
                       onClick={resetConvite}
                     >
-                      Usar outro convite
+                      
+                      <CompanyText text={"Usar outro convite"} />
                     </Button>
                   </form>
                 </div>
@@ -537,12 +548,13 @@ export default function Auth() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Mail className="h-5 w-5" />
-              Recuperar Senha
+              
+              <CompanyText text={"Recuperar Senha"} />
             </DialogTitle>
             <DialogDescription>
               {resetSuccess 
-                ? 'Verifique sua caixa de entrada para redefinir sua senha.'
-                : 'Digite seu email para receber um link de recuperação de senha.'
+                ? companyUiText("Verifique sua caixa de entrada para redefinir sua senha.")
+                : companyUiText("Digite seu email para receber um link de recuperação de senha.")
               }
             </DialogDescription>
           </DialogHeader>
@@ -555,11 +567,13 @@ export default function Auth() {
                 </div>
               </div>
               <p className="text-center text-sm text-muted-foreground">
-                Enviamos um email para <strong>{resetEmail}</strong> com instruções para redefinir sua senha.
+                
+                <CompanyText text={"Enviamos um email para"} /> <strong>{resetEmail}</strong>  <CompanyText text={"com instruções para redefinir sua senha."} />
               </p>
               <Button className="w-full" onClick={closeResetModal}>
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Voltar ao Login
+                
+                <CompanyText text={"Voltar ao Login"} />
               </Button>
             </div>
           ) : (
@@ -571,7 +585,7 @@ export default function Auth() {
                   type="email"
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="seu@email.com"
+                  placeholder={companyUiText("seu@email.com")}
                   required
                 />
               </div>
@@ -582,16 +596,18 @@ export default function Auth() {
                   className="flex-1"
                   onClick={closeResetModal}
                 >
-                  Cancelar
+                  
+                  <CompanyText text={"Cancelar"} />
                 </Button>
                 <Button type="submit" className="flex-1" disabled={resetLoading}>
                   {resetLoading ? (
                     <>
                       <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Enviando...
+                      
+                      <CompanyText text={"Enviando..."} />
                     </>
                   ) : (
-                    'Enviar'
+                    companyUiText("Enviar")
                   )}
                 </Button>
               </div>

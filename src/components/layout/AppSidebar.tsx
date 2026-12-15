@@ -1,3 +1,4 @@
+import { companyUiText } from "@/components/CompanyText";
 import {
   Sidebar,
   SidebarContent,
@@ -233,7 +234,7 @@ export function AppSidebar() {
                       className="flex items-center gap-3 w-full text-left"
                     >
                       <History className="h-4 w-4" />
-                      <span>{language === 'en' ? 'Action History' : 'Histórico de Ações'}</span>
+                      <span>{language === 'en' ? 'Action History' : companyUiText("Histórico de Ações")}</span>
                     </button>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -250,8 +251,8 @@ export function AppSidebar() {
               <button className="flex items-center gap-3 w-full p-2 rounded-lg hover:bg-sidebar-accent transition-smooth">
                 <Building2 className="h-4 w-4 text-sidebar-foreground/70" />
                 <div className="text-sm text-sidebar-foreground/70 flex-1 text-left">
-                  <p className="font-medium truncate">{empresaAtual?.nome || (language === 'en' ? 'Your Company' : 'Sua Empresa')}</p>
-                  <p className="text-xs capitalize">{userRole || (language === 'en' ? 'ERP System' : 'Sistema ERP')}</p>
+                  <p className="font-medium truncate">{empresaAtual?.nome || (language === 'en' ? 'Your Company' : companyUiText("Sua Empresa"))}</p>
+                  <p className="text-xs capitalize">{userRole || (language === 'en' ? 'ERP System' : companyUiText("Sistema ERP"))}</p>
                 </div>
                 <ChevronUp className="h-4 w-4 text-sidebar-foreground/70" />
               </button>
@@ -275,7 +276,7 @@ export function AppSidebar() {
               )}
               <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/historico-lancamentos')}>
                 <History className="mr-2 h-4 w-4" />
-                <span>{language === 'en' ? 'Transaction History' : 'Histórico de Lançamentos'}</span>
+                <span>{language === 'en' ? 'Transaction History' : companyUiText("Histórico de Lançamentos")}</span>
               </DropdownMenuItem>
               <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/configuracoes')}>
                 <Settings className="mr-2 h-4 w-4" />

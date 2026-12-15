@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -127,7 +128,7 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
   const adicionar = async () => {
     const email = novoEmail.trim().toLowerCase();
     if (!EMAIL_RE.test(email)) {
-      toast({ title: "E-mail inválido", variant: "destructive" });
+      toast({ title: companyUiText("E-mail inválido"), variant: "destructive" });
       return;
     }
     if (cliente && !cadastrados.includes(email)) {
@@ -141,7 +142,7 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
   const enviar = async () => {
     if (!orcamento || !tipoDocumento || !empresaAtual?.id) return;
     if (!selecionados.length) {
-      toast({ title: "Selecione ao menos um e-mail", variant: "destructive" });
+      toast({ title: companyUiText("Selecione ao menos um e-mail"), variant: "destructive" });
       return;
     }
     setEnviando(true);
@@ -180,12 +181,12 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
       if (data.trackingSaved && data.sentAt) {
         onSent?.({ ids: data.orcamentoIds, tipo: tipoDocumento, sentAt: data.sentAt });
       } else {
-        toast({ title: 'E-mail enviado', description: 'Não foi possível salvar o indicador Sent. Não é necessário reenviar.' });
+        toast({ title: companyUiText("E-mail enviado"), description: companyUiText("Não foi possível salvar o indicador Sent. Não é necessário reenviar.") });
       }
-      toast({ title: `${tipoLabel} enviado`, description: `Enviado para ${selecionados.length} destinatário(s)` });
+      toast({ title: companyUiFormat("{{0}} enviado", [tipoLabel]), description: companyUiFormat("Enviado para {{0}} destinatário(s)", [selecionados.length]) });
       onOpenChange(false);
     } catch (e: any) {
-      toast({ title: "Erro ao enviar e-mail", description: e?.message || String(e), variant: "destructive" });
+      toast({ title: companyUiText("Erro ao enviar e-mail"), description: e?.message || String(e), variant: "destructive" });
     } finally {
       setEnviando(false);
     }
@@ -198,22 +199,22 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
       <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-primary" /> Enviar {tipoLabel} #{orcamento?.numero}
+            <Mail className="h-5 w-5 text-primary" />  <CompanyText text={"Enviar"} /> {tipoLabel} #{orcamento?.numero}
           </DialogTitle>
           <DialogDescription>{orcamento?.cliente_nome}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          {carregandoInvoices && <Loader2 aria-label="Buscando invoices do mesmo P.O." className="h-4 w-4 animate-spin" />}
-          {erroInvoices && <p role="alert" className="text-sm text-destructive">Não foi possível buscar invoices do mesmo P.O. Feche e abra novamente para tentar.</p>}
+          {carregandoInvoices && <Loader2 aria-label={companyUiText("Buscando invoices do mesmo P.O.")} className="h-4 w-4 animate-spin" />}
+          {erroInvoices && <p role="alert" className="text-sm text-destructive"><CompanyText text={"Não foi possível buscar invoices do mesmo P.O. Feche e abra novamente para tentar."} /></p>}
           {relacionadas.length > 0 && (
             <div className="space-y-2">
-              <Label>Enviar juntas · P.O. {emailQuotePO(orcamento)}</Label>
+              <Label><CompanyText text={"Enviar juntas · P.O."} /> {emailQuotePO(orcamento)}</Label>
               <p className="text-sm font-medium">Invoice #{orcamento.numero}</p>
               <div className="max-h-44 overflow-y-auto divide-y divide-border">
                 {relacionadas.map(quote => (
                   <label key={quote.id} className="flex cursor-pointer items-start gap-2 py-2 text-sm">
                     <Checkbox checked={invoiceIds.includes(quote.id)} disabled={enviando}
-                      aria-label={`Incluir Invoice ${quote.numero}`}
+                      aria-label={companyUiFormat("Incluir Invoice {{0}}", [quote.numero])}
                       onCheckedChange={() => setInvoiceIds(ids => ids.includes(quote.id) ? ids.filter(id => id !== quote.id) : [...ids, quote.id])} />
                     <span className="min-w-0 break-words">Invoice #{quote.numero}<span className="block text-xs text-muted-foreground">{quote.assunto_proposta || quote.equipamento}</span></span>
                   </label>
@@ -223,13 +224,13 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
           )}
           <div className="space-y-2">
             <Label>E-mails</Label>
-            {todos.length === 0 && <p className="text-sm text-muted-foreground">Nenhum e-mail cadastrado para este cliente.</p>}
+            {todos.length === 0 && <p className="text-sm text-muted-foreground"><CompanyText text={"Nenhum e-mail cadastrado para este cliente."} /></p>}
             {selecionados.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {selecionados.map((e) => (
                   <span key={e} className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs">
                     {e}
-                    <button type="button" aria-label={`Remover ${e}`} onClick={() => toggle(e)} className="rounded-full hover:text-destructive">
+                    <button type="button" aria-label={companyUiFormat("Remover {{0}}", [e])} onClick={() => toggle(e)} className="rounded-full hover:text-destructive">
                       <X className="h-3 w-3" />
                     </button>
                   </span>
@@ -239,7 +240,7 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
             {todos.length > 0 && (
               <div className="relative">
                 <Button type="button" variant="outline" size="sm" className="w-full justify-between" onClick={() => setListaAberta((v) => !v)}>
-                  <span className="text-muted-foreground">{listaAberta ? "Fechar lista" : "Selecionar e-mails"}</span>
+                  <span className="text-muted-foreground">{listaAberta ? companyUiText("Fechar lista") : companyUiText("Selecionar e-mails")}</span>
                   <ChevronDown className={`h-4 w-4 transition-transform ${listaAberta ? "rotate-180" : ""}`} />
                 </Button>
                 {listaAberta && (
@@ -258,7 +259,7 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
           <div className="flex gap-2">
             <Input
               type="email"
-              placeholder="Novo e-mail"
+              placeholder={companyUiText("Novo e-mail")}
               value={novoEmail}
               onChange={(e) => setNovoEmail(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); adicionar(); } }}
@@ -266,12 +267,13 @@ export function EnviarDocumentoEmailModal({ open, onOpenChange, orcamento, langu
             <Button type="button" variant="outline" onClick={adicionar}><Plus className="h-4 w-4" /></Button>
           </div>
           <div className="space-y-2">
-            <Label>Mensagem (opcional)</Label>
+            <Label><CompanyText text={"Mensagem (opcional)"} /></Label>
             <Textarea rows={6} value={mensagem} onChange={(e) => { setMensagemEditada(true); setMensagem(e.target.value); }} />
           </div>
           <Button className="w-full" onClick={enviar} disabled={enviando || carregandoInvoices || erroInvoices}>
             {enviando ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Send className="h-4 w-4 mr-2" />}
-            Enviar {invoicesEnviadas.length > 1 ? `${invoicesEnviadas.length} Invoices` : tipoLabel}
+            
+            <CompanyText text={"Enviar"} /> {invoicesEnviadas.length > 1 ? `${invoicesEnviadas.length} Invoices` : tipoLabel}
           </Button>
         </div>
       </DialogContent>

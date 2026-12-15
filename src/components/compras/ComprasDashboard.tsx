@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -169,7 +170,7 @@ export function ComprasDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle>Compras finalizadas (últimos 6 meses)</CardTitle>
+            <CardTitle><CompanyText text={"Compras finalizadas (últimos 6 meses)"} /></CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={280}>
@@ -186,12 +187,13 @@ export function ComprasDashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Top 5 fornecedores (por nº de compras)</CardTitle>
+            <CardTitle><CompanyText text={"Top 5 fornecedores (por nº de compras)"} /></CardTitle>
           </CardHeader>
           <CardContent>
             {data.topFornecedores.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-12">
-                Nenhuma compra fechada com fornecedor informado ainda.
+                
+                <CompanyText text={"Nenhuma compra fechada com fornecedor informado ainda."} />
               </p>
             ) : (
               <ResponsiveContainer width="100%" height={280}>
@@ -212,19 +214,19 @@ export function ComprasDashboard() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Ordens com compras em aberto</CardTitle>
+          <CardTitle><CompanyText text={"Ordens com compras em aberto"} /></CardTitle>
         </CardHeader>
         <CardContent>
           {data.ordensAbertas.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">Nenhuma ordem em aberto.</p>
+            <p className="text-sm text-muted-foreground text-center py-8"><CompanyText text={"Nenhuma ordem em aberto."} /></p>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Ordem</TableHead>
-                  <TableHead>Cliente</TableHead>
+                  <TableHead><CompanyText text={"Ordem"} /></TableHead>
+                  <TableHead><CompanyText text={"Cliente"} /></TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Dias em aberto</TableHead>
+                  <TableHead className="text-right"><CompanyText text={"Dias em aberto"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -234,11 +236,11 @@ export function ComprasDashboard() {
                     <TableCell>{o.cliente_nome}</TableCell>
                     <TableCell>
                       <Badge variant={o.status === "aprovado" ? "secondary" : "default"}>
-                        {o.status === "aprovado" ? "Aprovado" : "Cotando"}
+                        {o.status === "aprovado" ? companyUiText("Aprovado") : companyUiText("Cotando")}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Badge variant={o.dias > 7 ? "destructive" : "outline"}>{o.dias} dias</Badge>
+                      <Badge variant={o.dias > 7 ? "destructive" : "outline"}>{o.dias}  <CompanyText text={"dias"} /></Badge>
                     </TableCell>
                   </TableRow>
                 ))}

@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -67,7 +68,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
 
   const handleGenerateLink = async () => {
     if (!user) {
-      toast.error('Você precisa estar logado');
+      toast.error(companyUiText("Você precisa estar logado"));
       return;
     }
 
@@ -91,7 +92,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
       
       // Copiar automaticamente
       await navigator.clipboard.writeText(link);
-      toast.success('Link gerado e copiado para a área de transferência!');
+      toast.success(companyUiText("Link gerado e copiado para a área de transferência!"));
       
       // Atualizar lista de convites
       fetchConvites();
@@ -102,7 +103,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
       onSuccess?.();
     } catch (error: any) {
       console.error('Erro ao gerar convite:', error);
-      toast.error('Erro ao gerar link de convite');
+      toast.error(companyUiText("Erro ao gerar link de convite"));
     } finally {
       setLoading(false);
     }
@@ -111,7 +112,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
   const handleCopyLink = async (token: string) => {
     const link = `${window.location.origin}/convite/${token}`;
     await navigator.clipboard.writeText(link);
-    toast.success('Link copiado!');
+    toast.success(companyUiText("Link copiado!"));
   };
 
   const handleDeleteConvite = async (id: string) => {
@@ -123,11 +124,11 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
 
       if (error) throw error;
 
-      toast.success('Convite cancelado');
+      toast.success(companyUiText("Convite cancelado"));
       fetchConvites();
     } catch (error) {
       console.error('Erro ao deletar convite:', error);
-      toast.error('Erro ao cancelar convite');
+      toast.error(companyUiText("Erro ao cancelar convite"));
     }
   };
 
@@ -146,10 +147,12 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserPlus className="h-5 w-5" />
-            Convidar Usuário
+            
+            <CompanyText text={"Convidar Usuário"} />
           </DialogTitle>
           <DialogDescription>
-            Gere um link de convite para adicionar um novo usuário à empresa
+            
+            <CompanyText text={"Gere um link de convite para adicionar um novo usuário à empresa"} />
           </DialogDescription>
         </DialogHeader>
 
@@ -157,7 +160,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
           {/* Formulário para gerar novo convite */}
           <div className="space-y-3 p-4 border rounded-lg bg-muted/30">
             <div className="space-y-2">
-              <Label htmlFor="email">Email do convidado (opcional)</Label>
+              <Label htmlFor="email"><CompanyText text={"Email do convidado (opcional)"} /></Label>
               <Input
                 id="email"
                 type="email"
@@ -166,34 +169,35 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
                 onChange={(e) => setEmail(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Se informado, apenas este email poderá usar o convite
+                
+                <CompanyText text={"Se informado, apenas este email poderá usar o convite"} />
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label>Função do usuário</Label>
+              <Label><CompanyText text={"Função do usuário"} /></Label>
               <Select value={role} onValueChange={(value: 'admin' | 'gestor' | 'operador') => setRole(value)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="admin">Administrador - Acesso total</SelectItem>
-                  <SelectItem value="gestor">Gestor - Gerencia operações</SelectItem>
-                  <SelectItem value="operador">Operador - Acesso básico</SelectItem>
+                  <SelectItem value="admin"><CompanyText text={"Administrador - Acesso total"} /></SelectItem>
+                  <SelectItem value="gestor"><CompanyText text={"Gestor - Gerencia operações"} /></SelectItem>
+                  <SelectItem value="operador"><CompanyText text={"Operador - Acesso básico"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <Button onClick={handleGenerateLink} disabled={loading} className="w-full">
               <Link2 className="h-4 w-4 mr-2" />
-              {loading ? 'Gerando...' : 'Gerar Link de Convite'}
+              {loading ? companyUiText("Gerando...") : companyUiText("Gerar Link de Convite")}
             </Button>
           </div>
 
           {/* Link gerado */}
           {generatedLink && (
             <div className="p-4 border rounded-lg bg-primary/5 border-primary/20">
-              <Label className="text-primary">Link gerado:</Label>
+              <Label className="text-primary"><CompanyText text={"Link gerado:"} /></Label>
               <div className="flex gap-2 mt-2">
                 <Input
                   value={generatedLink}
@@ -205,14 +209,15 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
                   variant="outline"
                   onClick={() => {
                     navigator.clipboard.writeText(generatedLink);
-                    toast.success('Link copiado!');
+                    toast.success(companyUiText("Link copiado!"));
                   }}
                 >
                   <Copy className="h-4 w-4" />
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                Compartilhe este link com o usuário. Válido por 7 dias.
+                
+                <CompanyText text={"Compartilhe este link com o usuário. Válido por 7 dias."} />
               </p>
             </div>
           )}
@@ -220,7 +225,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
           {/* Lista de convites pendentes */}
           {convites.length > 0 && (
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Convites pendentes</Label>
+              <Label className="text-sm font-medium"><CompanyText text={"Convites pendentes"} /></Label>
               <div className="space-y-2 max-h-48 overflow-y-auto">
                 {convites.map((convite) => (
                   <div 
@@ -236,7 +241,8 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
                           </span>
                         ) : (
                           <span className="text-sm text-muted-foreground italic">
-                            Qualquer email
+                            
+                            <CompanyText text={"Qualquer email"} />
                           </span>
                         )}
                         <span className="text-xs px-2 py-0.5 rounded bg-muted">
@@ -245,7 +251,8 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
                       </div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
                         <Clock className="h-3 w-3" />
-                        Expira em {format(new Date(convite.expires_at), "dd/MM 'às' HH:mm", { locale: ptBR })}
+                        
+                        <CompanyText text={"Expira em"} /> {format(new Date(convite.expires_at), "dd/MM 'às' HH:mm", { locale: ptBR })}
                       </div>
                     </div>
                     <div className="flex gap-1">
@@ -253,7 +260,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
                         size="icon"
                         variant="ghost"
                         onClick={() => handleCopyLink(convite.token)}
-                        title="Copiar link"
+                        title={companyUiText("Copiar link")}
                       >
                         <Copy className="h-4 w-4" />
                       </Button>
@@ -261,7 +268,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
                         size="icon"
                         variant="ghost"
                         onClick={() => handleDeleteConvite(convite.id)}
-                        title="Cancelar convite"
+                        title={companyUiText("Cancelar convite")}
                         className="text-destructive hover:text-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -275,14 +282,16 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
 
           {loadingConvites && (
             <div className="text-center text-sm text-muted-foreground py-4">
-              Carregando convites...
+              
+              <CompanyText text={"Carregando convites..."} />
             </div>
           )}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Fechar
+            
+            <CompanyText text={"Fechar"} />
           </Button>
         </DialogFooter>
       </DialogContent>

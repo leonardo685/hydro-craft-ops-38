@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -124,7 +125,7 @@ export function CustosCilindrosForm({ itens, onChange }: Props) {
                   className={`h-4 w-4 transition-transform ${aberto ? "rotate-180" : ""}`}
                 />
                 <Cylinder className="h-5 w-5 text-primary" />
-                <CardTitle className="text-lg">Custos Cilindros Hidráulicos</CardTitle>
+                <CardTitle className="text-lg"><CompanyText text={"Custos Cilindros Hidráulicos"} /></CardTitle>
               </button>
             </CollapsibleTrigger>
             <div className="flex items-center gap-3">
@@ -138,7 +139,8 @@ export function CustosCilindrosForm({ itens, onChange }: Props) {
                 }}
               >
                 <Plus className="h-4 w-4 mr-1" />
-                Adicionar
+                
+                <CompanyText text={"Adicionar"} />
               </Button>
             </div>
           </div>
@@ -147,7 +149,8 @@ export function CustosCilindrosForm({ itens, onChange }: Props) {
           <CardContent className="space-y-3">
             {itens.length === 0 ? (
               <p className="text-sm text-muted-foreground text-center py-4">
-                Nenhum item adicionado. Clique em "Adicionar" para incluir matérias-primas ou serviços.
+                
+                <CompanyText text={"Nenhum item adicionado. Clique em \"Adicionar\" para incluir matérias-primas ou serviços."} />
               </p>
             ) : (
               <div className="space-y-3 max-h-[500px] overflow-y-auto pr-1">
@@ -157,11 +160,11 @@ export function CustosCilindrosForm({ itens, onChange }: Props) {
                       <Input
                         value={item.nome ?? ""}
                         onChange={(e) => atualizarItem(index, "nome", e.target.value)}
-                        placeholder="Nome da peça (ex: Haste, Camisa...)"
+                        placeholder={companyUiText("Nome da peça (ex: Haste, Camisa...)")}
                         className="flex-1 h-9"
                       />
                       <div className="flex items-center gap-1">
-                        <Label className="text-xs whitespace-nowrap">Qtd</Label>
+                        <Label className="text-xs whitespace-nowrap"><CompanyText text={"Qtd"} /></Label>
                         <Input
                           type="number"
                           min="1"
@@ -212,7 +215,8 @@ export function CustosCilindrosForm({ itens, onChange }: Props) {
                     <div className="flex justify-between items-center text-sm pt-2 border-t">
                       {item.peso !== undefined ? (
                         <span className="text-muted-foreground">
-                          Peso: <strong>{item.peso.toFixed(2)} kg</strong>
+                          
+                          <CompanyText text={"Peso:"} /> <strong>{item.peso.toFixed(2)} kg</strong>
                         </span>
                       ) : (
                         <span />
@@ -226,7 +230,7 @@ export function CustosCilindrosForm({ itens, onChange }: Props) {
               </div>
             )}
             <div className="pt-3 border-t flex justify-between items-center font-semibold">
-              <span>Total Cilindros Hidráulicos:</span>
+              <span><CompanyText text={"Total Cilindros Hidráulicos:"} /></span>
               <span className="text-lg">{formatarMoeda(total)}</span>
             </div>
           </CardContent>

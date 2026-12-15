@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { preparePDFPrint } from '@/lib/print-pdf';
 import { deleteQuote } from '@/lib/delete-quote';
 import { DeleteQuoteButton } from '@/components/DeleteQuoteButton';
@@ -555,8 +556,8 @@ export default function NovoOrcamento() {
         if (!orcamentoEdicao.id) {
           console.error('❌ ERRO CRÍTICO: Orçamento sem ID!', orcamentoEdicao);
           toast({
-            title: "Erro ao carregar orçamento",
-            description: "O orçamento não possui um ID válido. Não é possível editar.",
+            title: companyUiText("Erro ao carregar orçamento"),
+            description: companyUiText("O orçamento não possui um ID válido. Não é possível editar."),
             variant: "destructive"
           });
           navigate('/orcamentos');
@@ -973,8 +974,8 @@ export default function NovoOrcamento() {
           if (error) {
             console.error('Erro ao buscar ordem de serviço:', error);
             toast({
-              title: "Erro",
-              description: "Erro ao carregar dados da ordem de serviço",
+              title: companyUiText("Erro"),
+              description: companyUiText("Erro ao carregar dados da ordem de serviço"),
               variant: "destructive"
             });
             return;
@@ -1116,8 +1117,8 @@ export default function NovoOrcamento() {
         } catch (error) {
           console.error('Erro ao carregar ordem de serviço:', error);
           toast({
-            title: "Erro",
-            description: "Erro ao carregar dados da ordem de serviço",
+            title: companyUiText("Erro"),
+            description: companyUiText("Erro ao carregar dados da ordem de serviço"),
             variant: "destructive"
           });
         }
@@ -1270,8 +1271,8 @@ export default function NovoOrcamento() {
         // Validação do arquivo
         if (!arquivo.type.startsWith('image/')) {
           toast({
-            title: "Erro",
-            description: `O arquivo ${arquivo.name} não é uma imagem válida`,
+            title: companyUiText("Erro"),
+            description: companyUiFormat("O arquivo {{0}} não é uma imagem válida", [arquivo.name]),
             variant: "destructive"
           });
           continue;
@@ -1279,8 +1280,8 @@ export default function NovoOrcamento() {
 
         if (arquivo.size > 10 * 1024 * 1024) {
           toast({
-            title: "Erro",
-            description: `O arquivo ${arquivo.name} excede o tamanho máximo de 10MB`,
+            title: companyUiText("Erro"),
+            description: companyUiFormat("O arquivo {{0}} excede o tamanho máximo de 10MB", [arquivo.name]),
             variant: "destructive"
           });
           continue;
@@ -1321,14 +1322,14 @@ export default function NovoOrcamento() {
       }
 
       toast({
-        title: "Sucesso",
-        description: "Fotos enviadas com sucesso"
+        title: companyUiText("Sucesso"),
+        description: companyUiText("Fotos enviadas com sucesso")
       });
     } catch (error) {
       console.error('Erro ao fazer upload da foto:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao enviar fotos",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao enviar fotos"),
         variant: "destructive"
       });
     } finally {
@@ -1340,8 +1341,8 @@ export default function NovoOrcamento() {
   const removerFoto = (fotoId: string) => {
     setFotos(prev => prev.filter(f => f.id !== fotoId));
     toast({
-      title: "Sucesso",
-      description: "Foto removida"
+      title: companyUiText("Sucesso"),
+      description: companyUiText("Foto removida")
     });
   };
 
@@ -1373,8 +1374,8 @@ export default function NovoOrcamento() {
     } catch (error) {
       console.error('Erro ao atualizar legenda:', error);
       toast({
-        title: "Erro",
-        description: "Não foi possível atualizar a legenda",
+        title: companyUiText("Erro"),
+        description: companyUiText("Não foi possível atualizar a legenda"),
         variant: "destructive"
       });
     }
@@ -1383,8 +1384,8 @@ export default function NovoOrcamento() {
   const handleSalvarNovoCliente = async () => {
     if (!novoClienteData.nome.trim()) {
       toast({
-        title: "Erro",
-        description: "O nome do cliente é obrigatório",
+        title: companyUiText("Erro"),
+        description: companyUiText("O nome do cliente é obrigatório"),
         variant: "destructive"
       });
       return;
@@ -1415,8 +1416,8 @@ export default function NovoOrcamento() {
         setModalNovoCliente(false);
         
         toast({
-          title: "Sucesso",
-          description: "Cliente cadastrado e selecionado com sucesso"
+          title: companyUiText("Sucesso"),
+          description: companyUiText("Cliente cadastrado e selecionado com sucesso")
         });
       }
     } catch (error) {
@@ -1530,8 +1531,8 @@ export default function NovoOrcamento() {
     const totalItens = itensAnalise.pecas.length + itensAnalise.servicos.length + itensAnalise.usinagem.length;
     if (!dadosOrcamento.tipoOrdem || !dadosOrcamento.cliente || totalItens === 0) {
       toast({
-        title: "Erro",
-        description: "Preencha todos os campos obrigatórios e adicione pelo menos um item",
+        title: companyUiText("Erro"),
+        description: companyUiText("Preencha todos os campos obrigatórios e adicione pelo menos um item"),
         variant: "destructive"
       });
       return;
@@ -1540,7 +1541,7 @@ export default function NovoOrcamento() {
     if (informacoesComerciais.urgencyFeeEnabled && !(Number(informacoesComerciais.urgencyFeePercentual) > 0)) {
       toast({
         title: "Urgency fee",
-        description: "Informe o percentual da taxa de urgência (ex.: 20% ou 30%) ou desligue a opção.",
+        description: companyUiText("Informe o percentual da taxa de urgência (ex.: 20% ou 30%) ou desligue a opção."),
         variant: "destructive"
       });
       return;
@@ -1702,8 +1703,8 @@ export default function NovoOrcamento() {
               }
               
               toast({
-                title: "Revisão criada",
-                description: `Versão anterior salva como REV ${proximaRevisao}`
+                title: companyUiText("Revisão criada"),
+                description: companyUiFormat("Versão anterior salva como REV {{0}}", [proximaRevisao])
               });
             }
           } else {
@@ -1783,8 +1784,8 @@ export default function NovoOrcamento() {
       if (error) {
         console.error('Erro ao salvar orçamento no Supabase:', error);
         toast({
-          title: "Erro",
-          description: "Erro ao salvar orçamento no banco de dados",
+          title: companyUiText("Erro"),
+          description: companyUiText("Erro ao salvar orçamento no banco de dados"),
           variant: "destructive"
         });
         return;
@@ -1845,8 +1846,8 @@ export default function NovoOrcamento() {
         if (itensError) {
           console.error('Erro ao salvar itens do orçamento:', itensError);
           toast({
-            title: "Aviso",
-            description: "Orçamento salvo, mas houve erro ao salvar alguns itens",
+            title: companyUiText("Aviso"),
+            description: companyUiText("Orçamento salvo, mas houve erro ao salvar alguns itens"),
             variant: "destructive"
           });
         }
@@ -1906,8 +1907,8 @@ export default function NovoOrcamento() {
           if (fotosError) {
             console.error('Erro ao salvar fotos do orçamento:', fotosError);
             toast({
-              title: "Aviso",
-              description: "Orçamento salvo, mas houve erro ao salvar algumas fotos",
+              title: companyUiText("Aviso"),
+              description: companyUiText("Orçamento salvo, mas houve erro ao salvar algumas fotos"),
               variant: "destructive"
             });
           }
@@ -1954,15 +1955,15 @@ export default function NovoOrcamento() {
       }
       
       toast({
-        title: "Sucesso",
-        description: `Orçamento ${dadosOrcamento.numeroOrdem} ${dadosOrcamento.id ? 'atualizado' : 'criado'} com sucesso!`
+        title: companyUiText("Sucesso"),
+        description: companyUiFormat("Orçamento {{0}} {{1}} com sucesso!", [dadosOrcamento.numeroOrdem, dadosOrcamento.id ? 'atualizado' : 'criado'])
       });
       navigate("/orcamentos");
     } catch (error) {
       console.error('Erro ao salvar orçamento:', error);
       toast({
-        title: "Erro",
-        description: "Erro inesperado ao salvar orçamento",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro inesperado ao salvar orçamento"),
         variant: "destructive"
       });
     } finally {
@@ -2051,7 +2052,7 @@ export default function NovoOrcamento() {
           itens: itensRevisao,
           fotos: (fotosRevisao && fotosRevisao.length) ? fotosRevisao : fotos.filter(f => f.apresentar_orcamento),
         });
-        toast({ title: "PDF gerado com sucesso!", description: `Orçamento ${revisao.numero} REV ${revisao.numero_revisao}` });
+        toast({ title: companyUiText("PDF gerado com sucesso!"), description: companyUiFormat("Orçamento {{0}} REV {{1}}", [revisao.numero, revisao.numero_revisao]) });
         return;
       }
 
@@ -2594,14 +2595,14 @@ export default function NovoOrcamento() {
       doc.save(`${language?.startsWith?.('pt') ? 'Orcamento' : 'Quote'} ${numeroOrcamentoParaArquivo(revisao.numero)} REV${revisao.numero_revisao}.pdf`);
       
       toast({
-        title: "PDF gerado com sucesso!",
-        description: `Orçamento ${revisao.numero} REV ${revisao.numero_revisao}`
+        title: companyUiText("PDF gerado com sucesso!"),
+        description: companyUiFormat("Orçamento {{0}} REV {{1}}", [revisao.numero, revisao.numero_revisao])
       });
     } catch (error) {
       console.error('Erro ao gerar PDF da revisão:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao gerar PDF da revisão",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao gerar PDF da revisão"),
         variant: "destructive"
       });
     }
@@ -2678,10 +2679,10 @@ export default function NovoOrcamento() {
   const exportarPDF = async () => {
     try {
       await gerarModernoDoFormulario();
-      toast({ title: "Sucesso", description: "PDF exportado com sucesso!" });
+      toast({ title: companyUiText("Sucesso"), description: companyUiText("PDF exportado com sucesso!") });
     } catch (e: any) {
       console.error('Erro no PDF moderno:', e);
-      toast({ title: "Erro", description: `Erro ao gerar PDF: ${e?.message || e}`, variant: "destructive" });
+      toast({ title: companyUiText("Erro"), description: companyUiFormat("Erro ao gerar PDF: {{0}}", [e?.message || e]), variant: "destructive" });
     }
     return;
   };
@@ -3620,8 +3621,8 @@ export default function NovoOrcamento() {
     const pdfPrefix = language?.startsWith?.('pt') ? 'Orcamento' : 'Quote';
     doc.save(`${pdfPrefix} ${numeroOrcamentoParaArquivo(dadosOrcamento.numeroOrdem)}.pdf`);
     toast({
-      title: "Sucesso",
-      description: "PDF exportado com sucesso!"
+      title: companyUiText("Sucesso"),
+      description: companyUiText("PDF exportado com sucesso!")
     });
   };
   return <AppLayout>
@@ -3664,16 +3665,16 @@ export default function NovoOrcamento() {
                 variant="outline"
                 size="sm"
                 onClick={() => setShowPrecificacaoModalTop(true)}
-                title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : 'Precificação'}
+                title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : companyUiText("Precificação")}
               >
                 <DollarSign className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm" onClick={() => setShowSupplierModalTop(true)} title={language === 'en' ? 'Send saved parts to suppliers' : 'Enviar peças salvas aos fornecedores'} aria-label={language === 'en' ? 'Send saved parts to suppliers' : 'Enviar peças salvas aos fornecedores'}><Package className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : 'Peças'}</Button>
+              <Button variant="outline" size="sm" onClick={() => setShowSupplierModalTop(true)} title={language === 'en' ? 'Send saved parts to suppliers' : companyUiText("Enviar peças salvas aos fornecedores")} aria-label={language === 'en' ? 'Send saved parts to suppliers' : companyUiText("Enviar peças salvas aos fornecedores")}><Package className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : companyUiText("Peças")}</Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setShowEmailModalTop(true)}
-                title={language === 'en' ? 'Send by email' : language === 'es' ? 'Enviar por correo' : 'Enviar por e-mail'}
+                title={language === 'en' ? 'Send by email' : language === 'es' ? 'Enviar por correo' : companyUiText("Enviar por e-mail")}
               >
                 <Mail className="h-4 w-4" />
               </Button>
@@ -3685,12 +3686,12 @@ export default function NovoOrcamento() {
               >
                 <Download className="h-4 w-4" />
               </Button>
-              <Button variant="outline" size="sm" onClick={imprimirPDF} title={language === 'en' ? 'Print' : 'Imprimir'} aria-label={language === 'en' ? 'Print' : 'Imprimir'}><Printer className="h-4 w-4" /></Button>
+              <Button variant="outline" size="sm" onClick={imprimirPDF} title={language === 'en' ? 'Print' : companyUiText("Imprimir")} aria-label={language === 'en' ? 'Print' : companyUiText("Imprimir")}><Printer className="h-4 w-4" /></Button>
               <DeleteQuoteButton language={language} onClick={() => setShowDeleteDialogTop(true)} disabled={excluindoTop} />
               <Button
                 size="sm"
                 onClick={reprovarOrcamentoTop}
-                title={language === 'en' ? 'Reject quote' : language === 'es' ? 'Rechazar presupuesto' : 'Reprovar orçamento'}
+                title={language === 'en' ? 'Reject quote' : language === 'es' ? 'Rechazar presupuesto' : companyUiText("Reprovar orçamento")}
                 className="bg-red-600 hover:bg-red-700 text-white"
               >
                 <X className="h-4 w-4" />
@@ -4071,21 +4072,23 @@ export default function NovoOrcamento() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Camera className="h-5 w-5 text-primary" />
-                Fotos da Análise
+                
+                <CompanyText text={"Fotos da Análise"} />
               </CardTitle>
               <CardDescription>
-                Fotos do equipamento durante o processo de análise
+                
+                <CompanyText text={"Fotos do equipamento durante o processo de análise"} />
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Fotos de Chegada */}
               {analiseData.fotosChegada && analiseData.fotosChegada.some((foto: string) => foto) && <div>
-                  <h4 className="text-sm font-medium text-foreground mb-3">Fotos de Chegada do Equipamento</h4>
+                  <h4 className="text-sm font-medium text-foreground mb-3"><CompanyText text={"Fotos de Chegada do Equipamento"} /></h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {analiseData.fotosChegada.map((foto: string, index: number) => {
                 if (!foto) return null;
                 return <div key={`chegada-${index}`} className="relative group">
-                          <img src={foto} alt={`Foto de chegada ${index + 1}`} className="w-full h-32 object-cover rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => window.open(foto, '_blank')} />
+                          <img src={foto} alt={companyUiFormat("Foto de chegada {{0}}", [index + 1])} className="w-full h-32 object-cover rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => window.open(foto, '_blank')} />
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors rounded-lg"></div>
                         </div>;
               })}
@@ -4094,12 +4097,12 @@ export default function NovoOrcamento() {
 
               {/* Fotos da Análise */}
               {analiseData.fotosAnalise && analiseData.fotosAnalise.some((foto: string) => foto) && <div>
-                  <h4 className="text-sm font-medium text-foreground mb-3">Fotos da Análise Técnica</h4>
+                  <h4 className="text-sm font-medium text-foreground mb-3"><CompanyText text={"Fotos da Análise Técnica"} /></h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                     {analiseData.fotosAnalise.map((foto: string, index: number) => {
                 if (!foto) return null;
                 return <div key={`analise-${index}`} className="relative group">
-                          <img src={foto} alt={`Foto da análise ${index + 1}`} className="w-full h-32 object-cover rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => window.open(foto, '_blank')} />
+                          <img src={foto} alt={companyUiFormat("Foto da análise {{0}}", [index + 1])} className="w-full h-32 object-cover rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => window.open(foto, '_blank')} />
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors rounded-lg"></div>
                         </div>;
               })}
@@ -4126,10 +4129,12 @@ export default function NovoOrcamento() {
                   onClick={() => setInformacoesComerciais(prev => ({ ...prev, mostrarValoresPecas: !prev.mostrarValoresPecas }))}
                 >
                   <Eye className="h-4 w-4" />
-                  Valores no PDF
+                  
+                  <CompanyText text={"Valores no PDF"} />
                 </Button>
                 <Label htmlFor="toggle-pecas" className="text-sm text-muted-foreground cursor-pointer">
-                  Mostrar no orçamento
+                  
+                  <CompanyText text={"Mostrar no orçamento"} />
                 </Label>
                 <Switch
                   id="toggle-pecas"
@@ -4227,7 +4232,8 @@ export default function NovoOrcamento() {
               </CardTitle>
               <div className="flex items-center gap-2">
                 <Label htmlFor="toggle-servicos" className="text-sm text-muted-foreground cursor-pointer">
-                  Mostrar no orçamento
+                  
+                  <CompanyText text={"Mostrar no orçamento"} />
                 </Label>
                 <Switch
                   id="toggle-servicos"
@@ -4319,7 +4325,8 @@ export default function NovoOrcamento() {
               </CardTitle>
               <div className="flex items-center gap-2">
                 <Label htmlFor="toggle-usinagem" className="text-sm text-muted-foreground cursor-pointer">
-                  Mostrar no orçamento
+                  
+                  <CompanyText text={"Mostrar no orçamento"} />
                 </Label>
                 <Switch
                   id="toggle-usinagem"
@@ -4506,8 +4513,8 @@ export default function NovoOrcamento() {
                 <Label htmlFor="quote-tax">Sales tax</Label>
                 <span className="text-sm text-muted-foreground" aria-live="polite">
                   {informacoesComerciais.taxExempt
-                    ? (language === 'en' ? 'Off (0%)' : language === 'es' ? 'Desactivado (0%)' : 'Desligado (0%)')
-                    : (language === 'en' ? 'On (8.5%)' : language === 'es' ? 'Activado (8,5%)' : 'Ligado (8,5%)')}
+                    ? (language === 'en' ? 'Off (0%)' : language === 'es' ? 'Desactivado (0%)' : companyUiText("Desligado (0%)"))
+                    : (language === 'en' ? 'On (8.5%)' : language === 'es' ? 'Activado (8,5%)' : companyUiText("Ligado (8,5%)"))}
                 </span>
               </div>
             )}
@@ -4537,11 +4544,11 @@ export default function NovoOrcamento() {
                     />
                     <span className="text-sm text-muted-foreground">%</span>
                     {!(Number(informacoesComerciais.urgencyFeePercentual) > 0) && (
-                      <span className="text-sm text-destructive">{language === 'en' ? 'Enter the fee %' : 'Informe o % da taxa'}</span>
+                      <span className="text-sm text-destructive">{language === 'en' ? 'Enter the fee %' : companyUiText("Informe o % da taxa")}</span>
                     )}
                   </div>
                 ) : (
-                  <span className="text-sm text-muted-foreground">{language === 'en' ? 'Off' : language === 'es' ? 'Desactivado' : 'Desligado'}</span>
+                  <span className="text-sm text-muted-foreground">{language === 'en' ? 'Off' : language === 'es' ? 'Desactivado' : companyUiText("Desligado")}</span>
                 )}
               </div>
             )}
@@ -4697,13 +4704,13 @@ export default function NovoOrcamento() {
                           </Badge>
                         </div>
                         <div className="text-sm text-muted-foreground">
-                          <span className="font-medium">Data:</span> {new Date(revisao.data_revisao).toLocaleString("pt-BR")}
+                          <span className="font-medium"><CompanyText text={"Data:"} /></span> {new Date(revisao.data_revisao).toLocaleString("pt-BR")}
                           <span className="mx-2">•</span>
-                          <span className="font-medium">Valor:</span> {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(revisao.valor)}
+                          <span className="font-medium"><CompanyText text={"Valor:"} /></span> {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(revisao.valor)}
                           {revisao.desconto_percentual > 0 && (
                             <>
                               <span className="mx-2">•</span>
-                              <span className="font-medium">Desconto:</span> {revisao.desconto_percentual}%
+                              <span className="font-medium"><CompanyText text={"Desconto:"} /></span> {revisao.desconto_percentual}%
                             </>
                           )}
                         </div>
@@ -4733,7 +4740,7 @@ export default function NovoOrcamento() {
             <Download className="h-4 w-4" />
             {t('novoOrcamento.exportPdf')}
           </Button>
-          <Button onClick={imprimirPDF} variant="outline" title={language === 'en' ? 'Print' : language === 'es' ? 'Imprimir' : 'Imprimir'}><Printer className="h-4 w-4 mr-2" />{language === 'en' ? 'Print' : 'Imprimir'}</Button>
+          <Button onClick={imprimirPDF} variant="outline" title={language === 'en' ? 'Print' : language === 'es' ? companyUiText("Imprimir") : companyUiText("Imprimir")}><Printer className="h-4 w-4 mr-2" />{language === 'en' ? 'Print' : companyUiText("Imprimir")}</Button>
           <Button onClick={salvarOrcamento} disabled={salvandoOrcamento} className="flex items-center gap-2 bg-gradient-primary hover:bg-primary-hover">
             <Save className="h-4 w-4" />
             {t('novoOrcamento.saveQuote')}
@@ -4779,25 +4786,25 @@ export default function NovoOrcamento() {
           <Dialog open={showDeleteDialogTop} onOpenChange={(open) => { if (!excluindoTop) setShowDeleteDialogTop(open); }}>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>{language === 'en' ? 'Delete quote?' : language === 'es' ? '¿Eliminar presupuesto?' : 'Apagar orçamento?'}</DialogTitle>
+                <DialogTitle>{language === 'en' ? 'Delete quote?' : language === 'es' ? '¿Eliminar presupuesto?' : companyUiText("Apagar orçamento?")}</DialogTitle>
                 <DialogDescription>
                   {language === 'en'
                     ? 'This permanently deletes the quote. Linked service orders are preserved. Quotes with financial records cannot be deleted.'
                     : language === 'es'
                       ? 'El presupuesto se eliminará permanentemente. Las órdenes vinculadas se conservan. No se pueden eliminar presupuestos con registros financieros.'
-                      : 'O orçamento será apagado permanentemente. As ordens de serviço vinculadas serão preservadas. Orçamentos com registros financeiros não podem ser apagados.'}
+                      : companyUiText("O orçamento será apagado permanentemente. As ordens de serviço vinculadas serão preservadas. Orçamentos com registros financeiros não podem ser apagados.")}
                 </DialogDescription>
               </DialogHeader>
               <p className="break-words text-sm text-muted-foreground">#{orcamentoAtual.numero} — {orcamentoAtual.cliente_nome}</p>
               <DialogFooter>
                 <Button variant="outline" disabled={excluindoTop} onClick={() => setShowDeleteDialogTop(false)}>
-                  {language === 'en' ? 'Cancel' : 'Cancelar'}
+                  {language === 'en' ? 'Cancel' : companyUiText("Cancelar")}
                 </Button>
                 <Button variant="destructive" disabled={excluindoTop} onClick={excluirOrcamentoTop}>
                   <Trash2 className="mr-2 h-4 w-4" />
                   {excluindoTop
-                    ? (language === 'en' ? 'Deleting...' : language === 'es' ? 'Eliminando...' : 'Apagando...')
-                    : (language === 'en' ? 'Delete quote' : language === 'es' ? 'Eliminar presupuesto' : 'Apagar orçamento')}
+                    ? (language === 'en' ? 'Deleting...' : language === 'es' ? 'Eliminando...' : companyUiText("Apagando..."))
+                    : (language === 'en' ? 'Delete quote' : language === 'es' ? 'Eliminar presupuesto' : companyUiText("Apagar orçamento"))}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -4855,17 +4862,17 @@ export default function NovoOrcamento() {
             </div>
             
             <div>
-              <Label>Endereço</Label>
+              <Label><CompanyText text={"Endereço"} /></Label>
               <Input 
                 value={novoClienteData.endereco}
                 onChange={(e) => setNovoClienteData(prev => ({ ...prev, endereco: e.target.value }))}
-                placeholder="Rua, número, complemento"
+                placeholder={companyUiText("Rua, número, complemento")}
               />
             </div>
             
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Cidade</Label>
+                <Label><CompanyText text={"Cidade"} /></Label>
                 <Input 
                   value={novoClienteData.cidade}
                   onChange={(e) => setNovoClienteData(prev => ({ ...prev, cidade: e.target.value }))}
@@ -4873,7 +4880,7 @@ export default function NovoOrcamento() {
                 />
               </div>
               <div>
-                <Label>Estado</Label>
+                <Label><CompanyText text={"Estado"} /></Label>
                 <Input 
                   value={novoClienteData.estado}
                   onChange={(e) => setNovoClienteData(prev => ({ ...prev, estado: e.target.value.toUpperCase() }))}
@@ -4882,7 +4889,7 @@ export default function NovoOrcamento() {
                 />
               </div>
               <div>
-                <Label>CEP</Label>
+                <Label><CompanyText text={"CEP"} /></Label>
                 <Input 
                   value={novoClienteData.cep}
                   onChange={(e) => setNovoClienteData(prev => ({ ...prev, cep: e.target.value }))}

@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -614,23 +615,23 @@ export default function DFC() {
   const handleLancamento = async () => {
     if (isSubmittingLancamento) return;
     if (!lancamentoForm.valor || !lancamentoForm.descricao) {
-      toast.error("Preencha todos os campos obrigatórios");
+      toast.error(companyUiText("Preencha todos os campos obrigatórios"));
       return;
     }
 
     // Validação específica para transferências
     if (lancamentoForm.tipo === 'transferencia') {
       if (!lancamentoForm.contaDestino) {
-        toast.error("Selecione a conta de destino para transferência");
+        toast.error(companyUiText("Selecione a conta de destino para transferência"));
         return;
       }
       if (lancamentoForm.conta === lancamentoForm.contaDestino) {
-        toast.error("Conta de origem e destino devem ser diferentes");
+        toast.error(companyUiText("Conta de origem e destino devem ser diferentes"));
         return;
       }
     } else {
       if (!lancamentoForm.categoria) {
-        toast.error("Preencha todos os campos obrigatórios");
+        toast.error(companyUiText("Preencha todos os campos obrigatórios"));
         return;
       }
     }
@@ -660,7 +661,7 @@ export default function DFC() {
         formaPagamento: 'a_vista'
       });
 
-      toast.success("Transferência registrada com sucesso!");
+      toast.success(companyUiText("Transferência registrada com sucesso!"));
       resetForm();
       setIsLancamentoDialogOpen(false);
       return;
@@ -681,7 +682,7 @@ export default function DFC() {
         formaPagamento: 'a_vista'
       });
       if (resultado.success) {
-        toast.success("Lançamento adicionado com sucesso!");
+        toast.success(companyUiText("Lançamento adicionado com sucesso!"));
         resetForm();
       }
     } else if (lancamentoForm.formaPagamento === 'parcelado') {
@@ -724,7 +725,7 @@ export default function DFC() {
             lancamentoPaiId: resultadoPai.id
           });
         }
-        toast.success(`Lançamento parcelado criado com sucesso! ${lancamentoForm.numeroParcelas} parcelas geradas.`);
+        toast.success(companyUiFormat("Lançamento parcelado criado com sucesso! {{0}} parcelas geradas.", [lancamentoForm.numeroParcelas]));
         resetForm();
       }
     } else if (lancamentoForm.formaPagamento === 'recorrente') {
@@ -750,7 +751,7 @@ export default function DFC() {
           mesesRecorrencia: lancamentoForm.mesesRecorrencia
         });
       }
-      toast.success(`Lançamentos recorrentes criados com sucesso! ${datas.length} lançamentos gerados.`);
+      toast.success(companyUiFormat("Lançamentos recorrentes criados com sucesso! {{0}} lançamentos gerados.", [datas.length]));
       resetForm();
     }
     } finally {
@@ -969,14 +970,14 @@ export default function DFC() {
       dataRealizada: dataRecebimento
     });
     if (sucesso) {
-      toast.success("Recebimento/Pagamento confirmado!");
+      toast.success(companyUiText("Recebimento/Pagamento confirmado!"));
       setConfirmarPagamentoDialog({
         open: false,
         lancamentoId: '',
         tipo: 'confirmar'
       });
     } else {
-      toast.error("Erro ao confirmar recebimento/pagamento");
+      toast.error(companyUiText("Erro ao confirmar recebimento/pagamento"));
     }
   };
   const handleCancelarPagamento = async (lancamentoId: string) => {
@@ -985,14 +986,14 @@ export default function DFC() {
       dataRealizada: null
     });
     if (sucesso) {
-      toast.success("Pagamento cancelado. Status atualizado.");
+      toast.success(companyUiText("Pagamento cancelado. Status atualizado."));
       setConfirmarPagamentoDialog({
         open: false,
         lancamentoId: '',
         tipo: 'cancelar'
       });
     } else {
-      toast.error("Erro ao cancelar pagamento");
+      toast.error(companyUiText("Erro ao cancelar pagamento"));
     }
   };
 
@@ -1289,8 +1290,8 @@ export default function DFC() {
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">DFC - Fluxo de Caixa</h1>
-            <p className="text-muted-foreground">Demonstração do Fluxo de Caixa com Extrato e Planejamento</p>
+            <h1 className="text-3xl font-bold text-foreground"><CompanyText text={"DFC - Fluxo de Caixa"} /></h1>
+            <p className="text-muted-foreground"><CompanyText text={"Demonstração do Fluxo de Caixa com Extrato e Planejamento"} /></p>
           </div>
           <RefreshButton onRefresh={refetch} />
         </div>
@@ -1299,11 +1300,11 @@ export default function DFC() {
           <Card className="border-2 shadow-lg">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">
-                {contaSelecionada === 'todas' ? 'Saldo Total' : 'Saldo da Conta'}
+                {contaSelecionada === 'todas' ? companyUiText("Saldo Total") : companyUiText("Saldo da Conta")}
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {loading ? <div className="text-sm text-muted-foreground">Carregando...</div> : <>
+              {loading ? <div className="text-sm text-muted-foreground"><CompanyText text={"Carregando..."} /></div> : <>
                   <div className={`text-xl font-bold ${(contaSelecionada === 'todas' ? saldoTotal : saldoContaSelecionada) >= 0 ? 'text-green-600' : 'text-destructive'}`}>
                     {formatCurrency(contaSelecionada === 'todas' ? saldoTotal : saldoContaSelecionada)}
                   </div>
@@ -1312,7 +1313,7 @@ export default function DFC() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="todas">Todas as contas</SelectItem>
+                      <SelectItem value="todas"><CompanyText text={"Todas as contas"} /></SelectItem>
                       {contasBancariasAtualizadas.map(conta => <SelectItem key={conta.id} value={conta.id}>
                           {conta.nome}
                         </SelectItem>)}
@@ -1324,7 +1325,7 @@ export default function DFC() {
 
           <Card className="border-2 shadow-lg">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Entradas do Mês</CardTitle>
+              <CardTitle className="text-sm font-medium"><CompanyText text={"Entradas do Mês"} /></CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-xl font-bold text-green-600">{formatCurrency(entradasMesAtual)}</div>
@@ -1339,7 +1340,7 @@ export default function DFC() {
 
           <Card className="border-2 shadow-lg">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Saídas do Mês</CardTitle>
+              <CardTitle className="text-sm font-medium"><CompanyText text={"Saídas do Mês"} /></CardTitle>
             </CardHeader>
             <CardContent>
               <div className="text-xl font-bold text-destructive">{formatCurrency(saidasMesAtual)}</div>
@@ -1354,14 +1355,14 @@ export default function DFC() {
 
           <Card className="border-2 shadow-lg">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Resultado do Mês</CardTitle>
+              <CardTitle className="text-sm font-medium"><CompanyText text={"Resultado do Mês"} /></CardTitle>
             </CardHeader>
             <CardContent>
               <div className={`text-xl font-bold ${entradasMesAtual - saidasMesAtual >= 0 ? 'text-green-600' : 'text-destructive'}`}>
                 {formatCurrency(entradasMesAtual - saidasMesAtual)}
               </div>
               <Badge variant="outline" className="text-xs mt-1">
-                {entradasMesAtual - saidasMesAtual >= 0 ? 'Resultado positivo' : 'Resultado negativo'}
+                {entradasMesAtual - saidasMesAtual >= 0 ? companyUiText("Resultado positivo") : companyUiText("Resultado negativo")}
               </Badge>
             </CardContent>
           </Card>
@@ -1369,23 +1370,23 @@ export default function DFC() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="dfc">DFC</TabsTrigger>
-            <TabsTrigger value="extrato">Extrato</TabsTrigger>
+            <TabsTrigger value="dfc"><CompanyText text={"DFC"} /></TabsTrigger>
+            <TabsTrigger value="extrato"><CompanyText text={"Extrato"} /></TabsTrigger>
           </TabsList>
 
           <TabsContent value="dfc" className="space-y-6">
             <Card>
               <CardHeader className="space-y-4">
-                <CardTitle>Demonstração Detalhada do Fluxo de Caixa</CardTitle>
+                <CardTitle><CompanyText text={"Demonstração Detalhada do Fluxo de Caixa"} /></CardTitle>
                 
                 <div className="flex items-center gap-4">
                   <div className="flex items-center gap-2">
-                    <Label>Data Início:</Label>
+                    <Label><CompanyText text={"Data Início:"} /></Label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button variant="outline" className={cn("w-[200px] justify-start text-left font-normal", !dfcDataInicio && "text-muted-foreground")}>
                           <CalendarIcon className="mr-2 h-4 w-4" />
-                          {dfcDataInicio ? format(dfcDataInicio, "dd/MM/yyyy") : "Selecionar data"}
+                          {dfcDataInicio ? format(dfcDataInicio, "dd/MM/yyyy") : companyUiText("Selecionar data")}
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="start">
@@ -1395,12 +1396,12 @@ export default function DFC() {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Label>Data Fim:</Label>
+                    <Label><CompanyText text={"Data Fim:"} /></Label>
                     <Popover>
                       <PopoverTrigger asChild>
                         <Button variant="outline" className={cn("w-[200px] justify-start text-left font-normal", !dfcDataFim && "text-muted-foreground")}>
                           <CalendarIcon className="mr-2 h-4 w-4" />
-                          {dfcDataFim ? format(dfcDataFim, "dd/MM/yyyy") : "Selecionar data"}
+                          {dfcDataFim ? format(dfcDataFim, "dd/MM/yyyy") : companyUiText("Selecionar data")}
                         </Button>
                       </PopoverTrigger>
                       <PopoverContent className="w-auto p-0" align="start">
@@ -1414,10 +1415,10 @@ export default function DFC() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Código</TableHead>
-                      <TableHead>Conta</TableHead>
-                      <TableHead className="text-right">Valor</TableHead>
-                      <TableHead className="text-right">% da Receita</TableHead>
+                      <TableHead><CompanyText text={"Código"} /></TableHead>
+                      <TableHead><CompanyText text={"Conta"} /></TableHead>
+                      <TableHead className="text-right"><CompanyText text={"Valor"} /></TableHead>
+                      <TableHead className="text-right"><CompanyText text={"% da Receita"} /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -1493,10 +1494,10 @@ export default function DFC() {
                       }
                     });
                     doc.save(`DFC_${dataInicio.replace(/\//g, "-")}_${dataFim.replace(/\//g, "-")}.pdf`);
-                    toast.success("PDF exportado com sucesso!");
+                    toast.success(companyUiText("PDF exportado com sucesso!"));
                   } catch (error) {
                     console.error("Erro ao exportar PDF:", error);
-                    toast.error("Erro ao exportar PDF");
+                    toast.error(companyUiText("Erro ao exportar PDF"));
                   }
                 }}>
                     <FileDown className="h-4 w-4 mr-2" />PDF
@@ -1521,10 +1522,10 @@ export default function DFC() {
 
                     // Salvar arquivo
                     XLSX.writeFile(wb, `DFC_${dataInicio.replace(/\//g, "-")}_${dataFim.replace(/\//g, "-")}.xlsx`);
-                    toast.success("Excel exportado com sucesso!");
+                    toast.success(companyUiText("Excel exportado com sucesso!"));
                   } catch (error) {
                     console.error("Erro ao exportar Excel:", error);
-                    toast.error("Erro ao exportar Excel");
+                    toast.error(companyUiText("Erro ao exportar Excel"));
                   }
                 }}>
                     <FileDown className="h-4 w-4 mr-2" />Excel
@@ -1535,31 +1536,31 @@ export default function DFC() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Resumo da Variação do Caixa</CardTitle>
+                <CardTitle><CompanyText text={"Resumo da Variação do Caixa"} /></CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableBody>
                     <TableRow>
-                      <TableCell>Saldo Inicial de Caixa</TableCell>
+                      <TableCell><CompanyText text={"Saldo Inicial de Caixa"} /></TableCell>
                       <TableCell className="text-right">{formatCurrency(0)}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>(+) Receitas Operacionais</TableCell>
+                      <TableCell><CompanyText text={"(+) Receitas Operacionais"} /></TableCell>
                       <TableCell className="text-right text-green-600">{formatCurrency(entradasMesAtual)}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>(-) Despesas Operacionais</TableCell>
+                      <TableCell><CompanyText text={"(-) Despesas Operacionais"} /></TableCell>
                       <TableCell className="text-right text-destructive">{formatCurrency(saidasMesAtual)}</TableCell>
                     </TableRow>
                     <TableRow className="border-t-2 bg-muted/50">
-                      <TableCell className="font-bold">Variação Líquida do Caixa</TableCell>
+                      <TableCell className="font-bold"><CompanyText text={"Variação Líquida do Caixa"} /></TableCell>
                       <TableCell className={`text-right font-bold ${entradasMesAtual - saidasMesAtual >= 0 ? 'text-green-600' : 'text-destructive'}`}>
                         {formatCurrency(entradasMesAtual - saidasMesAtual)}
                       </TableCell>
                     </TableRow>
                     <TableRow className="border-t-2 bg-muted/50">
-                      <TableCell className="font-bold">Saldo Final de Caixa</TableCell>
+                      <TableCell className="font-bold"><CompanyText text={"Saldo Final de Caixa"} /></TableCell>
                       <TableCell className={`text-right font-bold ${saldoTotal >= 0 ? 'text-green-600' : 'text-destructive'}`}>
                         {formatCurrency(saldoTotal)}
                       </TableCell>
@@ -1574,9 +1575,10 @@ export default function DFC() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle>Movimentação Diária do Mês</CardTitle>
+                    <CardTitle><CompanyText text={"Movimentação Diária do Mês"} /></CardTitle>
                     <p className="text-sm text-muted-foreground">
-                      Entradas e saídas diárias com evolução do saldo
+                      
+                      <CompanyText text={"Entradas e saídas diárias com evolução do saldo"} />
                     </p>
                   </div>
                   <Select value={modoGraficoMovimentacao} onValueChange={(v) => setModoGraficoMovimentacao(v as 'realizado' | 'esperado')}>
@@ -1584,8 +1586,8 @@ export default function DFC() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="realizado">Realizado</SelectItem>
-                      <SelectItem value="esperado">Esperado</SelectItem>
+                      <SelectItem value="realizado"><CompanyText text={"Realizado"} /></SelectItem>
+                      <SelectItem value="esperado"><CompanyText text={"Esperado"} /></SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1739,7 +1741,7 @@ export default function DFC() {
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between mb-4">
-                  <CardTitle>Extrato do Dia - {new Date(2024, 7, 29).toLocaleDateString('pt-BR', {
+                  <CardTitle><CompanyText text={"Extrato do Dia -"} /> {new Date(2024, 7, 29).toLocaleDateString('pt-BR', {
                     day: '2-digit',
                     month: 'long',
                     year: 'numeric'
@@ -1747,10 +1749,10 @@ export default function DFC() {
                   <div className="flex gap-2">
                     <Select value={contaSelecionada} onValueChange={setContaSelecionada}>
                       <SelectTrigger className="w-[280px]">
-                        <SelectValue placeholder="Selecionar conta" />
+                        <SelectValue placeholder={companyUiText("Selecionar conta")} />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="todas">Todas as contas</SelectItem>
+                        <SelectItem value="todas"><CompanyText text={"Todas as contas"} /></SelectItem>
                         {contasBancarias.map(conta => <SelectItem key={conta.id} value={conta.id}>{conta.nome}</SelectItem>)}
                       </SelectContent>
                     </Select>
@@ -1764,7 +1766,8 @@ export default function DFC() {
                       <DropdownMenuTrigger asChild>
                         <Button>
                           <Plus className="h-4 w-4 mr-2" />
-                          Novo Lançamento
+                          
+                          <CompanyText text={"Novo Lançamento"} />
                           <ChevronDown className="h-4 w-4 ml-2" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -1772,15 +1775,15 @@ export default function DFC() {
                         <DropdownMenuItem onClick={() => setIsLancamentoDialogOpen(true)}>
                           <Edit className="h-4 w-4 mr-2" />
                           <div className="flex flex-col">
-                            <span className="font-medium">Lançamento Manual</span>
-                            <span className="text-xs text-muted-foreground">Inserir lançamento individual</span>
+                            <span className="font-medium"><CompanyText text={"Lançamento Manual"} /></span>
+                            <span className="text-xs text-muted-foreground"><CompanyText text={"Inserir lançamento individual"} /></span>
                           </div>
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setIsExtratoUploadOpen(true)}>
                           <FileSpreadsheet className="h-4 w-4 mr-2" />
                           <div className="flex flex-col">
-                            <span className="font-medium">Lançamento por Extrato</span>
-                            <span className="text-xs text-muted-foreground">Importar PDF ou XLSX</span>
+                            <span className="font-medium"><CompanyText text={"Lançamento por Extrato"} /></span>
+                            <span className="text-xs text-muted-foreground"><CompanyText text={"Importar PDF ou XLSX"} /></span>
                           </div>
                         </DropdownMenuItem>
                       </DropdownMenuContent>
@@ -1791,13 +1794,13 @@ export default function DFC() {
                         <div className={cn("h-4 w-full transition-colors duration-300 flex-shrink-0", lancamentoForm.tipo === 'entrada' ? "bg-green-500" : lancamentoForm.tipo === 'transferencia' ? "bg-blue-500" : "bg-red-500")} />
                         <div className="p-6 overflow-y-auto flex-1">
                           <DialogHeader>
-                            <DialogTitle>Novo Lançamento</DialogTitle>
-                            <DialogDescription>Adicione um novo lançamento ao extrato bancário</DialogDescription>
+                            <DialogTitle><CompanyText text={"Novo Lançamento"} /></DialogTitle>
+                            <DialogDescription><CompanyText text={"Adicione um novo lançamento ao extrato bancário"} /></DialogDescription>
                           </DialogHeader>
                           <div className="grid gap-4 py-4">
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              <Label>Tipo de Lançamento</Label>
+                              <Label><CompanyText text={"Tipo de Lançamento"} /></Label>
                               <Select value={lancamentoForm.tipo} onValueChange={value => setLancamentoForm(prev => ({
                                 ...prev,
                                 tipo: value
@@ -1806,14 +1809,14 @@ export default function DFC() {
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="entrada">Entrada</SelectItem>
-                                  <SelectItem value="saida">Saída</SelectItem>
-                                  <SelectItem value="transferencia">Transferência entre Contas</SelectItem>
+                                  <SelectItem value="entrada"><CompanyText text={"Entrada"} /></SelectItem>
+                                  <SelectItem value="saida"><CompanyText text={"Saída"} /></SelectItem>
+                                  <SelectItem value="transferencia"><CompanyText text={"Transferência entre Contas"} /></SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
                             <div className="space-y-2">
-                              <Label>Valor</Label>
+                              <Label><CompanyText text={"Valor"} /></Label>
                               <Input type="number" placeholder="0,00" value={lancamentoForm.valor} onChange={e => setLancamentoForm(prev => ({
                                 ...prev,
                                 valor: e.target.value
@@ -1822,12 +1825,12 @@ export default function DFC() {
                           </div>
 
                           <div className="space-y-2">
-                            <Label>Data de Emissão</Label>
+                            <Label><CompanyText text={"Data de Emissão"} /></Label>
                             <Popover>
                               <PopoverTrigger asChild>
                                 <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !lancamentoForm.dataEmissao && "text-muted-foreground")}>
                                   <CalendarIcon className="mr-2 h-4 w-4" />
-                                  {lancamentoForm.dataEmissao ? format(lancamentoForm.dataEmissao, "dd/MM/yyyy") : "Selecionar data"}
+                                  {lancamentoForm.dataEmissao ? format(lancamentoForm.dataEmissao, "dd/MM/yyyy") : companyUiText("Selecionar data")}
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent className="w-auto p-0">
@@ -1840,8 +1843,8 @@ export default function DFC() {
                           </div>
 
                           <div className="space-y-2">
-                            <Label>Descrição</Label>
-                            <Textarea placeholder="Descrição do lançamento" value={lancamentoForm.descricao} onChange={e => setLancamentoForm(prev => ({
+                            <Label><CompanyText text={"Descrição"} /></Label>
+                            <Textarea placeholder={companyUiText("Descrição do lançamento")} value={lancamentoForm.descricao} onChange={e => setLancamentoForm(prev => ({
                               ...prev,
                               descricao: e.target.value
                             }))} />
@@ -1850,19 +1853,19 @@ export default function DFC() {
                           {/* Categoria - só aparece para entrada ou saída */}
                           {lancamentoForm.tipo === 'transferencia' ? null : (lancamentoForm.tipo === 'entrada' || lancamentoForm.tipo === 'saida') ? (
                             <div className="space-y-2">
-                              <Label>Categoria</Label>
+                              <Label><CompanyText text={"Categoria"} /></Label>
                               <Popover open={openCategoriaCombobox} onOpenChange={setOpenCategoriaCombobox}>
                                 <PopoverTrigger asChild>
                                   <Button variant="outline" role="combobox" aria-expanded={openCategoriaCombobox} className="w-full justify-between">
-                                    {lancamentoForm.categoria ? getCategoriasForSelect().find(cat => cat.value === lancamentoForm.categoria)?.label : "Selecionar categoria"}
+                                    {lancamentoForm.categoria ? getCategoriasForSelect().find(cat => cat.value === lancamentoForm.categoria)?.label : companyUiText("Selecionar categoria")}
                                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                   </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-full p-0">
                                   <Command>
-                                    <CommandInput placeholder="Buscar categoria..." />
+                                    <CommandInput placeholder={companyUiText("Buscar categoria...")} />
                                     <CommandList>
-                                      <CommandEmpty>Nenhuma categoria encontrada.</CommandEmpty>
+                                      <CommandEmpty><CompanyText text={"Nenhuma categoria encontrada."} /></CommandEmpty>
                                       <CommandGroup>
                                         {getCategoriasForSelect().map(categoria => <CommandItem key={categoria.value} value={categoria.label} onSelect={() => {
                                           setLancamentoForm(prev => ({
@@ -1885,14 +1888,15 @@ export default function DFC() {
                                 }
                               })}>
                                 <Plus className="h-4 w-4 mr-2" />
-                                Cadastrar Nova Categoria
+                                
+                                <CompanyText text={"Cadastrar Nova Categoria"} />
                               </Button>
                             </div>
                           ) : null}
 
                           <div className="space-y-2">
                               <Label>
-                                {lancamentoForm.tipo === 'transferencia' ? 'Conta Bancária de Origem' : 'Conta Bancária'}
+                                {lancamentoForm.tipo === 'transferencia' ? companyUiText("Conta Bancária de Origem") : companyUiText("Conta Bancária")}
                               </Label>
                               <Select value={lancamentoForm.conta} onValueChange={value => setLancamentoForm(prev => ({
                                 ...prev,
@@ -1909,13 +1913,13 @@ export default function DFC() {
 
                           {/* Campo condicional para Conta de Destino */}
                           {lancamentoForm.tipo === 'transferencia' && <div className="space-y-2">
-                              <Label>Conta Bancária de Destino</Label>
+                              <Label><CompanyText text={"Conta Bancária de Destino"} /></Label>
                               <Select value={lancamentoForm.contaDestino} onValueChange={value => setLancamentoForm(prev => ({
                               ...prev,
                               contaDestino: value
                             }))}>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Selecione a conta de destino" />
+                                  <SelectValue placeholder={companyUiText("Selecione a conta de destino")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {contasBancarias.filter(conta => conta.id !== lancamentoForm.conta).map(conta => <SelectItem key={conta.id} value={conta.id}>
@@ -1928,7 +1932,7 @@ export default function DFC() {
                           {/* Fornecedor/Cliente - só aparece para entrada ou saída */}
                           {lancamentoForm.tipo === 'transferencia' ? null : (lancamentoForm.tipo === 'entrada' || lancamentoForm.tipo === 'saida') ? (
                             <div className="space-y-2">
-                              <Label>Fornecedor/Cliente</Label>
+                              <Label><CompanyText text={"Fornecedor/Cliente"} /></Label>
                               <Popover open={openFornecedorCombobox} onOpenChange={setOpenFornecedorCombobox}>
                               <PopoverTrigger asChild>
                                 <Button variant="outline" role="combobox" aria-expanded={openFornecedorCombobox} className="w-full justify-between">
@@ -1936,19 +1940,19 @@ export default function DFC() {
                                     const item = fornecedoresClientes.find(f => f.id === lancamentoForm.fornecedor);
                                     return item ? <div className="flex items-center gap-2">
                                             <Badge variant={item.tipo === 'cliente' ? 'default' : 'secondary'} className="text-xs">
-                                              {item.tipo === 'cliente' ? 'Cliente' : 'Fornecedor'}
+                                              {item.tipo === 'cliente' ? companyUiText("Cliente") : companyUiText("Fornecedor")}
                                             </Badge>
                                             {item.nome}
                                           </div> : "Selecione um fornecedor/cliente";
-                                  })() : "Selecione um fornecedor/cliente"}
+                                  })() : companyUiText("Selecione um fornecedor/cliente")}
                                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                 </Button>
                               </PopoverTrigger>
                               <PopoverContent className="w-full p-0">
                                 <Command>
-                                  <CommandInput placeholder="Buscar fornecedor/cliente..." />
+                                  <CommandInput placeholder={companyUiText("Buscar fornecedor/cliente...")} />
                                   <CommandList>
-                                    <CommandEmpty>Nenhum fornecedor/cliente encontrado.</CommandEmpty>
+                                    <CommandEmpty><CompanyText text={"Nenhum fornecedor/cliente encontrado."} /></CommandEmpty>
                                     <CommandGroup>
                                       {fornecedoresClientes.map(item => <CommandItem key={item.id} value={item.nome} onSelect={() => {
                                         setLancamentoForm(prev => ({
@@ -1960,7 +1964,7 @@ export default function DFC() {
                                           <Check className={cn("mr-2 h-4 w-4", lancamentoForm.fornecedor === item.id ? "opacity-100" : "opacity-0")} />
                                           <div className="flex items-center gap-2">
                                             <Badge variant={item.tipo === 'cliente' ? 'default' : 'secondary'} className="text-xs">
-                                              {item.tipo === 'cliente' ? 'Cliente' : 'Fornecedor'}
+                                              {item.tipo === 'cliente' ? companyUiText("Cliente") : companyUiText("Fornecedor")}
                                             </Badge>
                                             {item.nome}
                                           </div>
@@ -1978,14 +1982,15 @@ export default function DFC() {
                               });
                             }}>
                               <Plus className="h-4 w-4 mr-2" />
-                              Cadastrar Novo
+                              
+                              <CompanyText text={"Cadastrar Novo"} />
                             </Button>
                           </div>
                           ) : null}
 
                           {/* Forma de Pagamento */}
                           <div className="space-y-2">
-                            <Label>Forma de Pagamento</Label>
+                            <Label><CompanyText text={"Forma de Pagamento"} /></Label>
                             <Select value={lancamentoForm.formaPagamento} onValueChange={value => setLancamentoForm(prev => ({
                               ...prev,
                               formaPagamento: value as 'a_vista' | 'parcelado' | 'recorrente'
@@ -1994,9 +1999,9 @@ export default function DFC() {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="a_vista">À Vista</SelectItem>
-                                <SelectItem value="parcelado">Parcelado</SelectItem>
-                                <SelectItem value="recorrente">Recorrente</SelectItem>
+                                <SelectItem value="a_vista"><CompanyText text={"À Vista"} /></SelectItem>
+                                <SelectItem value="parcelado"><CompanyText text={"Parcelado"} /></SelectItem>
+                                <SelectItem value="recorrente"><CompanyText text={"Recorrente"} /></SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -2005,14 +2010,14 @@ export default function DFC() {
                           {lancamentoForm.formaPagamento === 'parcelado' && <>
                               <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                  <Label>Número de Parcelas</Label>
+                                  <Label><CompanyText text={"Número de Parcelas"} /></Label>
                                   <Input type="number" min="2" value={lancamentoForm.numeroParcelas} onChange={e => setLancamentoForm(prev => ({
                                   ...prev,
                                   numeroParcelas: parseInt(e.target.value) || 2
                                 }))} />
                                 </div>
                                 <div className="space-y-2">
-                                  <Label>Frequência</Label>
+                                  <Label><CompanyText text={"Frequência"} /></Label>
                                   <Select value={lancamentoForm.frequenciaRepeticao} onValueChange={value => setLancamentoForm(prev => ({
                                   ...prev,
                                   frequenciaRepeticao: value as 'semanal' | 'quinzenal' | 'mensal' | 'anual'
@@ -2021,10 +2026,10 @@ export default function DFC() {
                                       <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                      <SelectItem value="semanal">Semanal</SelectItem>
-                                      <SelectItem value="quinzenal">Quinzenal</SelectItem>
-                                      <SelectItem value="mensal">Mensal</SelectItem>
-                                      <SelectItem value="anual">Anual</SelectItem>
+                                      <SelectItem value="semanal"><CompanyText text={"Semanal"} /></SelectItem>
+                                      <SelectItem value="quinzenal"><CompanyText text={"Quinzenal"} /></SelectItem>
+                                      <SelectItem value="mensal"><CompanyText text={"Mensal"} /></SelectItem>
+                                      <SelectItem value="anual"><CompanyText text={"Anual"} /></SelectItem>
                                     </SelectContent>
                                   </Select>
                                 </div>
@@ -2032,14 +2037,15 @@ export default function DFC() {
 
                               {/* Prévia das Parcelas */}
                               {lancamentoForm.valor && lancamentoForm.numeroParcelas > 0 && datasParcelasCustom.length > 0 && <div className="space-y-2 p-4 bg-muted/30 rounded-lg border">
-                                  <Label className="text-sm font-medium">Prévia das Parcelas (clique na data para editar)</Label>
+                                  <Label className="text-sm font-medium"><CompanyText text={"Prévia das Parcelas (clique na data para editar)"} /></Label>
                                   <div className="space-y-2 max-h-64 overflow-y-auto">
                                     {(() => {
                                   const valorTotal = parseFloat(lancamentoForm.valor);
                                   const valorParcela = valorTotal / lancamentoForm.numeroParcelas;
                                   return datasParcelasCustom.map((data, index) => <div key={index} className="flex items-center justify-between p-2 bg-background rounded border text-sm gap-2">
                                           <span className="font-medium whitespace-nowrap">
-                                            Parcela {index + 1}/{lancamentoForm.numeroParcelas}
+                                            
+                                            <CompanyText text={"Parcela"} /> {index + 1}/{lancamentoForm.numeroParcelas}
                                           </span>
                                           <span className="text-primary font-semibold whitespace-nowrap">
                                             $ {valorParcela.toFixed(2)}
@@ -2070,14 +2076,14 @@ export default function DFC() {
                           {/* Campos condicionais para RECORRENTE */}
                           {lancamentoForm.formaPagamento === 'recorrente' && <div className="grid grid-cols-2 gap-4">
                               <div className="space-y-2">
-                                <Label>Meses de Recorrência</Label>
+                                <Label><CompanyText text={"Meses de Recorrência"} /></Label>
                                 <Input type="number" min="1" value={lancamentoForm.mesesRecorrencia} onChange={e => setLancamentoForm(prev => ({
                                 ...prev,
                                 mesesRecorrencia: parseInt(e.target.value) || 12
                               }))} />
                               </div>
                               <div className="space-y-2">
-                                <Label>Frequência</Label>
+                                <Label><CompanyText text={"Frequência"} /></Label>
                                 <Select value={lancamentoForm.frequenciaRepeticao} onValueChange={value => setLancamentoForm(prev => ({
                                 ...prev,
                                 frequenciaRepeticao: value as 'semanal' | 'quinzenal' | 'mensal' | 'anual'
@@ -2086,10 +2092,10 @@ export default function DFC() {
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
-                                    <SelectItem value="semanal">Semanal</SelectItem>
-                                    <SelectItem value="quinzenal">Quinzenal</SelectItem>
-                                    <SelectItem value="mensal">Mensal</SelectItem>
-                                    <SelectItem value="anual">Anual</SelectItem>
+                                    <SelectItem value="semanal"><CompanyText text={"Semanal"} /></SelectItem>
+                                    <SelectItem value="quinzenal"><CompanyText text={"Quinzenal"} /></SelectItem>
+                                    <SelectItem value="mensal"><CompanyText text={"Mensal"} /></SelectItem>
+                                    <SelectItem value="anual"><CompanyText text={"Anual"} /></SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
@@ -2097,12 +2103,12 @@ export default function DFC() {
 
                           <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              <Label>Data Esperada</Label>
+                              <Label><CompanyText text={"Data Esperada"} /></Label>
                               <Popover>
                                 <PopoverTrigger asChild>
                                   <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !lancamentoForm.dataEsperada && "text-muted-foreground")}>
                                     <CalendarIcon className="mr-2 h-4 w-4" />
-                                    {lancamentoForm.dataEsperada ? format(lancamentoForm.dataEsperada, "dd/MM/yyyy") : "Selecionar data"}
+                                    {lancamentoForm.dataEsperada ? format(lancamentoForm.dataEsperada, "dd/MM/yyyy") : companyUiText("Selecionar data")}
                                   </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0">
@@ -2119,13 +2125,13 @@ export default function DFC() {
                                   ...prev,
                                   paga: checked as boolean
                                 }))} />
-                                <Label htmlFor="paga" className="cursor-pointer">Já foi paga/recebida?</Label>
+                                <Label htmlFor="paga" className="cursor-pointer"><CompanyText text={"Já foi paga/recebida?"} /></Label>
                               </div>
                               {lancamentoForm.paga && <Popover>
                                   <PopoverTrigger asChild>
                                     <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !lancamentoForm.dataRealizada && "text-muted-foreground")}>
                                       <CalendarIcon className="mr-2 h-4 w-4" />
-                                      {lancamentoForm.dataRealizada ? format(lancamentoForm.dataRealizada, "dd/MM/yyyy") : "Data realizada"}
+                                      {lancamentoForm.dataRealizada ? format(lancamentoForm.dataRealizada, "dd/MM/yyyy") : companyUiText("Data realizada")}
                                     </Button>
                                   </PopoverTrigger>
                                   <PopoverContent className="w-auto p-0">
@@ -2138,9 +2144,9 @@ export default function DFC() {
                             </div>
                           </div>
                           <div className="flex justify-end gap-2 pt-4">
-                            <Button variant="outline" onClick={() => setIsLancamentoDialogOpen(false)}>Cancelar</Button>
+                            <Button variant="outline" onClick={() => setIsLancamentoDialogOpen(false)}><CompanyText text={"Cancelar"} /></Button>
                             <Button onClick={handleLancamento} disabled={isSubmittingLancamento}>
-                              {isSubmittingLancamento ? "Salvando..." : "Adicionar Lançamento"}
+                              {isSubmittingLancamento ? companyUiText("Salvando...") : companyUiText("Adicionar Lançamento")}
                             </Button>
                           </div>
                           </div>
@@ -2152,20 +2158,20 @@ export default function DFC() {
 
                 <div className="mb-4">
                   <div className="flex items-center justify-between mb-2 cursor-pointer" onClick={() => setColunasVisiveisExpanded(!colunasVisiveisExpanded)}>
-                    <Label className="text-sm font-medium">Colunas Visíveis</Label>
+                    <Label className="text-sm font-medium"><CompanyText text={"Colunas Visíveis"} /></Label>
                     {colunasVisiveisExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </div>
-                  {colunasVisiveisExpanded && <MultipleSelector value={selectedExtratoColumns} onChange={setSelectedExtratoColumns} options={extratoColumnOptions} placeholder="Selecione as colunas para exibir" emptyIndicator={<p className="text-center text-sm text-muted-foreground">Nenhuma coluna encontrada.</p>} />}
+                  {colunasVisiveisExpanded && <MultipleSelector value={selectedExtratoColumns} onChange={setSelectedExtratoColumns} options={extratoColumnOptions} placeholder={companyUiText("Selecione as colunas para exibir")} emptyIndicator={<p className="text-center text-sm text-muted-foreground"><CompanyText text={"Nenhuma coluna encontrada."} /></p>} />}
                 </div>
 
                 <div className="mb-4">
                   <div className="flex items-center justify-between mb-2 cursor-pointer" onClick={() => setFiltrosExpanded(!filtrosExpanded)}>
-                    <Label className="text-sm font-medium">Filtros</Label>
+                    <Label className="text-sm font-medium"><CompanyText text={"Filtros"} /></Label>
                     {filtrosExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </div>
                   {filtrosExpanded && <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 p-4 border rounded-lg bg-muted/30">
                       <div className="space-y-2">
-                        <Label className="text-xs">Tipo de Data</Label>
+                        <Label className="text-xs"><CompanyText text={"Tipo de Data"} /></Label>
                         <Select 
                           value={filtrosExtrato.tipoData} 
                           onValueChange={(value: 'esperada' | 'realizada') => setFiltrosExtrato(prev => ({
@@ -2177,19 +2183,19 @@ export default function DFC() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="esperada">Data Esperada</SelectItem>
-                            <SelectItem value="realizada">Data Realizada</SelectItem>
+                            <SelectItem value="esperada"><CompanyText text={"Data Esperada"} /></SelectItem>
+                            <SelectItem value="realizada"><CompanyText text={"Data Realizada"} /></SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs">Data Início</Label>
+                        <Label className="text-xs"><CompanyText text={"Data Início"} /></Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button variant="outline" className={cn("w-full h-9 justify-start text-left font-normal", !filtrosExtrato.dataInicio && "text-muted-foreground")}>
                               <CalendarIcon className="mr-2 h-4 w-4" />
-                              {filtrosExtrato.dataInicio ? format(filtrosExtrato.dataInicio, "dd/MM/yyyy") : "Selecionar"}
+                              {filtrosExtrato.dataInicio ? format(filtrosExtrato.dataInicio, "dd/MM/yyyy") : companyUiText("Selecionar")}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0">
@@ -2202,12 +2208,12 @@ export default function DFC() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs">Data Fim</Label>
+                        <Label className="text-xs"><CompanyText text={"Data Fim"} /></Label>
                         <Popover>
                           <PopoverTrigger asChild>
                             <Button variant="outline" className={cn("w-full h-9 justify-start text-left font-normal", !filtrosExtrato.dataFim && "text-muted-foreground")}>
                               <CalendarIcon className="mr-2 h-4 w-4" />
-                              {filtrosExtrato.dataFim ? format(filtrosExtrato.dataFim, "dd/MM/yyyy") : "Selecionar"}
+                              {filtrosExtrato.dataFim ? format(filtrosExtrato.dataFim, "dd/MM/yyyy") : companyUiText("Selecionar")}
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-auto p-0">
@@ -2220,7 +2226,7 @@ export default function DFC() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs">Tipo</Label>
+                        <Label className="text-xs"><CompanyText text={"Tipo"} /></Label>
                         <Select value={filtrosExtrato.tipo} onValueChange={value => setFiltrosExtrato(prev => ({
                       ...prev,
                       tipo: value
@@ -2229,16 +2235,16 @@ export default function DFC() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="todos">Todos</SelectItem>
-                            <SelectItem value="entrada">Entrada</SelectItem>
-                            <SelectItem value="saida">Saída</SelectItem>
-                            <SelectItem value="transferencia">Transferência</SelectItem>
+                            <SelectItem value="todos"><CompanyText text={"Todos"} /></SelectItem>
+                            <SelectItem value="entrada"><CompanyText text={"Entrada"} /></SelectItem>
+                            <SelectItem value="saida"><CompanyText text={"Saída"} /></SelectItem>
+                            <SelectItem value="transferencia"><CompanyText text={"Transferência"} /></SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs">Conta</Label>
+                        <Label className="text-xs"><CompanyText text={"Conta"} /></Label>
                         <Select value={filtrosExtrato.conta} onValueChange={value => setFiltrosExtrato(prev => ({
                       ...prev,
                       conta: value
@@ -2247,14 +2253,14 @@ export default function DFC() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="todas">Todas</SelectItem>
+                            <SelectItem value="todas"><CompanyText text={"Todas"} /></SelectItem>
                             {contasBancarias.map(conta => <SelectItem key={conta.id} value={conta.id}>{conta.nome.split(' - ')[1]}</SelectItem>)}
                           </SelectContent>
                         </Select>
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs">Categoria</Label>
+                        <Label className="text-xs"><CompanyText text={"Categoria"} /></Label>
                         <Select value={filtrosExtrato.categoria} onValueChange={value => setFiltrosExtrato(prev => ({
                       ...prev,
                       categoria: value
@@ -2263,7 +2269,7 @@ export default function DFC() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="todas">Todas</SelectItem>
+                            <SelectItem value="todas"><CompanyText text={"Todas"} /></SelectItem>
                             {getCategoriasForSelect().map(cat => <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>)}
                           </SelectContent>
                         </Select>
@@ -2285,10 +2291,11 @@ export default function DFC() {
                             { value: 'no_prazo', label: 'No Prazo' },
                             { value: 'atrasado', label: 'Atrasado' }
                           ]}
-                          placeholder="Selecione status..."
+                          placeholder={companyUiText("Selecione status...")}
                           emptyIndicator={
                             <p className="text-center text-sm text-muted-foreground">
-                              Nenhum status encontrado.
+                              
+                              <CompanyText text={"Nenhum status encontrado."} />
                             </p>
                           }
                           className="min-h-9 !w-full"
@@ -2296,15 +2303,15 @@ export default function DFC() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs">Descrição</Label>
-                        <Input placeholder="Buscar por descrição" value={filtrosExtrato.descricao} onChange={e => setFiltrosExtrato(prev => ({
+                        <Label className="text-xs"><CompanyText text={"Descrição"} /></Label>
+                        <Input placeholder={companyUiText("Buscar por descrição")} value={filtrosExtrato.descricao} onChange={e => setFiltrosExtrato(prev => ({
                       ...prev,
                       descricao: e.target.value
                     }))} className="h-9" />
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs">Valor Mínimo</Label>
+                        <Label className="text-xs"><CompanyText text={"Valor Mínimo"} /></Label>
                         <Input type="number" placeholder="$ 0,00" value={filtrosExtrato.valorMinimo} onChange={e => setFiltrosExtrato(prev => ({
                       ...prev,
                       valorMinimo: e.target.value
@@ -2312,7 +2319,7 @@ export default function DFC() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label className="text-xs">Valor Máximo</Label>
+                        <Label className="text-xs"><CompanyText text={"Valor Máximo"} /></Label>
                         <Input type="number" placeholder="$ 0,00" value={filtrosExtrato.valorMaximo} onChange={e => setFiltrosExtrato(prev => ({
                       ...prev,
                       valorMaximo: e.target.value
@@ -2320,7 +2327,7 @@ export default function DFC() {
                       </div>
 
                       <div className="space-y-2 col-span-2">
-                        <Label className="text-xs">Fornecedor/Cliente</Label>
+                        <Label className="text-xs"><CompanyText text={"Fornecedor/Cliente"} /></Label>
                         <MultipleSelector
                           value={selectedFornecedores}
                           onChange={(options) => {
@@ -2331,10 +2338,11 @@ export default function DFC() {
                             }));
                           }}
                           options={fornecedoresClientesOptions}
-                          placeholder="Selecione fornecedores/clientes..."
+                          placeholder={companyUiText("Selecione fornecedores/clientes...")}
                           emptyIndicator={
                             <p className="text-center text-sm text-muted-foreground">
-                              Nenhum fornecedor/cliente encontrado.
+                              
+                              <CompanyText text={"Nenhum fornecedor/cliente encontrado."} />
                             </p>
                           }
                           className="min-h-9 !w-full"
@@ -2344,7 +2352,8 @@ export default function DFC() {
                        <div className="col-span-full flex gap-2">
                         <Button variant="outline" onClick={limparFiltros} className="flex-1">
                           <X className="h-4 w-4 mr-2" />
-                          Limpar Filtros
+                          
+                          <CompanyText text={"Limpar Filtros"} />
                         </Button>
                       </div>
                     </div>}
@@ -2441,10 +2450,11 @@ export default function DFC() {
                   doc.text('Saldo:', 14, y);
                   doc.text(formatCurrency(totalEntradas - totalSaidas), 140, y);
                   doc.save(`extrato-${format(new Date(), "dd-MM-yyyy")}.pdf`);
-                  toast.success("PDF exportado com sucesso!");
+                  toast.success(companyUiText("PDF exportado com sucesso!"));
                 }}>
                     <FileDown className="h-4 w-4 mr-2" />
-                    Exportar PDF
+                    
+                    <CompanyText text={"Exportar PDF"} />
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => {
                   // Helper para obter dados da coluna no Excel
@@ -2498,10 +2508,11 @@ export default function DFC() {
                     origin: -1
                   });
                   XLSX.writeFile(wb, `extrato-${format(new Date(), "dd-MM-yyyy")}.xlsx`);
-                  toast.success("Excel exportado com sucesso!");
+                  toast.success(companyUiText("Excel exportado com sucesso!"));
                 }}>
                     <FileDown className="h-4 w-4 mr-2" />
-                    Exportar Excel
+                    
+                    <CompanyText text={"Exportar Excel"} />
                   </Button>
                 </div>
 
@@ -2510,12 +2521,13 @@ export default function DFC() {
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium flex items-center gap-2">
                         <ArrowDownLeft className="h-4 w-4 text-green-600" />
-                        Total de Entradas
+                        
+                        <CompanyText text={"Total de Entradas"} />
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold text-green-600">{formatCurrency(totalEntradasFiltradas)}</div>
-                      <p className="text-xs text-muted-foreground mt-1">Recebimentos (filtrados)</p>
+                      <p className="text-xs text-muted-foreground mt-1"><CompanyText text={"Recebimentos (filtrados)"} /></p>
                     </CardContent>
                   </Card>
 
@@ -2523,12 +2535,13 @@ export default function DFC() {
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium flex items-center gap-2">
                         <ArrowUpRight className="h-4 w-4 text-destructive" />
-                        Total de Saídas
+                        
+                        <CompanyText text={"Total de Saídas"} />
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold text-destructive">{formatCurrency(totalSaidasFiltradas)}</div>
-                      <p className="text-xs text-muted-foreground mt-1">Pagamentos (filtrados)</p>
+                      <p className="text-xs text-muted-foreground mt-1"><CompanyText text={"Pagamentos (filtrados)"} /></p>
                     </CardContent>
                   </Card>
 
@@ -2536,7 +2549,8 @@ export default function DFC() {
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm font-medium flex items-center gap-2">
                         <DollarSign className="h-4 w-4" />
-                        Saldo do Dia
+                        
+                        <CompanyText text={"Saldo do Dia"} />
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
@@ -2544,7 +2558,7 @@ export default function DFC() {
                         {formatCurrency(saldoDiaFiltrado)}
                       </div>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {saldoDiaFiltrado >= 0 ? 'Resultado positivo' : 'Resultado negativo'}
+                        {saldoDiaFiltrado >= 0 ? companyUiText("Resultado positivo") : companyUiText("Resultado negativo")}
                       </p>
                     </CardContent>
                   </Card>
@@ -2554,16 +2568,16 @@ export default function DFC() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        {colunasVisiveis.tipo && <SortableTableHead column="tipo">Tipo</SortableTableHead>}
-                        {colunasVisiveis.descricao && <SortableTableHead column="descricao">Descrição</SortableTableHead>}
-                        {colunasVisiveis.categoria && <SortableTableHead column="categoria">Categoria</SortableTableHead>}
-                        {colunasVisiveis.conta && <SortableTableHead column="conta">Conta</SortableTableHead>}
-                        {colunasVisiveis.fornecedor && <SortableTableHead column="fornecedor">Fornecedor/Cliente</SortableTableHead>}
-                        {colunasVisiveis.valor && <SortableTableHead column="valor" className="text-right">Valor</SortableTableHead>}
-                        {colunasVisiveis.dataEsperada && <SortableTableHead column="dataEsperada">Data Esperada</SortableTableHead>}
-                        {colunasVisiveis.dataRealizada && <SortableTableHead column="dataRealizada">Data Realizada</SortableTableHead>}
+                        {colunasVisiveis.tipo && <SortableTableHead column="tipo"><CompanyText text={"Tipo"} /></SortableTableHead>}
+                        {colunasVisiveis.descricao && <SortableTableHead column="descricao"><CompanyText text={"Descrição"} /></SortableTableHead>}
+                        {colunasVisiveis.categoria && <SortableTableHead column="categoria"><CompanyText text={"Categoria"} /></SortableTableHead>}
+                        {colunasVisiveis.conta && <SortableTableHead column="conta"><CompanyText text={"Conta"} /></SortableTableHead>}
+                        {colunasVisiveis.fornecedor && <SortableTableHead column="fornecedor"><CompanyText text={"Fornecedor/Cliente"} /></SortableTableHead>}
+                        {colunasVisiveis.valor && <SortableTableHead column="valor" className="text-right"><CompanyText text={"Valor"} /></SortableTableHead>}
+                        {colunasVisiveis.dataEsperada && <SortableTableHead column="dataEsperada"><CompanyText text={"Data Esperada"} /></SortableTableHead>}
+                        {colunasVisiveis.dataRealizada && <SortableTableHead column="dataRealizada"><CompanyText text={"Data Realizada"} /></SortableTableHead>}
                         {colunasVisiveis.status && <SortableTableHead column="status">Status</SortableTableHead>}
-                        <TableHead className="text-center">Ações</TableHead>
+                        <TableHead className="text-center"><CompanyText text={"Ações"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -2581,9 +2595,9 @@ export default function DFC() {
                                       <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                      <SelectItem value="entrada">Entrada</SelectItem>
-                                      <SelectItem value="saida">Saída</SelectItem>
-                                      <SelectItem value="transferencia">Transferência</SelectItem>
+                                      <SelectItem value="entrada"><CompanyText text={"Entrada"} /></SelectItem>
+                                      <SelectItem value="saida"><CompanyText text={"Saída"} /></SelectItem>
+                                      <SelectItem value="transferencia"><CompanyText text={"Transferência"} /></SelectItem>
                                     </SelectContent>
                                   </Select> : <Badge className="gap-1" style={{
                             backgroundColor: item.tipo === 'transferencia' ? 'hsl(217 91% 60%)' : item.tipo === 'entrada' ? 'hsl(142 76% 36%)' : 'hsl(0 84% 60%)',
@@ -2591,7 +2605,7 @@ export default function DFC() {
                             borderColor: item.tipo === 'transferencia' ? 'hsl(217 91% 60%)' : item.tipo === 'entrada' ? 'hsl(142 76% 36%)' : 'hsl(0 84% 60%)'
                           }}>
                                   {item.tipo === 'transferencia' ? <ArrowRightLeft className="h-3 w-3" /> : item.tipo === 'entrada' ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
-                                  {item.tipo === 'transferencia' ? 'Transferência' : item.tipo === 'entrada' ? 'Entrada' : 'Saída'}
+                                  {item.tipo === 'transferencia' ? companyUiText("Transferência") : item.tipo === 'entrada' ? companyUiText("Entrada") : companyUiText("Saída")}
                                 </Badge>}
                               </TableCell>}
                             {colunasVisiveis.descricao && <TableCell>
@@ -2656,7 +2670,7 @@ export default function DFC() {
                                     <PopoverTrigger asChild>
                                       <Button variant="outline" className="w-full justify-start text-left font-normal">
                                         <CalendarIcon className="mr-2 h-4 w-4" />
-                                        {lancamentoEditado?.dataEsperada ? format(lancamentoEditado.dataEsperada, "dd/MM/yyyy") : "Selecionar"}
+                                        {lancamentoEditado?.dataEsperada ? format(lancamentoEditado.dataEsperada, "dd/MM/yyyy") : companyUiText("Selecionar")}
                                       </Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-auto p-0">
@@ -2693,23 +2707,25 @@ export default function DFC() {
                                       <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                      <SelectItem value="pago">Pago</SelectItem>
-                                      <SelectItem value="nao_pago">Não Pago</SelectItem>
+                                      <SelectItem value="pago"><CompanyText text={"Pago"} /></SelectItem>
+                                      <SelectItem value="nao_pago"><CompanyText text={"Não Pago"} /></SelectItem>
                                     </SelectContent>
                                   </Select> : <Badge variant={status === 'pago' ? 'default' : status === 'atrasado' ? 'destructive' : 'outline'}>
-                                    {status === 'pago' ? 'Pago' : status === 'atrasado' ? 'Atrasado' : 'No Prazo'}
+                                    {status === 'pago' ? companyUiText("Pago") : status === 'atrasado' ? companyUiText("Atrasado") : companyUiText("No Prazo")}
                                   </Badge>}
                               </TableCell>}
                             <TableCell className="text-center">
                               {editandoLancamento === item.id ? <div className="flex items-center justify-center gap-2">
                                   <Button size="sm" variant="default" onClick={() => setConfirmarEdicaoDialog(true)}>
-                                    Salvar
+                                    
+                                    <CompanyText text={"Salvar"} />
                                   </Button>
                                   <Button size="sm" variant="outline" onClick={() => {
                               setEditandoLancamento(null);
                               setLancamentoEditado(null);
                             }}>
-                                    Cancelar
+                                    
+                                    <CompanyText text={"Cancelar"} />
                                   </Button>
                                 </div> : <Popover>
                                   <PopoverTrigger asChild>
@@ -2724,20 +2740,22 @@ export default function DFC() {
                                     pago: true,
                                     dataRealizada: new Date()
                                   });
-                                  toast.success("Lançamento marcado como pago!");
+                                  toast.success(companyUiText("Lançamento marcado como pago!"));
                                 }}>
                                         <Check className="h-4 w-4 mr-2" />
-                                        Marcar como Pago
+                                        
+                                        <CompanyText text={"Marcar como Pago"} />
                                       </Button>
                                       <Button size="sm" variant="ghost" className="justify-start text-red-600 hover:text-red-700 hover:bg-red-50" onClick={async () => {
                                   await atualizarLancamento(item.id, {
                                     pago: false,
                                     dataRealizada: null
                                   });
-                                  toast.success("Lançamento marcado como não pago!");
+                                  toast.success(companyUiText("Lançamento marcado como não pago!"));
                                 }}>
                                         <X className="h-4 w-4 mr-2" />
-                                        Marcar como Não Pago
+                                        
+                                        <CompanyText text={"Marcar como Não Pago"} />
                                       </Button>
                                       <Button size="sm" variant="ghost" className="justify-start text-blue-600 hover:text-blue-700 hover:bg-blue-50" onClick={() => {
                                   setEditandoLancamento(item.id);
@@ -2754,7 +2772,8 @@ export default function DFC() {
                                   });
                                 }}>
                                         <Pencil className="h-4 w-4 mr-2" />
-                                        Editar
+                                        
+                                        <CompanyText text={"Editar"} />
                                       </Button>
                                       <Button size="sm" variant="ghost" className="justify-start text-destructive hover:bg-destructive/10" onClick={() => {
                                   setConfirmarExclusaoDialog({
@@ -2763,7 +2782,8 @@ export default function DFC() {
                                   });
                                 }}>
                                         <Trash2 className="h-4 w-4 mr-2" />
-                                        Excluir
+                                        
+                                        <CompanyText text={"Excluir"} />
                                       </Button>
                                     </div>
                                   </PopoverContent>
@@ -2790,28 +2810,29 @@ export default function DFC() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {lancamentoAtual?.tipo === 'entrada' ? 'Confirmar Recebimento' : 'Confirmar Pagamento'}
+              {lancamentoAtual?.tipo === 'entrada' ? companyUiText("Confirmar Recebimento") : companyUiText("Confirmar Pagamento")}
             </DialogTitle>
             <DialogDescription>
-              Confirme a data em que o valor foi {lancamentoAtual?.tipo === 'entrada' ? 'recebido' : 'pago'}
+              
+              <CompanyText text={"Confirme a data em que o valor foi"} /> {lancamentoAtual?.tipo === 'entrada' ? companyUiText("recebido") : companyUiText("pago")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label>Descrição</Label>
+              <Label><CompanyText text={"Descrição"} /></Label>
               <p className="text-sm text-muted-foreground">{lancamentoAtual?.descricao}</p>
             </div>
             <div className="space-y-2">
-              <Label>Valor</Label>
+              <Label><CompanyText text={"Valor"} /></Label>
               <p className="text-sm font-medium">{lancamentoAtual && formatCurrency(lancamentoAtual.valor)}</p>
             </div>
             <div className="space-y-2">
-              <Label>Data de {lancamentoAtual?.tipo === 'entrada' ? 'Recebimento' : 'Pagamento'}</Label>
+              <Label><CompanyText text={"Data de"} /> {lancamentoAtual?.tipo === 'entrada' ? companyUiText("Recebimento") : companyUiText("Pagamento")}</Label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button variant="outline" className={cn("w-full justify-start text-left font-normal")}>
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {dataRecebimento ? format(dataRecebimento, "dd/MM/yyyy") : "Selecionar data"}
+                    {dataRecebimento ? format(dataRecebimento, "dd/MM/yyyy") : companyUiText("Selecionar data")}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="start">
@@ -2826,10 +2847,12 @@ export default function DFC() {
             lancamentoId: '',
             tipo: 'confirmar'
           })}>
-              Cancelar
+              
+              <CompanyText text={"Cancelar"} />
             </Button>
             <Button onClick={() => handleConfirmarRecebimento(confirmarPagamentoDialog.lancamentoId, dataRecebimento)}>
-              Confirmar
+              
+              <CompanyText text={"Confirmar"} />
             </Button>
           </div>
         </DialogContent>
@@ -2843,16 +2866,17 @@ export default function DFC() {
     })}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Pagamento Não Efetuado?</AlertDialogTitle>
+            <AlertDialogTitle><CompanyText text={"Confirmar Pagamento Não Efetuado?"} /></AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação marcará o lançamento "{lancamentoAtual?.descricao}" como não pago e removerá a data de realização.
-              O status será recalculado com base na data esperada.
+              
+              <CompanyText text={"Esta ação marcará o lançamento \""} />{lancamentoAtual?.descricao}<CompanyText text={"\" como não pago e removerá a data de realização. O status será recalculado com base na data esperada."} />
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Não</AlertDialogCancel>
+            <AlertDialogCancel><CompanyText text={"Não"} /></AlertDialogCancel>
             <AlertDialogAction onClick={() => handleCancelarPagamento(confirmarPagamentoDialog.lancamentoId)}>
-              Sim
+              
+              <CompanyText text={"Sim"} />
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -2862,17 +2886,18 @@ export default function DFC() {
       <AlertDialog open={confirmarEdicaoDialog} onOpenChange={setConfirmarEdicaoDialog}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Edição do Lançamento?</AlertDialogTitle>
+            <AlertDialogTitle><CompanyText text={"Confirmar Edição do Lançamento?"} /></AlertDialogTitle>
             <AlertDialogDescription className="space-y-2">
-              <p>Você está prestes a editar este lançamento.</p>
+              <p><CompanyText text={"Você está prestes a editar este lançamento."} /></p>
               <p className="font-semibold text-amber-600">
-                ⚠️ ATENÇÃO: Alterar a data realizada pode interferir no cálculo do DRE (Demonstrativo de Resultado do Exercício).
+                
+                <CompanyText text={"⚠️ ATENÇÃO: Alterar a data realizada pode interferir no cálculo do DRE (Demonstrativo de Resultado do Exercício)."} />
               </p>
-              <p>Deseja continuar com a edição?</p>
+              <p><CompanyText text={"Deseja continuar com a edição?"} /></p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel><CompanyText text={"Cancelar"} /></AlertDialogCancel>
             <AlertDialogAction onClick={async () => {
             if (editandoLancamento && lancamentoEditado) {
               await atualizarLancamento(editandoLancamento, {
@@ -2886,13 +2911,14 @@ export default function DFC() {
                 pago: lancamentoEditado.pago,
                 fornecedorCliente: lancamentoEditado.fornecedorCliente
               });
-              toast.success("Lançamento atualizado com sucesso!");
+              toast.success(companyUiText("Lançamento atualizado com sucesso!"));
               setEditandoLancamento(null);
               setLancamentoEditado(null);
               setConfirmarEdicaoDialog(false);
             }
           }}>
-              Confirmar Edição
+              
+              <CompanyText text={"Confirmar Edição"} />
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -2905,7 +2931,7 @@ export default function DFC() {
     })}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmar Exclusão do Lançamento?</AlertDialogTitle>
+            <AlertDialogTitle><CompanyText text={"Confirmar Exclusão do Lançamento?"} /></AlertDialogTitle>
             <AlertDialogDescription className="space-y-2">
               {(() => {
               const lancamento = lancamentos.find(l => l.id === confirmarExclusaoDialog.lancamentoId);
@@ -2923,31 +2949,34 @@ export default function DFC() {
               const ehRecorrencia = lancamento && (lancamento.formaPagamento === 'recorrente' || lancamento.formaPagamento === 'parcelado' || !!lancamento.lancamentoPaiId || lancamentos.some(l => l.lancamentoPaiId === lancamento.id) || !!lancamento.frequenciaRepeticao || lancamento.mesesRecorrencia && lancamento.mesesRecorrencia > 0 || lancamento.numeroParcelas && lancamento.numeroParcelas > 1);
               if (ehRecorrencia) {
                 return <>
-                      <p>Este lançamento faz parte de uma série de recorrência.</p>
+                      <p><CompanyText text={"Este lançamento faz parte de uma série de recorrência."} /></p>
                       <p className="font-semibold text-primary">
-                        💡 Escolha uma das opções abaixo:
+                        
+                        <CompanyText text={"💡 Escolha uma das opções abaixo:"} />
                       </p>
                       <ul className="list-disc list-inside space-y-1 text-sm">
-                        <li><strong>Deletar apenas este:</strong> Remove apenas o lançamento selecionado</li>
-                        <li><strong>Deletar toda a série:</strong> Remove todos os lançamentos desta recorrência</li>
+                        <li><strong><CompanyText text={"Deletar apenas este:"} /></strong>  <CompanyText text={"Remove apenas o lançamento selecionado"} /></li>
+                        <li><strong><CompanyText text={"Deletar toda a série:"} /></strong>  <CompanyText text={"Remove todos os lançamentos desta recorrência"} /></li>
                       </ul>
                       <p className="font-semibold text-destructive">
-                        ⚠️ ATENÇÃO: A exclusão afetará os cálculos do DRE e DFC.
+                        
+                        <CompanyText text={"⚠️ ATENÇÃO: A exclusão afetará os cálculos do DRE e DFC."} />
                       </p>
                     </>;
               }
               return <>
-                    <p>Você está prestes a excluir este lançamento permanentemente.</p>
+                    <p><CompanyText text={"Você está prestes a excluir este lançamento permanentemente."} /></p>
                     <p className="font-semibold text-destructive">
-                      ⚠️ ATENÇÃO: Ao excluir este lançamento, ele também será removido do DRE (Demonstrativo de Resultado do Exercício) e DFC (Demonstração do Fluxo de Caixa).
+                      
+                      <CompanyText text={"⚠️ ATENÇÃO: Ao excluir este lançamento, ele também será removido do DRE (Demonstrativo de Resultado do Exercício) e DFC (Demonstração do Fluxo de Caixa)."} />
                     </p>
-                    <p>Esta ação não pode ser desfeita. Deseja continuar?</p>
+                    <p><CompanyText text={"Esta ação não pode ser desfeita. Deseja continuar?"} /></p>
                   </>;
             })()}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel><CompanyText text={"Cancelar"} /></AlertDialogCancel>
             {(() => {
             const lancamento = lancamentos.find(l => l.id === confirmarExclusaoDialog.lancamentoId);
             const ehRecorrencia = lancamento && (lancamento.formaPagamento === 'recorrente' || lancamento.formaPagamento === 'parcelado' || !!lancamento.lancamentoPaiId || lancamentos.some(l => l.lancamentoPaiId === lancamento.id) || !!lancamento.frequenciaRepeticao || lancamento.mesesRecorrencia && lancamento.mesesRecorrencia > 0 || lancamento.numeroParcelas && lancamento.numeroParcelas > 1);
@@ -2956,14 +2985,15 @@ export default function DFC() {
                     <AlertDialogAction className="bg-orange-600 hover:bg-orange-700" onClick={async () => {
                   if (confirmarExclusaoDialog.lancamentoId) {
                     await deletarLancamento(confirmarExclusaoDialog.lancamentoId);
-                    toast.success("Lançamento excluído com sucesso!");
+                    toast.success(companyUiText("Lançamento excluído com sucesso!"));
                     setConfirmarExclusaoDialog({
                       open: false,
                       lancamentoId: ''
                     });
                   }
                 }}>
-                      Deletar Apenas Este
+                      
+                      <CompanyText text={"Deletar Apenas Este"} />
                     </AlertDialogAction>
                     <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={async () => {
                   if (confirmarExclusaoDialog.lancamentoId) {
@@ -2974,21 +3004,23 @@ export default function DFC() {
                     });
                   }
                 }}>
-                      Deletar Toda a Série
+                      
+                      <CompanyText text={"Deletar Toda a Série"} />
                     </AlertDialogAction>
                   </>;
             }
             return <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={async () => {
               if (confirmarExclusaoDialog.lancamentoId) {
                 await deletarLancamento(confirmarExclusaoDialog.lancamentoId);
-                toast.success("Lançamento excluído com sucesso!");
+                toast.success(companyUiText("Lançamento excluído com sucesso!"));
                 setConfirmarExclusaoDialog({
                   open: false,
                   lancamentoId: ''
                 });
               }
             }}>
-                  Excluir Permanentemente
+                  
+                  <CompanyText text={"Excluir Permanentemente"} />
                 </AlertDialogAction>;
           })()}
           </AlertDialogFooter>

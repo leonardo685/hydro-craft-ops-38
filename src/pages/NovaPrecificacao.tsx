@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -54,7 +55,7 @@ export default function NovaPrecificacao() {
       .order("updated_at", { ascending: false });
     if (error) {
       console.error("Erro ao carregar precificações:", error);
-      toast.error("Erro ao carregar precificações");
+      toast.error(companyUiText("Erro ao carregar precificações"));
     }
     setLista((data as Precificacao[]) || []);
     setCarregando(false);
@@ -108,7 +109,7 @@ export default function NovaPrecificacao() {
 
   const iniciar = () => {
     if (!clienteNome.trim() || !produto.trim()) {
-      toast.error("Informe o cliente e o produto");
+      toast.error(companyUiText("Informe o cliente e o produto"));
       return;
     }
     setAberto(true);
@@ -118,10 +119,10 @@ export default function NovaPrecificacao() {
     const { error } = await supabase.from("precificacoes").delete().eq("id", p.id);
     if (error) {
       console.error("Erro ao excluir precificação:", error);
-      toast.error("Erro ao excluir precificação");
+      toast.error(companyUiText("Erro ao excluir precificação"));
       return;
     }
-    toast.success("Precificação excluída");
+    toast.success(companyUiText("Precificação excluída"));
     carregarLista();
   };
 
@@ -134,7 +135,7 @@ export default function NovaPrecificacao() {
     <AppLayout>
       <div className="max-w-2xl mx-auto space-y-6">
         <Button variant="ghost" onClick={() => (modo === "form" ? voltarParaLista() : navigate("/orcamentos"))}>
-          <ArrowLeft className="h-4 w-4 mr-2" /> Voltar
+          <ArrowLeft className="h-4 w-4 mr-2" />  <CompanyText text={"Voltar"} />
         </Button>
 
         {modo === "lista" ? (
@@ -143,21 +144,22 @@ export default function NovaPrecificacao() {
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <Calculator className="h-5 w-5 text-primary" /> Precificações
+                    <Calculator className="h-5 w-5 text-primary" />  <CompanyText text={"Precificações"} />
                   </CardTitle>
-                  <CardDescription>Estimativas de preço salvas, sem criar orçamento.</CardDescription>
+                  <CardDescription><CompanyText text={"Estimativas de preço salvas, sem criar orçamento."} /></CardDescription>
                 </div>
                 <Button onClick={() => abrirForm(null)}>
-                  <Plus className="h-4 w-4 mr-2" /> Nova precificação
+                  <Plus className="h-4 w-4 mr-2" />  <CompanyText text={"Nova precificação"} />
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
               {carregando ? (
-                <p className="text-sm text-muted-foreground text-center py-8">Carregando...</p>
+                <p className="text-sm text-muted-foreground text-center py-8"><CompanyText text={"Carregando..."} /></p>
               ) : lista.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-8">
-                  Nenhuma precificação salva ainda. Clique em "Nova precificação" para começar.
+                  
+                  <CompanyText text={"Nenhuma precificação salva ainda. Clique em \"Nova precificação\" para começar."} />
                 </p>
               ) : (
                 <div className="space-y-2">
@@ -171,13 +173,15 @@ export default function NovaPrecificacao() {
                         <p className="font-medium truncate">{p.cliente_nome}</p>
                         {p.produto && <p className="text-sm text-muted-foreground truncate">{p.produto}</p>}
                         <p className="text-xs text-muted-foreground mt-1">
-                          Atualizada em {new Date(p.updated_at).toLocaleString("pt-BR")}
+                          
+                          <CompanyText text={"Atualizada em"} /> {new Date(p.updated_at).toLocaleString("pt-BR")}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
                         <p className="font-bold">{formatarMoeda(p.preco_desejado || 0)}</p>
                         <p className="text-xs text-muted-foreground">
-                          Margem {formatarPercentual(p.percentual_margem || 0)}
+                          
+                          <CompanyText text={"Margem"} /> {formatarPercentual(p.percentual_margem || 0)}
                         </p>
                       </div>
                       <Button
@@ -202,21 +206,22 @@ export default function NovaPrecificacao() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calculator className="h-5 w-5 text-primary" />
-                {selecionada ? "Editar precificação" : "Nova precificação"}
+                {selecionada ? companyUiText("Editar precificação") : companyUiText("Nova precificação")}
               </CardTitle>
               <CardDescription>
-                Estimativa de preço sem criar orçamento. Salve na tela de precificação para guardar na lista.
+                
+                <CompanyText text={"Estimativa de preço sem criar orçamento. Salve na tela de precificação para guardar na lista."} />
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="cliente">Cliente</Label>
+                <Label htmlFor="cliente"><CompanyText text={"Cliente"} /></Label>
                 <Input
                   id="cliente"
                   list="lista-clientes"
                   value={clienteNome}
                   onChange={(e) => setClienteNome(e.target.value)}
-                  placeholder="Selecione ou digite o cliente"
+                  placeholder={companyUiText("Selecione ou digite o cliente")}
                 />
                 <datalist id="lista-clientes">
                   {clientes.map((c) => (
@@ -225,15 +230,15 @@ export default function NovaPrecificacao() {
                 </datalist>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="produto">Produto / Equipamento</Label>
+                <Label htmlFor="produto"><CompanyText text={"Produto / Equipamento"} /></Label>
                 <Input id="produto" value={produto} onChange={(e) => setProduto(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="descricao">Descrição</Label>
+                <Label htmlFor="descricao"><CompanyText text={"Descrição"} /></Label>
                 <Textarea id="descricao" rows={4} value={descricao} onChange={(e) => setDescricao(e.target.value)} />
               </div>
               <Button className="w-full" onClick={iniciar}>
-                <Calculator className="h-4 w-4 mr-2" /> Fazer precificação
+                <Calculator className="h-4 w-4 mr-2" />  <CompanyText text={"Fazer precificação"} />
               </Button>
             </CardContent>
           </Card>

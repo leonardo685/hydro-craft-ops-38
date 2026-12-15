@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { FollowUpActivationDialog } from "@/components/followup/FollowUpActivationDialog";
 import { supportsFollowUp } from "@/lib/company-features";
 import { useEmpresa as useEmpresaFU } from "@/contexts/EmpresaContext";
@@ -235,12 +236,14 @@ export default function NovoRecebimento() {
             className="flex items-center gap-2"
           >
             <ArrowLeft className="h-4 w-4" />
-            Voltar
+            
+            <CompanyText text={"Voltar"} />
           </Button>
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Novo Recebimento</h2>
+            <h2 className="text-2xl font-bold text-foreground"><CompanyText text={"Novo Recebimento"} /></h2>
             <p className="text-muted-foreground">
-              Cadastro de novo equipamento
+              
+              <CompanyText text={"Cadastro de novo equipamento"} />
             </p>
           </div>
         </div>
@@ -251,7 +254,7 @@ export default function NovoRecebimento() {
             <CardContent className="p-6 space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="numeroOrdem">Nº da Ordem*</Label>
+                  <Label htmlFor="numeroOrdem"><CompanyText text={"Nº da Ordem*"} /></Label>
                   <Input 
                     id="numeroOrdem"
                     value={numeroOrdem}
@@ -259,7 +262,7 @@ export default function NovoRecebimento() {
                     className="bg-muted text-muted-foreground cursor-not-allowed"
                     placeholder="Ex: 0065/25"
                   />
-                  <p className="text-xs text-muted-foreground">Número gerado automaticamente</p>
+                  <p className="text-xs text-muted-foreground"><CompanyText text={"Número gerado automaticamente"} /></p>
                 </div>
 
                 <div className="flex items-center space-x-2 pt-6">
@@ -268,16 +271,16 @@ export default function NovoRecebimento() {
                     checked={formData.urgencia}
                     onCheckedChange={(checked) => setFormData({...formData, urgencia: checked as boolean})}
                   />
-                  <Label htmlFor="urgencia">Urgência</Label>
+                  <Label htmlFor="urgencia"><CompanyText text={"Urgência"} /></Label>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="cliente">Cliente*</Label>
+                  <Label htmlFor="cliente"><CompanyText text={"Cliente*"} /></Label>
                   <Select value={formData.cliente} onValueChange={(value) => setFormData({...formData, cliente: value})}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder={companyUiText("Selecione...")} />
                     </SelectTrigger>
                     <SelectContent>
                       {clientes.map(cliente => (
@@ -295,7 +298,8 @@ export default function NovoRecebimento() {
                     onClick={() => navigate("/cadastros")}
                   >
                     <UserPlus className="h-4 w-4 mr-2" />
-                    Cadastrar Cliente
+                    
+                    <CompanyText text={"Cadastrar Cliente"} />
                   </Button>
                 </div>
 
@@ -309,7 +313,7 @@ export default function NovoRecebimento() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="solicitante">Solicitante</Label>
+                  <Label htmlFor="solicitante"><CompanyText text={"Solicitante"} /></Label>
                   <Input 
                     id="solicitante"
                     value={formData.solicitante}
@@ -320,7 +324,7 @@ export default function NovoRecebimento() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="dataAbertura">Data de Abertura*</Label>
+                  <Label htmlFor="dataAbertura"><CompanyText text={"Data de Abertura*"} /></Label>
                   <Input 
                     id="dataAbertura"
                     type="date"
@@ -330,7 +334,7 @@ export default function NovoRecebimento() {
                 </div>
 
                 {fiscalBilling && <div className="space-y-2">
-                  <Label htmlFor="numeroNota">Nº da Nota*</Label>
+                  <Label htmlFor="numeroNota"><CompanyText text={"Nº da Nota*"} /></Label>
                   <Input 
                     id="numeroNota"
                     value={formData.numeroNota}
@@ -349,7 +353,7 @@ export default function NovoRecebimento() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="numeroSerie">Nº de Série*</Label>
+                <Label htmlFor="numeroSerie"><CompanyText text={"Nº de Série*"} /></Label>
                 <Input 
                   id="numeroSerie"
                   value={formData.numeroSerie}
@@ -358,7 +362,7 @@ export default function NovoRecebimento() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="ordemAnterior">OS Anterior (Rastreabilidade)</Label>
+                <Label htmlFor="ordemAnterior"><CompanyText text={"OS Anterior (Rastreabilidade)"} /></Label>
                 <div className="relative">
                   <Input 
                     id="ordemAnterior"
@@ -388,25 +392,28 @@ export default function NovoRecebimento() {
                 {osAnteriorStatus === 'valida' && (
                   <p className="text-xs text-green-600 flex items-center gap-1">
                     <CheckCircle2 className="h-3 w-3" />
-                    OS encontrada no sistema
+                    
+                    <CompanyText text={"OS encontrada no sistema"} />
                   </p>
                 )}
                 {osAnteriorStatus === 'invalida' && (
                   <p className="text-xs text-destructive flex items-center gap-1">
                     <AlertCircle className="h-3 w-3" />
-                    OS não encontrada no sistema. Verifique o número informado.
+                    
+                    <CompanyText text={"OS não encontrada no sistema. Verifique o número informado."} />
                   </p>
                 )}
                 {osAnteriorStatus === 'idle' && (
                   <p className="text-xs text-muted-foreground">
-                    Informe o número da OS anterior para rastrear o histórico de manutenções
+                    
+                    <CompanyText text={"Informe o número da OS anterior para rastrear o histórico de manutenções"} />
                   </p>
                 )}
               </div>
 
               {/* Seção Manutenção */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold">Manutenção</h3>
+                <h3 className="text-lg font-semibold"><CompanyText text={"Manutenção"} /></h3>
                 <div className="flex gap-6">
                   <div className="flex items-center space-x-2">
                     <Checkbox 
@@ -414,7 +421,7 @@ export default function NovoRecebimento() {
                       checked={formData.manutencaoCorretiva}
                       onCheckedChange={(checked) => setFormData({...formData, manutencaoCorretiva: checked as boolean})}
                     />
-                    <Label htmlFor="corretiva">Corretiva</Label>
+                    <Label htmlFor="corretiva"><CompanyText text={"Corretiva"} /></Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <Checkbox 
@@ -422,7 +429,7 @@ export default function NovoRecebimento() {
                       checked={formData.manutencaoPreventiva}
                       onCheckedChange={(checked) => setFormData({...formData, manutencaoPreventiva: checked as boolean})}
                     />
-                    <Label htmlFor="preventiva">Preventiva</Label>
+                    <Label htmlFor="preventiva"><CompanyText text={"Preventiva"} /></Label>
                   </div>
                 </div>
               </div>
@@ -432,20 +439,20 @@ export default function NovoRecebimento() {
           {/* Dados Técnicos */}
           <Card>
             <CardContent className="p-6 space-y-6">
-              <h3 className="text-lg font-semibold">Dados Técnicos</h3>
+              <h3 className="text-lg font-semibold"><CompanyText text={"Dados Técnicos"} /></h3>
               
               <div className="space-y-2">
-                <Label htmlFor="categoriaEquipamento">Categoria do Equipamento*</Label>
+                <Label htmlFor="categoriaEquipamento"><CompanyText text={"Categoria do Equipamento*"} /></Label>
                 <Select 
                   value={formData.categoriaEquipamento} 
                   onValueChange={(value) => setFormData({...formData, categoriaEquipamento: value})}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecione..." />
+                    <SelectValue placeholder={companyUiText("Selecione...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="cilindro">Cilindro</SelectItem>
-                    <SelectItem value="outros">Outros</SelectItem>
+                    <SelectItem value="cilindro"><CompanyText text={"Cilindro"} /></SelectItem>
+                    <SelectItem value="outros"><CompanyText text={"Outros"} /></SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -453,19 +460,19 @@ export default function NovoRecebimento() {
               {formData.categoriaEquipamento === 'cilindro' && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="tipoEquipamento">Descrição do Equipamento*</Label>
+                    <Label htmlFor="tipoEquipamento"><CompanyText text={"Descrição do Equipamento*"} /></Label>
                     <Input 
                       id="tipoEquipamento"
                       value={formData.tipoEquipamento}
                       onChange={(e) => setFormData({...formData, tipoEquipamento: e.target.value})}
-                      placeholder="Ex: Cilindro Hidráulico do Laminador, Cilindro de Bris, etc."
+                      placeholder={companyUiText("Ex: Cilindro Hidráulico do Laminador, Cilindro de Bris, etc.")}
                       required
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="camisa">Camisa</Label>
+                      <Label htmlFor="camisa"><CompanyText text={"Camisa"} /></Label>
                       <Input 
                         id="camisa"
                         value={formData.camisa}
@@ -474,7 +481,7 @@ export default function NovoRecebimento() {
                     </div>
                     
                     <div className="space-y-2">
-                      <Label htmlFor="hasteComprimento">Haste - Comprimento</Label>
+                      <Label htmlFor="hasteComprimento"><CompanyText text={"Haste - Comprimento"} /></Label>
                       <Input 
                         id="hasteComprimento"
                         value={formData.hasteComprimento}
@@ -485,7 +492,7 @@ export default function NovoRecebimento() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="curso">Curso</Label>
+                      <Label htmlFor="curso"><CompanyText text={"Curso"} /></Label>
                       <Input 
                         id="curso"
                         value={formData.curso}
@@ -494,19 +501,19 @@ export default function NovoRecebimento() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="pressaoTrabalho">Pressão de Trabalho</Label>
+                      <Label htmlFor="pressaoTrabalho"><CompanyText text={"Pressão de Trabalho"} /></Label>
                       <Input 
                         id="pressaoTrabalho"
                         value={formData.pressaoTrabalho}
                         onChange={(e) => setFormData({...formData, pressaoTrabalho: e.target.value})}
-                        placeholder="Ex: 200 bar"
+                        placeholder={companyUiText("Ex: 200 bar")}
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="conexaoA">Conexão A</Label>
+                      <Label htmlFor="conexaoA"><CompanyText text={"Conexão A"} /></Label>
                       <Input 
                         id="conexaoA"
                         value={formData.conexaoA}
@@ -515,7 +522,7 @@ export default function NovoRecebimento() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="conexaoB">Conexão B</Label>
+                      <Label htmlFor="conexaoB"><CompanyText text={"Conexão B"} /></Label>
                       <Input 
                         id="conexaoB"
                         value={formData.conexaoB}
@@ -529,51 +536,51 @@ export default function NovoRecebimento() {
               {formData.categoriaEquipamento === 'outros' && (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="tipoEquipamento">Tipo de Equipamento*</Label>
+                    <Label htmlFor="tipoEquipamento"><CompanyText text={"Tipo de Equipamento*"} /></Label>
                     <Input 
                       id="tipoEquipamento"
                       value={formData.tipoEquipamento}
                       onChange={(e) => setFormData({...formData, tipoEquipamento: e.target.value})}
-                      placeholder="Ex: Bomba hidráulica, Motor, etc."
+                      placeholder={companyUiText("Ex: Bomba hidráulica, Motor, etc.")}
                       required
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="pressaoTrabalho">Pressão de Trabalho</Label>
+                    <Label htmlFor="pressaoTrabalho"><CompanyText text={"Pressão de Trabalho"} /></Label>
                     <Input 
                       id="pressaoTrabalho"
                       value={formData.pressaoTrabalho}
                       onChange={(e) => setFormData({...formData, pressaoTrabalho: e.target.value})}
-                      placeholder="Ex: 150 bar"
+                      placeholder={companyUiText("Ex: 150 bar")}
                     />
                   </div>
                 </>
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="ambienteTrabalho">Ambiente de Trabalho*</Label>
+                <Label htmlFor="ambienteTrabalho"><CompanyText text={"Ambiente de Trabalho*"} /></Label>
                 <Select 
                   value={formData.ambienteTrabalho} 
                   onValueChange={(value) => setFormData({...formData, ambienteTrabalho: value})}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecione..." />
+                    <SelectValue placeholder={companyUiText("Selecione...")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="comum">Comum</SelectItem>
-                    <SelectItem value="quente">Quente</SelectItem>
+                    <SelectItem value="comum"><CompanyText text={"Comum"} /></SelectItem>
+                    <SelectItem value="quente"><CompanyText text={"Quente"} /></SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="observacoesEntrada">Acompanhando o Equipamento</Label>
+                <Label htmlFor="observacoesEntrada"><CompanyText text={"Acompanhando o Equipamento"} /></Label>
                 <Textarea 
                   id="observacoesEntrada"
                   value={formData.observacoesEntrada}
                   onChange={(e) => setFormData({...formData, observacoesEntrada: e.target.value})}
-                  placeholder="Informações adicionais sobre o equipamento..."
+                  placeholder={companyUiText("Informações adicionais sobre o equipamento...")}
                   rows={3}
                 />
               </div>
@@ -583,7 +590,7 @@ export default function NovoRecebimento() {
           {/* Chegada Equipamento */}
           <Card>
             <CardContent className="p-6 space-y-6">
-              <h3 className="text-lg font-semibold">Chegada Equipamento</h3>
+              <h3 className="text-lg font-semibold"><CompanyText text={"Chegada Equipamento"} /></h3>
               
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[0, 1, 2, 3].map((index) => (
@@ -597,7 +604,7 @@ export default function NovoRecebimento() {
                           <div className="relative w-full h-full">
                             <img
                               src={URL.createObjectURL(formData.fotos[index]!)}
-                              alt={`Foto ${index + 1}`}
+                              alt={companyUiFormat("Foto {{0}}", [index + 1])}
                               className="w-full h-full object-cover rounded"
                             />
                             <Button
@@ -616,7 +623,7 @@ export default function NovoRecebimento() {
                         ) : (
                           <div className="text-center">
                             <Camera className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
-                            <p className="text-sm text-muted-foreground">Adicionar Foto</p>
+                            <p className="text-sm text-muted-foreground"><CompanyText text={"Adicionar Foto"} /></p>
                           </div>
                         )}
                       </CardContent>
@@ -635,10 +642,12 @@ export default function NovoRecebimento() {
               variant="outline" 
               onClick={() => navigate("/recebimentos")}
             >
-              Cancelar
+              
+              <CompanyText text={"Cancelar"} />
             </Button>
             <Button type="submit">
-              Salvar Recebimento
+              
+              <CompanyText text={"Salvar Recebimento"} />
             </Button>
           </div>
         </form>

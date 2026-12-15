@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -332,19 +333,19 @@ export default function Configuracoes() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Building2 className="h-5 w-5" />
-                  {en ? 'Company Information' : 'Informações da Empresa'}
+                  {en ? 'Company Information' : companyUiText("Informações da Empresa")}
                 </CardTitle>
                 <CardDescription>
                   {canEdit
-                    ? (en ? "Manage your company information" : "Gerencie as informações da sua empresa")
-                    : (en ? "View company information" : "Visualize as informações da empresa")}
+                    ? (en ? "Manage your company information" : companyUiText("Gerencie as informações da sua empresa"))
+                    : (en ? "View company information" : companyUiText("Visualize as informações da empresa"))}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Tipo de Identificação */}
                 {canEdit && (
                   <div className="space-y-2">
-                    <Label>{en ? 'Country / Identification Type' : 'País / Tipo de Identificação'}</Label>
+                    <Label>{en ? 'Country / Identification Type' : companyUiText("País / Tipo de Identificação")}</Label>
                     <RadioGroup
                       value={tipoIdentificacao}
                       onValueChange={(value) => {
@@ -361,14 +362,15 @@ export default function Configuracoes() {
                         <RadioGroupItem value="cnpj" id="tipo-cnpj" />
                         <Label htmlFor="tipo-cnpj" className="flex items-center gap-2 cursor-pointer">
                           <span>🇧🇷</span>
-                          Brasil (CNPJ)
+                          
+                          <CompanyText text={"Brasil (CNPJ)"} />
                         </Label>
                       </div>
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="ein" id="tipo-ein" />
                         <Label htmlFor="tipo-ein" className="flex items-center gap-2 cursor-pointer">
                           <span>🇺🇸</span>
-                          {en ? 'USA (EIN)' : 'EUA (EIN)'}
+                          {en ? 'USA (EIN)' : companyUiText("EUA (EIN)")}
                         </Label>
                       </div>
                     </RadioGroup>
@@ -377,7 +379,7 @@ export default function Configuracoes() {
 
                 {/* Logo */}
                 <div className="space-y-2">
-                  <Label>{en ? 'Company Logo' : 'Logo da Empresa'}</Label>
+                  <Label>{en ? 'Company Logo' : companyUiText("Logo da Empresa")}</Label>
                   <div className="flex items-center gap-4">
                     {logoUrl ? (
                       <img 
@@ -401,7 +403,7 @@ export default function Configuracoes() {
                           ) : (
                             <Upload className="h-4 w-4" />
                           )}
-                          {uploading ? (en ? "Uploading..." : "Enviando...") : (en ? "Upload Logo" : "Enviar Logo")}
+                          {uploading ? (en ? "Uploading..." : companyUiText("Enviando...")) : (en ? "Upload Logo" : companyUiText("Enviar Logo"))}
                         </Label>
                         <Input 
                           id="logo-upload"
@@ -412,7 +414,7 @@ export default function Configuracoes() {
                           disabled={uploading}
                         />
                         <p className="text-xs text-muted-foreground mt-1">
-                          {en ? 'PNG, JPG up to 2MB' : 'PNG, JPG até 2MB'}
+                          {en ? 'PNG, JPG up to 2MB' : companyUiText("PNG, JPG até 2MB")}
                         </p>
                       </div>
                     )}
@@ -427,7 +429,7 @@ export default function Configuracoes() {
                       value={nome}
                       onChange={(e) => setNome(e.target.value)}
                       disabled={!canEdit}
-                      placeholder={en ? "Company name" : "Nome da empresa"}
+                      placeholder={en ? "Company name" : companyUiText("Nome da empresa")}
                     />
                   </div>
 
@@ -438,7 +440,7 @@ export default function Configuracoes() {
                       value={razaoSocial}
                       onChange={(e) => setRazaoSocial(e.target.value)}
                       disabled={!canEdit}
-                      placeholder={tipoIdentificacao === 'cnpj' ? "Razão social" : "Legal name"}
+                      placeholder={tipoIdentificacao === 'cnpj' ? companyUiText("Razão social") : "Legal name"}
                     />
                   </div>
 
@@ -460,7 +462,7 @@ export default function Configuracoes() {
                           size="icon"
                           onClick={handleSearchCNPJ}
                           disabled={searchingCNPJ || cnpj.replace(/\D/g, '').length !== 14}
-                          title={en ? "Look up CNPJ data" : "Buscar dados do CNPJ"}
+                          title={en ? "Look up CNPJ data" : companyUiText("Buscar dados do CNPJ")}
                         >
                           {searchingCNPJ ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -472,7 +474,7 @@ export default function Configuracoes() {
                     </div>
                     {tipoIdentificacao === 'cnpj' && (
                       <p className="text-xs text-muted-foreground">
-                        {en ? 'Click the search icon to retrieve data automatically' : 'Clique na lupa para buscar dados automaticamente'}
+                        {en ? 'Click the search icon to retrieve data automatically' : companyUiText("Clique na lupa para buscar dados automaticamente")}
                       </p>
                     )}
                   </div>
@@ -490,7 +492,7 @@ export default function Configuracoes() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="telefone">{en ? 'Phone' : 'Telefone'}</Label>
+                    <Label htmlFor="telefone">{en ? 'Phone' : companyUiText("Telefone")}</Label>
                     <Input
                       id="telefone"
                       value={telefone}
@@ -512,29 +514,29 @@ export default function Configuracoes() {
                   </div>
 
                   <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="endereco">{en ? 'Address' : 'Endereço'}</Label>
+                    <Label htmlFor="endereco">{en ? 'Address' : companyUiText("Endereço")}</Label>
                     <Input
                       id="endereco"
                       value={endereco}
                       onChange={(e) => setEndereco(e.target.value)}
                       disabled={!canEdit}
-                      placeholder={tipoIdentificacao === 'cnpj' ? "Rua, número, complemento" : "Street, number, suite"}
+                      placeholder={tipoIdentificacao === 'cnpj' ? companyUiText("Rua, número, complemento") : "Street, number, suite"}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="cidade">{tipoIdentificacao === 'cnpj' ? 'Cidade' : 'City'}</Label>
+                    <Label htmlFor="cidade">{tipoIdentificacao === 'cnpj' ? companyUiText("Cidade") : 'City'}</Label>
                     <Input
                       id="cidade"
                       value={cidade}
                       onChange={(e) => setCidade(e.target.value)}
                       disabled={!canEdit}
-                      placeholder={tipoIdentificacao === 'cnpj' ? "Cidade" : "City"}
+                      placeholder={tipoIdentificacao === 'cnpj' ? companyUiText("Cidade") : "City"}
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="estado">{tipoIdentificacao === 'cnpj' ? 'Estado' : 'State'}</Label>
+                    <Label htmlFor="estado">{tipoIdentificacao === 'cnpj' ? companyUiText("Estado") : 'State'}</Label>
                     <Input
                       id="estado"
                       value={estado}
@@ -549,7 +551,7 @@ export default function Configuracoes() {
                   <div className="space-y-2 md:col-span-2">
                     <Label htmlFor="webhookUrl" className="flex items-center gap-2">
                       <Webhook className="h-4 w-4" />
-                      {en ? 'Webhook URL (n8n)' : 'URL do Webhook (n8n)'}
+                      {en ? 'Webhook URL (n8n)' : companyUiText("URL do Webhook (n8n)")}
                     </Label>
                     <Input
                       id="webhookUrl"
@@ -560,7 +562,7 @@ export default function Configuracoes() {
                       placeholder={en ? "https://your-server.com/webhook/..." : "https://seu-servidor.com/webhook/..."}
                     />
                     <p className="text-xs text-muted-foreground">
-                      {en ? 'Webhook URL to receive notifications for approved quotes, completed orders, and more.' : 'URL do webhook para receber notificações de orçamentos aprovados, ordens finalizadas, etc.'}
+                      {en ? 'Webhook URL to receive notifications for approved quotes, completed orders, and more.' : companyUiText("URL do webhook para receber notificações de orçamentos aprovados, ordens finalizadas, etc.")}
                     </p>
                   </div>
                 </div>
@@ -575,10 +577,10 @@ export default function Configuracoes() {
                       {saving ? (
                         <>
                           <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          {en ? 'Saving...' : 'Salvando...'}
+                          {en ? 'Saving...' : companyUiText("Salvando...")}
                         </>
                       ) : (
-                        en ? "Save Information" : "Salvar Informações"
+                        en ? "Save Information" : companyUiText("Salvar Informações")
                       )}
                     </Button>
                   </div>
@@ -593,18 +595,18 @@ export default function Configuracoes() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Trash2 className="h-5 w-5" />
-                  {en ? 'System Maintenance' : 'Manutenção do Sistema'}
+                  {en ? 'System Maintenance' : companyUiText("Manutenção do Sistema")}
                 </CardTitle>
                 <CardDescription>
-                  {en ? 'Data maintenance and cleanup tools' : 'Ferramentas de manutenção e limpeza de dados'}
+                  {en ? 'Data maintenance and cleanup tools' : companyUiText("Ferramentas de manutenção e limpeza de dados")}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center justify-between p-4 border rounded-lg">
                   <div>
-                    <p className="font-medium">{en ? 'Remove Duplicate Items' : 'Limpar Itens Duplicados'}</p>
+                    <p className="font-medium">{en ? 'Remove Duplicate Items' : companyUiText("Limpar Itens Duplicados")}</p>
                     <p className="text-sm text-muted-foreground">
-                      {en ? 'Remove duplicate items from all quotes (same description, type, and quantity)' : 'Remove itens duplicados de todos os orçamentos (mesma descrição, tipo e quantidade)'}
+                      {en ? 'Remove duplicate items from all quotes (same description, type, and quantity)' : companyUiText("Remove itens duplicados de todos os orçamentos (mesma descrição, tipo e quantidade)")}
                     </p>
                   </div>
                   <Button 
@@ -615,12 +617,12 @@ export default function Configuracoes() {
                     {limpandoDuplicatas ? (
                       <>
                         <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                        {en ? 'Cleaning...' : 'Limpando...'}
+                        {en ? 'Cleaning...' : companyUiText("Limpando...")}
                       </>
                     ) : (
                       <>
                         <Trash2 className="h-4 w-4 mr-2" />
-                        {en ? 'Remove Duplicates' : 'Limpar Duplicatas'}
+                        {en ? 'Remove Duplicates' : companyUiText("Limpar Duplicatas")}
                       </>
                     )}
                   </Button>

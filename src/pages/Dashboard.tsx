@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { Input } from "@/components/ui/input";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -36,7 +37,7 @@ const CustomTooltip = ({ active, payload, currency = 'BRL' }: any) => {
     const locale = currency === 'USD' ? 'en-US' : 'pt-BR';
     return (
       <div className="rounded-lg border border-border bg-background/95 p-2 text-sm shadow-md backdrop-blur-sm">
-        <p className="text-foreground">{`${currency === 'USD' ? 'Value' : 'Valor'}: ${new Intl.NumberFormat(locale, { style: 'currency', currency }).format(payload[0].value)}`}</p>
+        <p className="text-foreground">{`${currency === 'USD' ? 'Value' : companyUiText("Valor")}: ${new Intl.NumberFormat(locale, { style: 'currency', currency }).format(payload[0].value)}`}</p>
       </div>
     );
   }
@@ -86,7 +87,7 @@ function StatCard({ title, value, change, changeValue = 0, icon: Icon, chartData
       </div>
       <div className="mt-4 flex items-end justify-between">
         {loading ? (
-          <div className="text-sm text-muted-foreground">{language === 'en' ? 'Loading...' : 'Carregando...'}</div>
+          <div className="text-sm text-muted-foreground">{language === 'en' ? 'Loading...' : companyUiText("Carregando...")}</div>
         ) : (
           <>
             <div className="flex flex-col">
@@ -722,27 +723,27 @@ export default function Dashboard() {
     <AppLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">{english ? 'Financial Dashboard' : 'Dashboard Financeiro'}</h1>
-          <p className="text-muted-foreground">{english ? 'Cash, profit, sales and obligations' : 'Caixa, lucro, vendas e obrigações'}</p>
+          <h1 className="text-3xl font-bold text-foreground">{english ? 'Financial Dashboard' : companyUiText("Dashboard Financeiro")}</h1>
+          <p className="text-muted-foreground">{english ? 'Cash, profit, sales and obligations' : companyUiText("Caixa, lucro, vendas e obrigações")}</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">{english ? 'Period Filter' : 'Filtro de Período'}</CardTitle>
+            <CardTitle className="text-base">{english ? 'Period Filter' : companyUiText("Filtro de Período")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium">Tipo de Período</label>
+                <label className="text-sm font-medium"><CompanyText text={"Tipo de Período"} /></label>
                 <Select value={dashboardPeriodType} onValueChange={(value: 'mes' | 'trimestre' | 'ano' | 'personalizado') => setDashboardPeriodType(value)}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecione o tipo" />
+                    <SelectValue placeholder={companyUiText("Selecione o tipo")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="mes">Mês</SelectItem>
-                    <SelectItem value="trimestre">Trimestre</SelectItem>
-                    <SelectItem value="ano">Ano</SelectItem>
-                    <SelectItem value="personalizado">Período personalizado</SelectItem>
+                    <SelectItem value="mes"><CompanyText text={"Mês"} /></SelectItem>
+                    <SelectItem value="trimestre"><CompanyText text={"Trimestre"} /></SelectItem>
+                    <SelectItem value="ano"><CompanyText text={"Ano"} /></SelectItem>
+                    <SelectItem value="personalizado"><CompanyText text={"Período personalizado"} /></SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -750,7 +751,7 @@ export default function Dashboard() {
               {dashboardPeriodType === 'mes' && (
                 <>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Selecionar Mês</label>
+                    <label className="text-sm font-medium"><CompanyText text={"Selecionar Mês"} /></label>
                     <Select value={String(selectedMonth.getMonth())} onValueChange={(v) => setSelectedMonth(new Date(selectedMonth.getFullYear(), parseInt(v), 1))}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -759,7 +760,7 @@ export default function Dashboard() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Selecionar Ano</label>
+                    <label className="text-sm font-medium"><CompanyText text={"Selecionar Ano"} /></label>
                     <Select value={String(selectedMonth.getFullYear())} onValueChange={(v) => setSelectedMonth(new Date(parseInt(v), selectedMonth.getMonth(), 1))}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -773,11 +774,11 @@ export default function Dashboard() {
               {dashboardPeriodType === 'personalizado' && (
                 <>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Data inicial</label>
+                    <label className="text-sm font-medium"><CompanyText text={"Data inicial"} /></label>
                     <Input type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)} />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Data final</label>
+                    <label className="text-sm font-medium"><CompanyText text={"Data final"} /></label>
                     <Input type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} />
                   </div>
                 </>
@@ -785,16 +786,16 @@ export default function Dashboard() {
 
               {dashboardPeriodType === 'trimestre' && (
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Selecionar Trimestre</label>
+                  <label className="text-sm font-medium"><CompanyText text={"Selecionar Trimestre"} /></label>
                   <Select value={selectedQuarter} onValueChange={setSelectedQuarter}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Escolha o trimestre" />
+                      <SelectValue placeholder={companyUiText("Escolha o trimestre")} />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Q1">Q1 (Jan - Mar)</SelectItem>
-                      <SelectItem value="Q2">Q2 (Abr - Jun)</SelectItem>
-                      <SelectItem value="Q3">Q3 (Jul - Set)</SelectItem>
-                      <SelectItem value="Q4">Q4 (Out - Dez)</SelectItem>
+                      <SelectItem value="Q2"><CompanyText text={"Q2 (Abr - Jun)"} /></SelectItem>
+                      <SelectItem value="Q3"><CompanyText text={"Q3 (Jul - Set)"} /></SelectItem>
+                      <SelectItem value="Q4"><CompanyText text={"Q4 (Out - Dez)"} /></SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -802,10 +803,10 @@ export default function Dashboard() {
 
               {(dashboardPeriodType === 'trimestre' || dashboardPeriodType === 'ano') && (
                 <div className="space-y-2">
-                  <label className="text-sm font-medium">Selecionar Ano</label>
+                  <label className="text-sm font-medium"><CompanyText text={"Selecionar Ano"} /></label>
                   <Select value={selectedYear} onValueChange={setSelectedYear}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Escolha o ano" />
+                      <SelectValue placeholder={companyUiText("Escolha o ano")} />
                     </SelectTrigger>
                     <SelectContent>
                       {yearOptions.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}
@@ -820,16 +821,16 @@ export default function Dashboard() {
 
         <section aria-labelledby="cash-dashboard-heading" className="space-y-4">
           <div>
-            <h2 id="cash-dashboard-heading" className="text-xl font-semibold text-foreground">{english ? 'Cash & receivables' : 'Caixa e recebimentos'}</h2>
-            <p className="text-sm text-muted-foreground">{english ? 'Actual cash, open receivables and the next 30 days.' : 'Caixa real, valores a receber e os próximos 30 dias.'}</p>
+            <h2 id="cash-dashboard-heading" className="text-xl font-semibold text-foreground">{english ? 'Cash & receivables' : companyUiText("Caixa e recebimentos")}</h2>
+            <p className="text-sm text-muted-foreground">{english ? 'Actual cash, open receivables and the next 30 days.' : companyUiText("Caixa real, valores a receber e os próximos 30 dias.")}</p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <CashCard title={english ? 'Current bank balance' : 'Saldo bancário atual'} value={formatCurrency(saldoAtual)} detail={english ? 'Opening balances + realized transactions' : 'Saldos iniciais + lançamentos realizados'} icon={Wallet} onClick={() => navigate('/dfc')} />
-            <CashCard title={english ? 'To receive' : 'A receber'} value={formatCurrency(cashOutlook.toReceive)} detail={`${formatCurrency(cashOutlook.expectedReceipts)} ${english ? 'expected in the next 30 days' : 'previstos para os próximos 30 dias'}`} icon={Clock3} onClick={() => navigate('/orcamentos')} />
-            <CashCard title={english ? 'Overdue receivables' : 'Recebimentos em atraso'} value={formatCurrency(cashOutlook.overdue)} detail={`${cashOutlook.overdueCount} ${english ? 'overdue receivables' : 'recebimentos em atraso'}`} icon={AlertTriangle} alert={cashOutlook.overdue > 0} onClick={() => navigate('/orcamentos')} />
-            <CashCard title={english ? 'Payments due in 30 days' : 'Pagamentos nos próximos 30 dias'} value={formatCurrency(cashOutlook.upcomingPayments)} detail={`${cashOutlook.upcomingPaymentCount} ${english ? 'upcoming payments' : 'pagamentos previstos'}`} icon={CalendarClock} onClick={() => navigate('/dfc')} />
-            <CashCard title={english ? 'Projected balance in 30 days' : 'Saldo projetado em 30 dias'} value={formatCurrency(cashOutlook.projectedBalance)} detail={english ? 'Balance + expected receipts − upcoming payments' : 'Saldo + recebimentos previstos − pagamentos'} icon={Landmark} onClick={() => navigate('/dfc')} />
-            {usCompany && <CashCard title={english ? 'Texas sales tax collected' : 'Sales Tax recebido no Texas'} value={formatCurrency(salesTaxSummary.salesTax)} detail={`${(dashboardPeriodType === 'mes' ? selectedMonth : new Date()).toLocaleDateString(locale, { month: 'long', year: 'numeric' })} · ${english ? 'View report' : 'Ver relatório'}`} icon={ReceiptText} onClick={() => navigate('/orcamentos/sales-tax')} />}
+            <CashCard title={english ? 'Current bank balance' : companyUiText("Saldo bancário atual")} value={formatCurrency(saldoAtual)} detail={english ? 'Opening balances + realized transactions' : 'Saldos iniciais + lançamentos realizados'} icon={Wallet} onClick={() => navigate('/dfc')} />
+            <CashCard title={english ? 'To receive' : companyUiText("A receber")} value={formatCurrency(cashOutlook.toReceive)} detail={`${formatCurrency(cashOutlook.expectedReceipts)} ${english ? 'expected in the next 30 days' : 'previstos para os próximos 30 dias'}`} icon={Clock3} onClick={() => navigate('/orcamentos')} />
+            <CashCard title={english ? 'Overdue receivables' : companyUiText("Recebimentos em atraso")} value={formatCurrency(cashOutlook.overdue)} detail={`${cashOutlook.overdueCount} ${english ? 'overdue receivables' : 'recebimentos em atraso'}`} icon={AlertTriangle} alert={cashOutlook.overdue > 0} onClick={() => navigate('/orcamentos')} />
+            <CashCard title={english ? 'Payments due in 30 days' : companyUiText("Pagamentos nos próximos 30 dias")} value={formatCurrency(cashOutlook.upcomingPayments)} detail={`${cashOutlook.upcomingPaymentCount} ${english ? 'upcoming payments' : 'pagamentos previstos'}`} icon={CalendarClock} onClick={() => navigate('/dfc')} />
+            <CashCard title={english ? 'Projected balance in 30 days' : companyUiText("Saldo projetado em 30 dias")} value={formatCurrency(cashOutlook.projectedBalance)} detail={english ? 'Balance + expected receipts − upcoming payments' : 'Saldo + recebimentos previstos − pagamentos'} icon={Landmark} onClick={() => navigate('/dfc')} />
+            {usCompany && <CashCard title={english ? 'Texas sales tax collected' : companyUiText("Sales Tax recebido no Texas")} value={formatCurrency(salesTaxSummary.salesTax)} detail={`${(dashboardPeriodType === 'mes' ? selectedMonth : new Date()).toLocaleDateString(locale, { month: 'long', year: 'numeric' })} · ${english ? 'View report' : 'Ver relatório'}`} icon={ReceiptText} onClick={() => navigate('/orcamentos/sales-tax')} />}
           </div>
         </section>
 
@@ -861,7 +862,7 @@ export default function Dashboard() {
         {/* Cards de Vendas */}
         <Card>
           <CardHeader>
-            <CardTitle>{english ? 'Sales Metrics' : 'Métricas de Vendas'} - {getPeriodoLabel()}</CardTitle>
+            <CardTitle>{english ? 'Sales Metrics' : companyUiText("Métricas de Vendas")} - {getPeriodoLabel()}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -885,13 +886,13 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{english ? `Sales by Customer — ${getPeriodoLabel()}` : `Vendas por Cliente — ${getPeriodoLabel()}`}</CardTitle>
+            <CardTitle>{english ? `Sales by Customer — ${getPeriodoLabel()}` : companyUiFormat("Vendas por Cliente — {{0}}", [getPeriodoLabel()])}</CardTitle>
           </CardHeader>
           <CardContent>
             {loadingOrcamentos ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">{english ? 'Loading data...' : 'Carregando dados...'}</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{english ? 'Loading data...' : companyUiText("Carregando dados...")}</p>
             ) : vendasPorCliente.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">{english ? 'No approved or finalized invoices in this period.' : 'Nenhuma venda aprovada ou finalizada neste período.'}</p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{english ? 'No approved or finalized invoices in this period.' : companyUiText("Nenhuma venda aprovada ou finalizada neste período.")}</p>
             ) : (
               <div className="space-y-4">
                 {vendasPorCliente.slice(0, 8).map(item => (
@@ -899,7 +900,7 @@ export default function Dashboard() {
                     <div className="min-w-0">
                       <div className="mb-1 flex items-center justify-between gap-3 text-sm">
                         <span className="truncate font-medium text-foreground">{item.customer}</span>
-                        <span className="shrink-0 text-muted-foreground">{item.invoices} {english ? (item.invoices === 1 ? 'invoice' : 'invoices') : (item.invoices === 1 ? 'venda' : 'vendas')}</span>
+                        <span className="shrink-0 text-muted-foreground">{item.invoices} {english ? (item.invoices === 1 ? 'invoice' : 'invoices') : (item.invoices === 1 ? companyUiText("venda") : companyUiText("vendas"))}</span>
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(2, item.total / maiorVendaCliente * 100)}%` }} /></div>
                     </div>
@@ -913,16 +914,18 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader>
-            <CardTitle>{english ? 'Financial Overview — Last 12 Months' : 'Visão Geral Financeira - Últimos 12 Meses'}</CardTitle>
+            <CardTitle>{english ? 'Financial Overview — Last 12 Months' : companyUiText("Visão Geral Financeira - Últimos 12 Meses")}</CardTitle>
           </CardHeader>
           <CardContent>
             {loading ? (
               <div className="flex items-center justify-center h-80 text-muted-foreground">
-                Carregando dados...
+                
+                <CompanyText text={"Carregando dados..."} />
               </div>
             ) : monthlyData.every(m => m.faturamento === 0) ? (
               <div className="flex items-center justify-center h-80 text-muted-foreground">
-                Nenhum dado disponível. Comece adicionando lançamentos financeiros.
+                
+                <CompanyText text={"Nenhum dado disponível. Comece adicionando lançamentos financeiros."} />
               </div>
             ) : (
               <AreaChart
@@ -939,16 +942,18 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>Faturamento por Categoria - {getPeriodoLabel()}</CardTitle>
+              <CardTitle><CompanyText text={"Faturamento por Categoria -"} /> {getPeriodoLabel()}</CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
                 <div className="flex items-center justify-center h-80 text-muted-foreground">
-                  Carregando dados...
+                  
+                  <CompanyText text={"Carregando dados..."} />
                 </div>
               ) : faturamentoPorCategoria.length === 0 ? (
                 <div className="flex items-center justify-center h-80 text-muted-foreground">
-                  Nenhum dado disponível para o período selecionado.
+                  
+                  <CompanyText text={"Nenhum dado disponível para o período selecionado."} />
                 </div>
               ) : (
                 <ChartContainer
@@ -1003,16 +1008,18 @@ export default function Dashboard() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Despesas Variáveis por Categoria - {getPeriodoLabel()}</CardTitle>
+              <CardTitle><CompanyText text={"Despesas Variáveis por Categoria -"} /> {getPeriodoLabel()}</CardTitle>
             </CardHeader>
             <CardContent>
               {loading ? (
                 <div className="flex items-center justify-center h-80 text-muted-foreground">
-                  Carregando dados...
+                  
+                  <CompanyText text={"Carregando dados..."} />
                 </div>
               ) : despesasVariaveisPorCategoria.length === 0 ? (
                 <div className="flex items-center justify-center h-80 text-muted-foreground">
-                  Nenhum dado disponível para o período selecionado.
+                  
+                  <CompanyText text={"Nenhum dado disponível para o período selecionado."} />
                 </div>
               ) : (
                 <ChartContainer
@@ -1070,22 +1077,23 @@ export default function Dashboard() {
         <Dialog open={showFaturamentoModal} onOpenChange={setShowFaturamentoModal}>
           <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Receitas Operacionais - {getPeriodoLabel()}</DialogTitle>
+              <DialogTitle><CompanyText text={"Receitas Operacionais -"} /> {getPeriodoLabel()}</DialogTitle>
             </DialogHeader>
             <div className="mt-4">
               {receitasOperacionaisPeriodo.length === 0 ? (
                 <p className="text-center text-muted-foreground py-8">
-                  Nenhuma receita operacional neste período.
+                  
+                  <CompanyText text={"Nenhuma receita operacional neste período."} />
                 </p>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Data Emissão</TableHead>
-                      <TableHead>Descrição</TableHead>
-                      <TableHead>Categoria</TableHead>
-                      <TableHead>Forma Pagamento</TableHead>
-                      <TableHead className="text-right">Valor</TableHead>
+                      <TableHead><CompanyText text={"Data Emissão"} /></TableHead>
+                      <TableHead><CompanyText text={"Descrição"} /></TableHead>
+                      <TableHead><CompanyText text={"Categoria"} /></TableHead>
+                      <TableHead><CompanyText text={"Forma Pagamento"} /></TableHead>
+                      <TableHead className="text-right"><CompanyText text={"Valor"} /></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>

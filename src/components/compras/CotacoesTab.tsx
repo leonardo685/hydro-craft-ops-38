@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -232,39 +233,41 @@ export function CotacoesTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Cotações (RFQ)</h2>
+          <h2 className="text-lg font-semibold"><CompanyText text={"Cotações (RFQ)"} /></h2>
           <p className="text-sm text-muted-foreground">
-            Solicite preços a múltiplos fornecedores e compare lado a lado.
+            
+            <CompanyText text={"Solicite preços a múltiplos fornecedores e compare lado a lado."} />
           </p>
         </div>
         <Button onClick={() => setNovaOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" /> Nova cotação
+          <Plus className="h-4 w-4 mr-2" />  <CompanyText text={"Nova cotação"} />
         </Button>
       </div>
 
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <p className="text-center py-12 text-muted-foreground">Carregando...</p>
+            <p className="text-center py-12 text-muted-foreground"><CompanyText text={"Carregando..."} /></p>
           ) : cotacoes.length === 0 ? (
             <div className="text-center py-12">
               <FileText className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
-              <p className="text-muted-foreground">Nenhuma cotação ainda.</p>
+              <p className="text-muted-foreground"><CompanyText text={"Nenhuma cotação ainda."} /></p>
               <Button variant="link" onClick={() => setNovaOpen(true)}>
-                Criar primeira cotação
+                
+                <CompanyText text={"Criar primeira cotação"} />
               </Button>
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Número</TableHead>
-                  <TableHead>Criada em</TableHead>
-                  <TableHead>Prazo resposta</TableHead>
-                  <TableHead className="text-center">Itens</TableHead>
-                  <TableHead className="text-center">Respostas</TableHead>
+                  <TableHead><CompanyText text={"Número"} /></TableHead>
+                  <TableHead><CompanyText text={"Criada em"} /></TableHead>
+                  <TableHead><CompanyText text={"Prazo resposta"} /></TableHead>
+                  <TableHead className="text-center"><CompanyText text={"Itens"} /></TableHead>
+                  <TableHead className="text-center"><CompanyText text={"Respostas"} /></TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
+                  <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -285,7 +288,7 @@ export function CotacoesTab() {
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
                         <Button size="sm" variant="outline" onClick={() => setVerId(c.id)}>
-                          <Eye className="h-4 w-4 mr-1" /> Comparar
+                          <Eye className="h-4 w-4 mr-1" />  <CompanyText text={"Comparar"} />
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => baixarPdf(c.id)}>
                           <Download className="h-4 w-4 mr-1" /> PDF

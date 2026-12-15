@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -284,13 +285,14 @@ export function ChaveAcessoModal({ open, onClose }: ChaveAcessoModalProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
-            Nova Nota Fiscal
+            
+            <CompanyText text={"Nova Nota Fiscal"} />
           </DialogTitle>
         </DialogHeader>
         
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="chaveAcesso">Chave de Acesso da NFe (44 dígitos)</Label>
+            <Label htmlFor="chaveAcesso"><CompanyText text={"Chave de Acesso da NFe (44 dígitos)"} /></Label>
             <Input
               id="chaveAcesso"
               value={chaveAcesso}
@@ -300,7 +302,8 @@ export function ChaveAcessoModal({ open, onClose }: ChaveAcessoModalProps) {
               className="font-mono text-sm"
             />
             <p className="text-xs text-muted-foreground">
-              Digite ou cole a chave de acesso de 44 dígitos da nota fiscal
+              
+              <CompanyText text={"Digite ou cole a chave de acesso de 44 dígitos da nota fiscal"} />
             </p>
           </div>
 
@@ -318,7 +321,8 @@ export function ChaveAcessoModal({ open, onClose }: ChaveAcessoModalProps) {
                       className="flex items-center gap-2"
                     >
                       <UserPlus className="h-4 w-4" />
-                      Cadastrar Cliente
+                      
+                      <CompanyText text={"Cadastrar Cliente"} />
                     </Button>
                   )}
                 </div>
@@ -331,24 +335,25 @@ export function ChaveAcessoModal({ open, onClose }: ChaveAcessoModalProps) {
               <CheckCircle className="h-4 w-4" />
               <AlertDescription>
                 <div className="space-y-1">
-                  <p className="font-medium">Chave de acesso válida!</p>
+                  <p className="font-medium"><CompanyText text={"Chave de acesso válida!"} /></p>
                   <div className="text-sm space-y-1">
                     <p><strong>CNPJ:</strong> {dadosExtraidos.cnpjEmitente}</p>
-                    <p><strong>Modelo:</strong> {dadosExtraidos.modelo}</p>
-                    <p><strong>Série:</strong> {dadosExtraidos.serie}</p>
-                    <p><strong>Número:</strong> {dadosExtraidos.numero}</p>
-                    <p><strong>Itens encontrados:</strong> {dadosExtraidos.itens?.length || 0}</p>
+                    <p><strong><CompanyText text={"Modelo:"} /></strong> {dadosExtraidos.modelo}</p>
+                    <p><strong><CompanyText text={"Série:"} /></strong> {dadosExtraidos.serie}</p>
+                    <p><strong><CompanyText text={"Número:"} /></strong> {dadosExtraidos.numero}</p>
+                    <p><strong><CompanyText text={"Itens encontrados:"} /></strong> {dadosExtraidos.itens?.length || 0}</p>
                     {cliente ? (
-                      <p><strong>Cliente:</strong> {cliente}</p>
+                      <p><strong><CompanyText text={"Cliente:"} /></strong> {cliente}</p>
                     ) : (
                       <div className="text-amber-600 mt-2">
-                        <p><strong>Cliente não encontrado no cadastro.</strong></p>
+                        <p><strong><CompanyText text={"Cliente não encontrado no cadastro."} /></strong></p>
                         <Button 
                           variant="link" 
                           className="p-0 h-auto text-amber-600 underline"
                           onClick={handleCadastrarCliente}
                         >
-                          Ir para Cadastros
+                          
+                          <CompanyText text={"Ir para Cadastros"} />
                         </Button>
                       </div>
                     )}
@@ -366,7 +371,8 @@ export function ChaveAcessoModal({ open, onClose }: ChaveAcessoModalProps) {
                 className="w-full"
               >
                 <FileDown className="mr-2 h-4 w-4" />
-                Baixar DANFE
+                
+                <CompanyText text={"Baixar DANFE"} />
               </Button>
             )}
             
@@ -374,19 +380,23 @@ export function ChaveAcessoModal({ open, onClose }: ChaveAcessoModalProps) {
               {!dadosExtraidos ? (
                 <>
                   <Button variant="outline" onClick={handleFechar} className="flex-1">
-                    Cancelar
+                    
+                    <CompanyText text={"Cancelar"} />
                   </Button>
                   <Button onClick={handleValidar} className="flex-1">
-                    Validar Chave
+                    
+                    <CompanyText text={"Validar Chave"} />
                   </Button>
                 </>
               ) : (
                 <>
                   <Button variant="outline" onClick={handleFechar} className="flex-1">
-                    Cancelar
+                    
+                    <CompanyText text={"Cancelar"} />
                   </Button>
                   <Button onClick={handleProsseguir} className="flex-1">
-                    Ver Itens ({dadosExtraidos.itens?.length || 0})
+                    
+                    <CompanyText text={"Ver Itens ("} />{dadosExtraidos.itens?.length || 0})
                   </Button>
                 </>
               )}

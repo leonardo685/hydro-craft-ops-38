@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { CustomerLink } from '@/components/customers/CustomerLink';
 import { preparePDFPrint } from '@/lib/print-pdf';
@@ -442,8 +443,8 @@ const VisualizarOrdemServico = () => {
     if (print) { print.show(doc.output('arraybuffer'), name); return; }
     doc.save(name);
     toast({
-      title: "PDF gerado!",
-      description: "O arquivo foi baixado com sucesso"
+      title: companyUiText("PDF gerado!"),
+      description: companyUiText("O arquivo foi baixado com sucesso")
     });
     } catch (error: any) {
       print?.close();
@@ -468,7 +469,8 @@ const VisualizarOrdemServico = () => {
                   {t('visualizarOrdem.quantity')}: {item.quantidade}
                 </div>}
               {item.codigo && <div className="text-sm text-muted-foreground">
-                  Código: {item.codigo}
+                  
+                  <CompanyText text={"Código:"} /> {item.codigo}
                 </div>}
               {item.observacoes && <div className="text-sm text-muted-foreground">
                   {t('visualizarOrdem.obs')}: {item.observacoes}
@@ -508,7 +510,7 @@ const VisualizarOrdemServico = () => {
             </div>
           </div>
           <div className="flex gap-2">
-          <Button variant="outline" onClick={() => void exportToPDF(true)} title={language === 'en' ? 'Print work order' : 'Imprimir ordem de serviço'}><Printer className="mr-2 h-4 w-4" />{language === 'en' ? 'Print' : 'Imprimir'}</Button>
+          <Button variant="outline" onClick={() => void exportToPDF(true)} title={language === 'en' ? 'Print work order' : companyUiText("Imprimir ordem de serviço")}><Printer className="mr-2 h-4 w-4" />{language === 'en' ? 'Print' : companyUiText("Imprimir")}</Button>
           <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-smooth" onClick={() => void exportToPDF()}>
             <FileText className="mr-2 h-4 w-4" />
             {t('visualizarOrdem.exportPdf')}
@@ -562,23 +564,23 @@ const VisualizarOrdemServico = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-success" />
-              {language === 'en' ? 'Customer signature' : 'Assinatura do cliente'}
+              {language === 'en' ? 'Customer signature' : companyUiText("Assinatura do cliente")}
             </CardTitle>
             <CardDescription>
-              {language === 'en' ? 'Signature received and saved on this Work Order.' : 'Assinatura recebida e salva nesta ordem de serviço.'}
+              {language === 'en' ? 'Signature received and saved on this Work Order.' : companyUiText("Assinatura recebida e salva nesta ordem de serviço.")}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {ordem.data_assinatura_entrega && <p className="text-sm text-muted-foreground">
-              {language === 'en' ? 'Signed on' : 'Assinado em'}: {new Date(ordem.data_assinatura_entrega).toLocaleString(language === 'en' ? 'en-US' : 'pt-BR', { timeZone: 'America/Chicago' })}
+              {language === 'en' ? 'Signed on' : companyUiText("Assinado em")}: {new Date(ordem.data_assinatura_entrega).toLocaleString(language === 'en' ? 'en-US' : 'pt-BR', { timeZone: 'America/Chicago' })}
             </p>}
             <p className="text-sm text-muted-foreground">
               {language === 'en'
                 ? 'This signature is included on the final delivery page of the corresponding invoice.'
-                : 'Esta assinatura é incluída na página final de entrega do invoice correspondente.'}
+                : companyUiText("Esta assinatura é incluída na página final de entrega do invoice correspondente.")}
             </p>
-            {assinaturaUrl ? <a href={assinaturaUrl} target="_blank" rel="noreferrer" title={language === 'en' ? 'Open signature full size' : 'Abrir assinatura em tamanho original'}>
-              <img src={assinaturaUrl} alt={language === 'en' ? 'Saved customer signature' : 'Assinatura salva do cliente'} className="w-full max-w-xl aspect-[5/2] rounded-md border bg-[hsl(var(--signature-paper))] object-contain" />
+            {assinaturaUrl ? <a href={assinaturaUrl} target="_blank" rel="noreferrer" title={language === 'en' ? 'Open signature full size' : companyUiText("Abrir assinatura em tamanho original")}>
+              <img src={assinaturaUrl} alt={language === 'en' ? 'Saved customer signature' : companyUiText("Assinatura salva do cliente")} className="w-full max-w-xl aspect-[5/2] rounded-md border bg-[hsl(var(--signature-paper))] object-contain" />
             </a> : <p className="text-sm text-muted-foreground">{t('visualizarOrdem.loading')}</p>}
           </CardContent>
         </Card>}
@@ -707,7 +709,8 @@ const VisualizarOrdemServico = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
-                Documentos Anexados
+                
+                <CompanyText text={"Documentos Anexados"} />
               </CardTitle>
             </CardHeader>
             <CardContent>

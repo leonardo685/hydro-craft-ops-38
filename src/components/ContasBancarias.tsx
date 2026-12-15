@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -94,10 +95,12 @@ export const ContasBancarias = () => {
           <div>
             <CardTitle className="flex items-center gap-2">
               <Wallet className="h-5 w-5" />
-              Contas Bancárias
+              
+              <CompanyText text={"Contas Bancárias"} />
             </CardTitle>
             <CardDescription>
-              Gerencie suas contas bancárias e saldos iniciais
+              
+              <CompanyText text={"Gerencie suas contas bancárias e saldos iniciais"} />
             </CardDescription>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={(open) => {
@@ -107,44 +110,45 @@ export const ContasBancarias = () => {
             <DialogTrigger asChild>
               <Button className="flex items-center gap-2">
                 <Plus className="h-4 w-4" />
-                Nova Conta
+                
+                <CompanyText text={"Nova Conta"} />
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <form onSubmit={handleSubmit}>
                 <DialogHeader>
                   <DialogTitle>
-                    {editingConta ? 'Editar Conta Bancária' : 'Nova Conta Bancária'}
+                    {editingConta ? companyUiText("Editar Conta Bancária") : companyUiText("Nova Conta Bancária")}
                   </DialogTitle>
                   <DialogDescription>
-                    {editingConta ? 'Atualize as informações da conta' : 'Cadastre uma nova conta bancária'}
+                    {editingConta ? companyUiText("Atualize as informações da conta") : companyUiText("Cadastre uma nova conta bancária")}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="nome">Nome da Conta *</Label>
+                    <Label htmlFor="nome"><CompanyText text={"Nome da Conta *"} /></Label>
                     <Input
                       id="nome"
                       value={formData.nome}
                       onChange={(e) => setFormData(prev => ({ ...prev, nome: e.target.value }))}
-                      placeholder="Ex: Conta Corrente Principal"
+                      placeholder={companyUiText("Ex: Conta Corrente Principal")}
                       required
                     />
                   </div>
                   
                   <div className="grid gap-2">
-                    <Label htmlFor="banco">Banco</Label>
+                    <Label htmlFor="banco"><CompanyText text={"Banco"} /></Label>
                     <Input
                       id="banco"
                       value={formData.banco}
                       onChange={(e) => setFormData(prev => ({ ...prev, banco: e.target.value }))}
-                      placeholder="Ex: Banco do Brasil"
+                      placeholder={companyUiText("Ex: Banco do Brasil")}
                     />
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
-                      <Label htmlFor="agencia">Agência</Label>
+                      <Label htmlFor="agencia"><CompanyText text={"Agência"} /></Label>
                       <Input
                         id="agencia"
                         value={formData.agencia}
@@ -154,7 +158,7 @@ export const ContasBancarias = () => {
                     </div>
                     
                     <div className="grid gap-2">
-                      <Label htmlFor="conta">Conta</Label>
+                      <Label htmlFor="conta"><CompanyText text={"Conta"} /></Label>
                       <Input
                         id="conta"
                         value={formData.conta}
@@ -165,7 +169,7 @@ export const ContasBancarias = () => {
                   </div>
                   
                   <div className="grid gap-2">
-                    <Label htmlFor="saldo_inicial">Saldo Inicial</Label>
+                    <Label htmlFor="saldo_inicial"><CompanyText text={"Saldo Inicial"} /></Label>
                     <Input
                       id="saldo_inicial"
                       type="number"
@@ -177,7 +181,7 @@ export const ContasBancarias = () => {
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="ativo">Conta Ativa</Label>
+                    <Label htmlFor="ativo"><CompanyText text={"Conta Ativa"} /></Label>
                     <Switch
                       id="ativo"
                       checked={formData.ativo}
@@ -187,7 +191,7 @@ export const ContasBancarias = () => {
                 </div>
                 <DialogFooter>
                   <Button type="submit">
-                    {editingConta ? 'Atualizar' : 'Criar Conta'}
+                    {editingConta ? companyUiText("Atualizar") : companyUiText("Criar Conta")}
                   </Button>
                 </DialogFooter>
               </form>
@@ -199,20 +203,21 @@ export const ContasBancarias = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>Banco</TableHead>
-              <TableHead>Agência</TableHead>
-              <TableHead>Conta</TableHead>
-              <TableHead className="text-right">Saldo Inicial</TableHead>
+              <TableHead><CompanyText text={"Nome"} /></TableHead>
+              <TableHead><CompanyText text={"Banco"} /></TableHead>
+              <TableHead><CompanyText text={"Agência"} /></TableHead>
+              <TableHead><CompanyText text={"Conta"} /></TableHead>
+              <TableHead className="text-right"><CompanyText text={"Saldo Inicial"} /></TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+              <TableHead className="text-right"><CompanyText text={"Ações"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {contas.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="text-center text-muted-foreground">
-                  Nenhuma conta bancária cadastrada
+                  
+                  <CompanyText text={"Nenhuma conta bancária cadastrada"} />
                 </TableCell>
               </TableRow>
             ) : (
@@ -227,7 +232,7 @@ export const ContasBancarias = () => {
                   </TableCell>
                   <TableCell>
                     <Badge variant={conta.ativo ? "default" : "secondary"}>
-                      {conta.ativo ? 'Ativa' : 'Inativa'}
+                      {conta.ativo ? companyUiText("Ativa") : companyUiText("Inativa")}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-right">

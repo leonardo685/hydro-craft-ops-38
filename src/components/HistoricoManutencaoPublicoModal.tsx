@@ -1,3 +1,4 @@
+import { companyUiText } from "@/components/CompanyText";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -579,17 +580,17 @@ export function HistoricoManutencaoPublicoModal({ open, onOpenChange, numeroOrde
                   <CardHeader className="items-center pb-4">
                     <CardTitle className="flex items-center gap-2 text-sm">
                       <AlertTriangle className="h-4 w-4 text-amber-500" />
-                      {language === 'pt-BR' ? 'Motivos de Falha' : 'Failure Reasons'}
+                      {language === 'pt-BR' ? companyUiText("Motivos de Falha") : 'Failure Reasons'}
                       <Badge
                         variant="outline"
                         className="text-primary bg-primary/10 border-none ml-2"
                       >
-                        <span>{totalWithFailureReason} {language === 'pt-BR' ? 'registros' : 'records'}</span>
+                        <span>{totalWithFailureReason} {language === 'pt-BR' ? companyUiText("registros") : 'records'}</span>
                       </Badge>
                     </CardTitle>
                     <CardDescription>
                       {language === 'pt-BR' 
-                        ? 'Distribuição dos motivos de falha no histórico' 
+                        ? companyUiText("Distribuição dos motivos de falha no histórico") 
                         : 'Distribution of failure reasons in history'}
                     </CardDescription>
                   </CardHeader>

@@ -1,3 +1,4 @@
+import { companyUiText } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { Button } from "./ui/button";
 import { toast } from "sonner";
@@ -24,7 +25,7 @@ export const RetryWebhookButton = () => {
 
       if (success) {
         console.log("✅ Webhook retry successful");
-        toast.success("Webhook enviado com sucesso!");
+        toast.success(companyUiText("Webhook enviado com sucesso!"));
       } else {
         throw new Error("Falha ao enviar webhook");
       }
@@ -48,7 +49,7 @@ export const RetryWebhookButton = () => {
         disabled={loading}
         variant="default"
       >
-        {loading ? "Enviando..." : "🔄 Retry Webhook MH-033-25"}
+        {loading ? companyUiText("Enviando...") : "🔄 Retry Webhook MH-033-25"}
       </Button>
     </div>
   );

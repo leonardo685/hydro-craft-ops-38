@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -91,8 +92,8 @@ export function OrdensAguardandoRetorno({
     } catch (error) {
       console.error('Erro ao carregar ordens:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao carregar ordens aguardando retorno",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao carregar ordens aguardando retorno"),
         variant: "destructive"
       });
     } finally {
@@ -141,15 +142,15 @@ export function OrdensAguardandoRetorno({
       }
 
       toast({
-        title: "Nota de retorno confirmada",
-        description: "A ordem foi movida para faturadas"
+        title: companyUiText("Nota de retorno confirmada"),
+        description: companyUiText("A ordem foi movida para faturadas")
       });
       loadOrdens();
     } catch (error) {
       console.error('Erro ao confirmar emissão:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao confirmar emissão da nota",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao confirmar emissão da nota"),
         variant: "destructive"
       });
     }
@@ -158,21 +159,23 @@ export function OrdensAguardandoRetorno({
     return <div>
         {/* Header com controle de expansão */}
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold">Ordens Aguardando Retorno</h3>
+          <h3 className="text-lg font-semibold"><CompanyText text={"Ordens Aguardando Retorno"} /></h3>
           {onToggleExpand && <Button variant="ghost" size="sm" onClick={onToggleExpand} className="flex items-center gap-2">
               {isExpanded ? <>
                   <ChevronUp className="h-4 w-4" />
-                  Recolher
+                  
+                  <CompanyText text={"Recolher"} />
                 </> : <>
                   <ChevronDown className="h-4 w-4" />
-                  Expandir
+                  
+                  <CompanyText text={"Expandir"} />
                 </>}
             </Button>}
         </div>
 
         {isExpanded && <Card>
             <CardContent className="p-12 text-center">
-              <p className="text-muted-foreground">Carregando ordens...</p>
+              <p className="text-muted-foreground"><CompanyText text={"Carregando ordens..."} /></p>
             </CardContent>
           </Card>}
       </div>;
@@ -184,10 +187,12 @@ export function OrdensAguardandoRetorno({
         {onToggleExpand && <Button variant="ghost" size="sm" onClick={onToggleExpand} className="flex items-center gap-2">
             {isExpanded ? <>
                 <ChevronUp className="h-4 w-4" />
-                Recolher
+                
+                <CompanyText text={"Recolher"} />
               </> : <>
                 <ChevronDown className="h-4 w-4" />
-                Expandir
+                
+                <CompanyText text={"Expandir"} />
               </>}
           </Button>}
       </div>
@@ -200,10 +205,12 @@ export function OrdensAguardandoRetorno({
                     <div>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <FileText className="h-5 w-5 text-primary" />
-                  Ordem {ordem.numero_ordem}
+                  
+                  <CompanyText text={"Ordem"} /> {ordem.numero_ordem}
                   {ordem.numero_ordem.startsWith('OS-') && ordem.numero_ordem.match(/^OS-\d{13}/) && (
                     <Badge variant="destructive" className="text-xs">
-                      Formato Antigo
+                      
+                      <CompanyText text={"Formato Antigo"} />
                     </Badge>
                   )}
                   {ordem.orcamento_vinculado && (
@@ -217,7 +224,8 @@ export function OrdensAguardandoRetorno({
                       </CardDescription>
                     </div>
                     <Badge className="bg-purple-100 text-purple-700 border-purple-200">
-                      Aguardando Retorno
+                      
+                      <CompanyText text={"Aguardando Retorno"} />
                     </Badge>
                   </div>
                 </CardHeader>
@@ -226,7 +234,7 @@ export function OrdensAguardandoRetorno({
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-muted-foreground" />
                       <div>
-                        <p className="text-sm text-muted-foreground">Data de Entrada</p>
+                        <p className="text-sm text-muted-foreground"><CompanyText text={"Data de Entrada"} /></p>
                         <p className="font-medium">
                           {new Date(ordem.data_entrada).toLocaleDateString('pt-BR')}
                         </p>
@@ -235,25 +243,27 @@ export function OrdensAguardandoRetorno({
                     <div className="flex items-center gap-2">
                       <FileText className="h-4 w-4 text-muted-foreground" />
                       <div>
-                        <p className="text-sm text-muted-foreground">Nota de Entrada</p>
+                        <p className="text-sm text-muted-foreground"><CompanyText text={"Nota de Entrada"} /></p>
                         <p className="font-medium">{ordem.nota_fiscal || '-'}</p>
                       </div>
                     </div>
                   </div>
 
                   {ordem.observacoes_tecnicas && <div className="p-3 bg-muted rounded-lg">
-                      <p className="text-sm text-muted-foreground mb-1">Observações Técnicas:</p>
+                      <p className="text-sm text-muted-foreground mb-1"><CompanyText text={"Observações Técnicas:"} /></p>
                       <p className="text-sm">{ordem.observacoes_tecnicas}</p>
                     </div>}
 
                   <div className="flex gap-2 pt-2">
                     <Button size="sm" className="bg-gradient-primary" onClick={() => handleAbrirModal(ordem)}>
                       <FileText className="h-4 w-4 mr-1" />
-                      Emitir Nota de Retorno
+                      
+                      <CompanyText text={"Emitir Nota de Retorno"} />
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => handleVisualizarOrdem(ordem.id)}>
                       <Eye className="h-4 w-4 mr-1" />
-                      Visualizar Ordem
+                      
+                      <CompanyText text={"Visualizar Ordem"} />
                     </Button>
                   </div>
                 </CardContent>
@@ -264,10 +274,12 @@ export function OrdensAguardandoRetorno({
               <CardContent className="p-12 text-center">
                 <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
                 <h3 className="text-lg font-medium text-foreground mb-2">
-                  Nenhuma ordem aguardando retorno
+                  
+                  <CompanyText text={"Nenhuma ordem aguardando retorno"} />
                 </h3>
                 <p className="text-muted-foreground">
-                  Ordens finalizadas aparecerão aqui para emissão de nota de retorno
+                  
+                  <CompanyText text={"Ordens finalizadas aparecerão aqui para emissão de nota de retorno"} />
                 </p>
               </CardContent>
             </Card>}

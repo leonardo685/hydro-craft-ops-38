@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { FollowUpDialog } from "@/components/followup/FollowUpDialog";
 import { MessageSquareText } from "lucide-react";
 import { supportsFollowUp } from "@/lib/company-features";
@@ -272,8 +273,8 @@ export default function Aprovados() {
     } catch (error) {
       console.error('Erro ao carregar ordens aprovadas:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao carregar ordens aprovadas",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao carregar ordens aprovadas"),
         variant: "destructive"
       });
     } finally {
@@ -376,7 +377,8 @@ export default function Aprovados() {
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => setLaudoModalOpen(true)}>
               <ClipboardCheck className="h-4 w-4 mr-2" />
-              Laudo de Teste
+              
+              <CompanyText text={"Laudo de Teste"} />
             </Button>
             <Button variant="outline">
               <Package className="h-4 w-4 mr-2" />
@@ -507,7 +509,8 @@ export default function Aprovados() {
                               >
                                 <Button variant="outline" size="sm">
                                   <Video className="h-4 w-4 mr-2" />
-                                  Upload Vídeo
+                                  
+                                  <CompanyText text={"Upload Vídeo"} />
                                 </Button>
                               </UploadVideoTesteModal>
                               <Button variant="outline" size="sm" onClick={() => {
@@ -555,7 +558,8 @@ export default function Aprovados() {
                           dataEntrada: ordem.data_entrada || ordem.created_at || '',
                         })}>
                           <Printer className="h-4 w-4 mr-2" />
-                          Etiqueta
+                          
+                          <CompanyText text={"Etiqueta"} />
                         </Button>
 
                         {supportsFollowUp(empresaAtual?.nome) && (
@@ -570,7 +574,8 @@ export default function Aprovados() {
                             numeroOrdem: ordem.recebimentos?.numero_ordem || ordem.numero_ordem || '',
                           })}>
                             <Link2 className="h-4 w-4 mr-2" />
-                            Vincular NFe
+                            
+                            <CompanyText text={"Vincular NFe"} />
                           </Button>
                         )}
                       </div>
@@ -585,9 +590,10 @@ export default function Aprovados() {
                   </Card>) : <Card>
                   <CardContent className="p-12 text-center">
                     <CheckCircle className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
-                    <h3 className="text-lg font-medium text-foreground mb-2">Nenhuma Ordem em produção</h3>
+                    <h3 className="text-lg font-medium text-foreground mb-2"><CompanyText text={"Nenhuma Ordem em produção"} /></h3>
                     <p className="text-muted-foreground">
-                      Aprove análises técnicas para que apareçam aqui
+                      
+                      <CompanyText text={"Aprove análises técnicas para que apareçam aqui"} />
                     </p>
                   </CardContent>
                 </Card>}
@@ -632,22 +638,22 @@ export default function Aprovados() {
 
           if (!notificacaoEnviada) {
             toast({
-              title: "Aviso",
-              description: "Operação concluída, mas notificação não foi enviada após 3 tentativas.",
+              title: companyUiText("Aviso"),
+              description: companyUiText("Operação concluída, mas notificação não foi enviada após 3 tentativas."),
               variant: "destructive"
             });
           }
           
           toast({
-            title: "Ordem finalizada",
+            title: companyUiText("Ordem finalizada"),
             description: fiscalBilling ? "A ordem foi finalizada e enviada para faturamento" : t('analise.rejectedToFinished')
           });
           loadOrdensAprovadas();
         } catch (error) {
           console.error('Erro ao finalizar ordem:', error);
           toast({
-            title: "Erro",
-            description: "Erro ao finalizar ordem",
+            title: companyUiText("Erro"),
+            description: companyUiText("Erro ao finalizar ordem"),
             variant: "destructive"
           });
         }
@@ -665,10 +671,12 @@ export default function Aprovados() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <ClipboardCheck className="h-5 w-5 text-primary" />
-              Abrir Laudo de Teste
+              
+              <CompanyText text={"Abrir Laudo de Teste"} />
             </DialogTitle>
             <DialogDescription>
-              Digite o número da ordem de serviço para visualizar o laudo
+              
+              <CompanyText text={"Digite o número da ordem de serviço para visualizar o laudo"} />
             </DialogDescription>
           </DialogHeader>
           
@@ -714,7 +722,7 @@ export default function Aprovados() {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <History className="h-4 w-4" />
-                  <span>Buscas recentes</span>
+                  <span><CompanyText text={"Buscas recentes"} /></span>
                 </div>
                 <ScrollArea className="max-h-[200px]">
                   <div className="space-y-1">
@@ -738,11 +746,13 @@ export default function Aprovados() {
                             </span>
                             {busca.temLaudo ? (
                               <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-                                Com laudo
+                                
+                                <CompanyText text={"Com laudo"} />
                               </Badge>
                             ) : (
                               <Badge variant="outline" className="text-xs bg-amber-50 text-amber-700 border-amber-200">
-                                Sem laudo
+                                
+                                <CompanyText text={"Sem laudo"} />
                               </Badge>
                             )}
                           </div>

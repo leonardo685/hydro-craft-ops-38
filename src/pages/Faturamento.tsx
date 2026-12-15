@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -554,10 +555,12 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
             <Tabs defaultValue="ordens-retorno" className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="ordens-retorno">
-                  Ordens Aguardando Retorno ({ordensRetornoFiltradas.length})
+                  
+                  <CompanyText text={"Ordens Aguardando Retorno ("} />{ordensRetornoFiltradas.length})
                 </TabsTrigger>
                 <TabsTrigger value="orcamentos-faturamento">
-                  Orçamentos Aguardando Faturamento ({orcamentosEmFaturamentoFiltrados.length})
+                  
+                  <CompanyText text={"Orçamentos Aguardando Faturamento ("} />{orcamentosEmFaturamentoFiltrados.length})
                 </TabsTrigger>
               </TabsList>
 
@@ -566,13 +569,14 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Filter className="h-5 w-5" />
-                    Filtros
+                    
+                    <CompanyText text={"Filtros"} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Nº Ordem</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Nº Ordem"} /></label>
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -585,7 +589,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Data Início</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Data Início"} /></label>
                       <Input
                         type="date"
                         value={dataInicioFat}
@@ -593,7 +597,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       />
                     </div>
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Data Fim</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Data Fim"} /></label>
                       <Input
                         type="date"
                         value={dataFimFat}
@@ -601,10 +605,10 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       />
                     </div>
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Cliente</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Cliente"} /></label>
                       <Input
                         type="text"
-                        placeholder="Buscar por cliente"
+                        placeholder={companyUiText("Buscar por cliente")}
                         value={clienteFiltroFat}
                         onChange={(e) => setClienteFiltroFat(e.target.value)}
                       />
@@ -620,7 +624,8 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                         }}
                         className="w-full"
                       >
-                        Limpar
+                        
+                        <CompanyText text={"Limpar"} />
                       </Button>
                     </div>
                   </div>
@@ -636,10 +641,11 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                     <CardContent className="p-12 text-center">
                       <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
                       <h3 className="text-lg font-medium text-foreground mb-2">
-                        Nenhuma ordem encontrada
+                        
+                        <CompanyText text={"Nenhuma ordem encontrada"} />
                       </h3>
                       <p className="text-muted-foreground">
-                        {temFiltrosAtivosFat ? 'Ajuste os filtros para encontrar ordens' : 'Nenhuma ordem aguardando retorno'}
+                        {temFiltrosAtivosFat ? companyUiText("Ajuste os filtros para encontrar ordens") : companyUiText("Nenhuma ordem aguardando retorno")}
                       </p>
                     </CardContent>
                   </Card>
@@ -666,7 +672,8 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                                   </Badge>
                                   {ordem.nota_fiscal && (
                                     <Badge variant="outline" className="text-xs">
-                                      Pedido: {ordem.nota_fiscal}
+                                      
+                                      <CompanyText text={"Pedido:"} /> {ordem.nota_fiscal}
                                     </Badge>
                                   )}
                                 </div>
@@ -684,13 +691,13 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       <CardContent className="space-y-4">
                         <div className="grid md:grid-cols-2 gap-4 p-4 bg-gradient-secondary rounded-lg">
                           <div>
-                            <p className="text-sm text-muted-foreground">Valor do Orçamento</p>
+                            <p className="text-sm text-muted-foreground"><CompanyText text={"Valor do Orçamento"} /></p>
                             <p className="text-xl font-bold text-primary">
                               $ {item.valor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                             </p>
                           </div>
                           <div>
-                            <p className="text-sm text-muted-foreground">Data de Aprovação</p>
+                            <p className="text-sm text-muted-foreground"><CompanyText text={"Data de Aprovação"} /></p>
                             <p className="text-lg font-semibold">
                               {item.data_aprovacao ? new Date(item.data_aprovacao).toLocaleDateString('pt-BR') : '-'}
                             </p>
@@ -704,7 +711,8 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                             onClick={() => handleEmitirNF(item)}
                           >
                             <FileText className="h-4 w-4 mr-1" />
-                            Emitir Nota Fiscal
+                            
+                            <CompanyText text={"Emitir Nota Fiscal"} />
                           </Button>
                         </div>
                       </CardContent>
@@ -715,10 +723,11 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                     <CardContent className="p-12 text-center">
                       <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
                       <h3 className="text-lg font-medium text-foreground mb-2">
-                        Nenhum orçamento encontrado
+                        
+                        <CompanyText text={"Nenhum orçamento encontrado"} />
                       </h3>
                       <p className="text-muted-foreground">
-                        {temFiltrosAtivosFat ? 'Ajuste os filtros para encontrar orçamentos' : 'Nenhum orçamento aguardando faturamento'}
+                        {temFiltrosAtivosFat ? companyUiText("Ajuste os filtros para encontrar orçamentos") : companyUiText("Nenhum orçamento aguardando faturamento")}
                       </p>
                     </CardContent>
                   </Card>
@@ -734,10 +743,12 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
             <Tabs defaultValue="notas-retorno" className="w-full">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="notas-retorno">
-                  Notas de Retorno ({notasFiltradas.filter(n => n.tipo === 'nota_retorno').length})
+                  
+                  <CompanyText text={"Notas de Retorno ("} />{notasFiltradas.filter(n => n.tipo === 'nota_retorno').length})
                 </TabsTrigger>
                 <TabsTrigger value="notas-faturamento">
-                  Notas de Faturamento ({notasFiltradas.filter(n => n.tipo !== 'nota_retorno').length})
+                  
+                  <CompanyText text={"Notas de Faturamento ("} />{notasFiltradas.filter(n => n.tipo !== 'nota_retorno').length})
                 </TabsTrigger>
               </TabsList>
 
@@ -746,7 +757,8 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
                     <Filter className="h-5 w-5" />
-                    Filtros
+                    
+                    <CompanyText text={"Filtros"} />
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -757,7 +769,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                           type="text"
-                          placeholder="Buscar por NF..."
+                          placeholder={companyUiText("Buscar por NF...")}
                           value={nfFiltro}
                           onChange={(e) => setNfFiltro(e.target.value)}
                           className="pl-9"
@@ -765,12 +777,12 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Nº Orçamento</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Nº Orçamento"} /></label>
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                           type="text"
-                          placeholder="Buscar por orçamento..."
+                          placeholder={companyUiText("Buscar por orçamento...")}
                           value={orcamentoFiltro}
                           onChange={(e) => setOrcamentoFiltro(e.target.value)}
                           className="pl-9"
@@ -778,12 +790,12 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Nº Pedido</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Nº Pedido"} /></label>
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                           type="text"
-                          placeholder="Buscar por pedido..."
+                          placeholder={companyUiText("Buscar por pedido...")}
                           value={pedidoFiltro}
                           onChange={(e) => setPedidoFiltro(e.target.value)}
                           className="pl-9"
@@ -791,7 +803,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       </div>
                     </div>
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Data Início</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Data Início"} /></label>
                       <Input
                         type="date"
                         value={dataInicio}
@@ -799,7 +811,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       />
                     </div>
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Data Fim</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Data Fim"} /></label>
                       <Input
                         type="date"
                         value={dataFim}
@@ -807,10 +819,10 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                       />
                     </div>
                     <div>
-                      <label className="text-sm text-muted-foreground mb-2 block">Cliente</label>
+                      <label className="text-sm text-muted-foreground mb-2 block"><CompanyText text={"Cliente"} /></label>
                       <Input
                         type="text"
-                        placeholder="Buscar por cliente"
+                        placeholder={companyUiText("Buscar por cliente")}
                         value={clienteFiltro}
                         onChange={(e) => setClienteFiltro(e.target.value)}
                       />
@@ -828,7 +840,8 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                         }}
                         className="w-full"
                       >
-                        Limpar
+                        
+                        <CompanyText text={"Limpar"} />
                       </Button>
                     </div>
                   </div>
@@ -845,7 +858,8 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                           <div>
                             <CardTitle className="text-lg flex items-center gap-2">
                               <FileText className="h-5 w-5 text-primary" />
-                              Nota de Retorno {nota.numero_nota_retorno ? `Nº ${nota.numero_nota_retorno}` : `- ${nota.numero_ordem}`}
+                              
+                              <CompanyText text={"Nota de Retorno"} /> {nota.numero_nota_retorno ? `Nº ${nota.numero_nota_retorno}` : `- ${nota.numero_ordem}`}
                             </CardTitle>
                             <CardDescription className="mt-1">
                               {nota.equipamento} - {nota.cliente_nome}
@@ -853,16 +867,19 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                           </div>
                           <div className="flex items-center gap-2 flex-wrap justify-end">
                             <Badge className="bg-green-100 text-green-700 border-green-200">
-                              Faturado
+                              
+                              <CompanyText text={"Faturado"} />
                             </Badge>
                             {nota.numero_orcamento && (
                               <Badge variant="outline" className="text-primary border-primary/30">
-                                Orçamento: {nota.numero_orcamento}
+                                
+                                <CompanyText text={"Orçamento:"} /> {nota.numero_orcamento}
                               </Badge>
                             )}
                             {normalizarNumeroPedido(nota.numero_pedido) && (
                               <Badge variant="outline" className="text-primary border-primary/30">
-                                Pedido: {normalizarNumeroPedido(nota.numero_pedido)}
+                                
+                                <CompanyText text={"Pedido:"} /> {normalizarNumeroPedido(nota.numero_pedido)}
                               </Badge>
                             )}
                           </div>
@@ -873,7 +890,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
                             <div>
-                              <p className="text-sm text-muted-foreground">Data de Entrada</p>
+                              <p className="text-sm text-muted-foreground"><CompanyText text={"Data de Entrada"} /></p>
                               <p className="font-medium">
                                 {new Date(nota.data_entrada).toLocaleDateString('pt-BR')}
                               </p>
@@ -882,8 +899,8 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                           <div className="flex items-center gap-2">
                             <FileText className="h-4 w-4 text-muted-foreground" />
                             <div>
-                              <p className="text-sm text-muted-foreground">Tipo</p>
-                              <p className="font-medium">Nota de Retorno</p>
+                              <p className="text-sm text-muted-foreground"><CompanyText text={"Tipo"} /></p>
+                              <p className="font-medium"><CompanyText text={"Nota de Retorno"} /></p>
                             </div>
                           </div>
                         </div>
@@ -919,13 +936,15 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                                 onClick={() => window.open(nota.pdf_nota_retorno, '_blank')}
                               >
                                 <Eye className="h-4 w-4 mr-1" />
-                                Visualizar PDF
+                                
+                                <CompanyText text={"Visualizar PDF"} />
                               </Button>
                             </>
                           )}
                           {!nota.pdf_nota_retorno && (
                             <Badge variant="outline" className="text-muted-foreground">
-                              PDF não disponível
+                              
+                              <CompanyText text={"PDF não disponível"} />
                             </Badge>
                           )}
                         </div>
@@ -937,10 +956,11 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                     <CardContent className="p-12 text-center">
                       <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
                       <h3 className="text-lg font-medium text-foreground mb-2">
-                        Nenhuma nota de retorno encontrada
+                        
+                        <CompanyText text={"Nenhuma nota de retorno encontrada"} />
                       </h3>
                       <p className="text-muted-foreground">
-                        {temFiltrosAtivos ? 'Ajuste os filtros para encontrar notas' : 'Nenhuma nota de retorno faturada ainda'}
+                        {temFiltrosAtivos ? companyUiText("Ajuste os filtros para encontrar notas") : companyUiText("Nenhuma nota de retorno faturada ainda")}
                       </p>
                     </CardContent>
                   </Card>
@@ -957,7 +977,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                           <div>
                             <CardTitle className="text-lg flex items-center gap-2">
                               <FileText className="h-5 w-5 text-primary" />
-                              {nota.tipo === 'orcamento_com_entrada' ? 'Nota de Faturamento - OS' : 'Nota de Faturamento'}
+                              {nota.tipo === 'orcamento_com_entrada' ? companyUiText("Nota de Faturamento - OS") : companyUiText("Nota de Faturamento")}
                               {nota.numero_nf ? ` Nº ${nota.numero_nf}` : ` - ${nota.numero_ordem}`}
                             </CardTitle>
                             <CardDescription className="mt-1">
@@ -966,16 +986,19 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                           </div>
                           <div className="flex items-center gap-2 flex-wrap justify-end">
                             <Badge className="bg-green-100 text-green-700 border-green-200">
-                              Faturado
+                              
+                              <CompanyText text={"Faturado"} />
                             </Badge>
                             {nota.numero_orcamento && (
                               <Badge variant="outline" className="text-primary border-primary/30">
-                                Orçamento: {nota.numero_orcamento}
+                                
+                                <CompanyText text={"Orçamento:"} /> {nota.numero_orcamento}
                               </Badge>
                             )}
                             {normalizarNumeroPedido((nota as any).numero_pedido) && (
                               <Badge variant="outline" className="text-primary border-primary/30">
-                                Pedido: {normalizarNumeroPedido((nota as any).numero_pedido)}
+                                
+                                <CompanyText text={"Pedido:"} /> {normalizarNumeroPedido((nota as any).numero_pedido)}
                               </Badge>
                             )}
                           </div>
@@ -986,7 +1009,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                           <div className="flex items-center gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground" />
                             <div>
-                              <p className="text-sm text-muted-foreground">Data de Entrada</p>
+                              <p className="text-sm text-muted-foreground"><CompanyText text={"Data de Entrada"} /></p>
                               <p className="font-medium">
                                 {new Date(nota.data_entrada).toLocaleDateString('pt-BR')}
                               </p>
@@ -995,9 +1018,9 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                           <div className="flex items-center gap-2">
                             <FileText className="h-4 w-4 text-muted-foreground" />
                             <div>
-                              <p className="text-sm text-muted-foreground">Tipo</p>
+                              <p className="text-sm text-muted-foreground"><CompanyText text={"Tipo"} /></p>
                               <p className="font-medium">
-                                {nota.tipo === 'orcamento_com_entrada' ? 'Nota de Faturamento - OS' : 'Nota de Faturamento'}
+                                {nota.tipo === 'orcamento_com_entrada' ? companyUiText("Nota de Faturamento - OS") : companyUiText("Nota de Faturamento")}
                               </p>
                             </div>
                           </div>
@@ -1034,13 +1057,15 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                                 onClick={() => window.open(nota.pdf_nota_fiscal, '_blank')}
                               >
                                 <Eye className="h-4 w-4 mr-1" />
-                                Visualizar PDF
+                                
+                                <CompanyText text={"Visualizar PDF"} />
                               </Button>
                             </>
                           )}
                           {!nota.pdf_nota_fiscal && (
                             <Badge variant="outline" className="text-muted-foreground">
-                              PDF não disponível
+                              
+                              <CompanyText text={"PDF não disponível"} />
                             </Badge>
                           )}
                         </div>
@@ -1052,10 +1077,11 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
                     <CardContent className="p-12 text-center">
                       <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground/50" />
                       <h3 className="text-lg font-medium text-foreground mb-2">
-                        Nenhuma nota de faturamento encontrada
+                        
+                        <CompanyText text={"Nenhuma nota de faturamento encontrada"} />
                       </h3>
                       <p className="text-muted-foreground">
-                        {temFiltrosAtivos ? 'Ajuste os filtros para encontrar notas' : 'Nenhuma nota de faturamento emitida ainda'}
+                        {temFiltrosAtivos ? companyUiText("Ajuste os filtros para encontrar notas") : companyUiText("Nenhuma nota de faturamento emitida ainda")}
                       </p>
                     </CardContent>
                   </Card>

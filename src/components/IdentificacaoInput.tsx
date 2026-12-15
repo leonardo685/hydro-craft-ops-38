@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -61,19 +62,19 @@ export const IdentificacaoInput = ({
 
   const handleSearch = async () => {
     if (tipoIdentificacao !== 'cnpj') {
-      toast.info('Busca automática disponível apenas para CNPJ brasileiro');
+      toast.info(companyUiText("Busca automática disponível apenas para CNPJ brasileiro"));
       return;
     }
 
     const cnpjNumbers = value.replace(/\D/g, '');
     
     if (cnpjNumbers === '00000000000000') {
-      toast.info('CNPJ genérico detectado. Preencha os campos manualmente.');
+      toast.info(companyUiText("CNPJ genérico detectado. Preencha os campos manualmente."));
       return;
     }
 
     if (cnpjNumbers.length !== 14) {
-      toast.error('CNPJ deve ter 14 dígitos');
+      toast.error(companyUiText("CNPJ deve ter 14 dígitos"));
       return;
     }
 
@@ -103,10 +104,10 @@ export const IdentificacaoInput = ({
       };
 
       onDataFetch?.(mappedData);
-      toast.success('Dados importados com sucesso!');
+      toast.success(companyUiText("Dados importados com sucesso!"));
     } catch (error) {
       console.error('Erro ao consultar CNPJ:', error);
-      toast.error('Erro ao consultar CNPJ. Verifique sua conexão.');
+      toast.error(companyUiText("Erro ao consultar CNPJ. Verifique sua conexão."));
     } finally {
       setIsLoading(false);
     }
@@ -127,7 +128,7 @@ export const IdentificacaoInput = ({
     <div className="space-y-3">
       {showTipoSelector && (
         <div className="space-y-2">
-          <Label>País / Tipo de Identificação</Label>
+          <Label><CompanyText text={"País / Tipo de Identificação"} /></Label>
           <RadioGroup
             value={tipoIdentificacao}
             onValueChange={(v) => handleTipoChange(v as TipoIdentificacao)}
@@ -138,14 +139,16 @@ export const IdentificacaoInput = ({
               <RadioGroupItem value="cnpj" id="id-cnpj" />
               <Label htmlFor="id-cnpj" className="flex items-center gap-2 cursor-pointer font-normal">
                 <span>🇧🇷</span>
-                Brasil (CNPJ)
+                
+                <CompanyText text={"Brasil (CNPJ)"} />
               </Label>
             </div>
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="ein" id="id-ein" />
               <Label htmlFor="id-ein" className="flex items-center gap-2 cursor-pointer font-normal">
                 <span>🇺🇸</span>
-                EUA (EIN)
+                
+                <CompanyText text={"EUA (EIN)"} />
               </Label>
             </div>
           </RadioGroup>
@@ -177,13 +180,14 @@ export const IdentificacaoInput = ({
               ) : (
                 <Search className="h-4 w-4" />
               )}
-              {isLoading ? 'Pesquisando...' : 'Pesquisar'}
+              {isLoading ? companyUiText("Pesquisando...") : companyUiText("Pesquisar")}
             </Button>
           )}
         </div>
         {tipoIdentificacao === 'cnpj' && onDataFetch && (
           <p className="text-xs text-muted-foreground mt-1">
-            Clique em Pesquisar para buscar dados automaticamente
+            
+            <CompanyText text={"Clique em Pesquisar para buscar dados automaticamente"} />
           </p>
         )}
       </div>

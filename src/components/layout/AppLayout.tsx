@@ -1,3 +1,4 @@
+import { companyUiText } from "@/components/CompanyText";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "./AppSidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -47,7 +48,7 @@ export function AppLayout({ children }: AppLayoutProps) {
                   variant="outline"
                   size="icon"
                   onClick={() => setScanOpen(true)}
-                  title={language === 'en' ? 'Scan QR Code' : 'Ler QR Code'}
+                  title={language === 'en' ? 'Scan QR Code' : companyUiText("Ler QR Code")}
                   className="rounded-full h-9 w-9"
                 >
                   <QrCode className="w-4 h-4" />

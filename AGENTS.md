@@ -30,3 +30,6 @@
 - Supplier directory and send dialog share `src/lib/supplier-emails.ts`; keep contacts in the existing company-owned supplier rows to avoid duplicate supplier registries.
 
 - Customer portal media is enriched server-side only from the verified-email report’s authorized company/order IDs; sign stored media references, exclude unpublished follow-up files and mismatched signature paths, and never accept caller-supplied scopes.
+
+- MEC HYDRO language is company-locked by LanguageContext; static audited copy uses CompanyText/companyUiText and companyUiFormat inserts identity values after translation, preserving Brazilian copy and proper names.
+- Shared Input/Textarea translate eligible free text on blur through authenticated, membership-scoped translate-company-text; exclude identities/contact data, preserve numerical values, reject stale responses and block saves during pending/failed translation to avoid untranslated or overwritten records.

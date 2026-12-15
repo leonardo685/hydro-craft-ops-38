@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { expectedPaymentDate, invoiceDeliveryDate, quoteServiceCategoryId, shouldCreateInvoiceFinancialEntry } from '@/lib/delivery-billing';
 import { preparePDFPrint } from '@/lib/print-pdf';
 import { Printer } from 'lucide-react';
@@ -59,7 +60,7 @@ const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     return (
       <div className="rounded-lg border border-border bg-background/95 p-2 text-sm shadow-md backdrop-blur-sm">
-        <p className="text-foreground">{`Valor: ${new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(payload[0].value)}`}</p>
+        <p className="text-foreground">{companyUiFormat("Valor: {{0}}", [new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(payload[0].value)])}</p>
       </div>
     );
   }
@@ -72,7 +73,7 @@ const CustomTooltipCount = ({ active, payload }: any) => {
     const count = payload[0].value;
     return (
       <div className="rounded-lg border border-border bg-background/95 p-2 text-sm shadow-md backdrop-blur-sm">
-        <p className="text-foreground">{`Quantidade: ${count} orçamento${count !== 1 ? 's' : ''}`}</p>
+        <p className="text-foreground">{companyUiFormat("Quantidade: {{0}} orçamento{{1}}", [count, count !== 1 ? 's' : ''])}</p>
       </div>
     );
   }
@@ -374,7 +375,7 @@ export default function Orcamentos() {
 
   const handleCopiarDeOrcamento = async () => {
     if (!selectedOrcamentoCopia || !empresaAtual?.id) {
-      toast.error('Selecione um orçamento para copiar');
+      toast.error(companyUiText("Selecione um orçamento para copiar"));
       return;
     }
 
@@ -406,7 +407,7 @@ export default function Orcamentos() {
       setSearchTermOrcamento('');
     } catch (error) {
       console.error('Erro ao copiar orçamento:', error);
-      toast.error('Erro ao copiar dados do orçamento');
+      toast.error(companyUiText("Erro ao copiar dados do orçamento"));
     } finally {
       setCarregandoCopia(false);
     }
@@ -622,7 +623,7 @@ export default function Orcamentos() {
 
       if (error) {
         console.error('Erro ao reprovar orçamento:', error);
-        toast.error('Erro ao reprovar orçamento');
+        toast.error(companyUiText("Erro ao reprovar orçamento"));
         return;
       }
 
@@ -2008,9 +2009,9 @@ export default function Orcamentos() {
                         <Calculator className="h-5 w-5 text-primary" />
                       </div>
                       <div>
-                        <CardTitle className="text-lg">{empresaAtual?.nome?.toUpperCase().includes('MEC HYDRO') ? 'Pricing' : 'Precificação'}</CardTitle>
+                        <CardTitle className="text-lg">{empresaAtual?.nome?.toUpperCase().includes('MEC HYDRO') ? 'Pricing' : companyUiText("Precificação")}</CardTitle>
                         <CardDescription>
-                          {empresaAtual?.nome?.toUpperCase().includes('MEC HYDRO') ? 'Price estimate without creating a quote' : 'Estimativa de preço sem criar orçamento'}
+                          {empresaAtual?.nome?.toUpperCase().includes('MEC HYDRO') ? 'Price estimate without creating a quote' : companyUiText("Estimativa de preço sem criar orçamento")}
                         </CardDescription>
                       </div>
                     </div>
@@ -2064,7 +2065,8 @@ export default function Orcamentos() {
                                       <span className="font-medium">{ordem.recebimentos?.numero_ordem || ordem.numero_ordem}</span>
                                       {isFinalizada && (
                                         <Badge variant="outline" className="text-[10px] py-0 h-4 border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950/30">
-                                          Finalizada
+                                          
+                                          <CompanyText text={"Finalizada"} />
                                         </Badge>
                                       )}
                                     </div>
@@ -2110,7 +2112,7 @@ export default function Orcamentos() {
                               <div className="p-3 rounded-lg border border-amber-500/40 bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 text-sm flex items-start gap-2">
                                 <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                                 <div>
-                                  <strong>Esta ordem já foi finalizada.</strong> Você ainda pode criar um novo orçamento baseado nela — uma confirmação será exibida ao continuar.
+                                  <strong><CompanyText text={"Esta ordem já foi finalizada."} /></strong>  <CompanyText text={"Você ainda pode criar um novo orçamento baseado nela — uma confirmação será exibida ao continuar."} />
                                 </div>
                               </div>
                             )}
@@ -2136,21 +2138,22 @@ export default function Orcamentos() {
                         <Copy className="h-5 w-5 text-secondary-foreground" />
                       </div>
                       <div>
-                        <CardTitle className="text-lg">Copiar de Orçamento Existente</CardTitle>
+                        <CardTitle className="text-lg"><CompanyText text={"Copiar de Orçamento Existente"} /></CardTitle>
                         <CardDescription>
-                          Copiar peças, serviços, usinagem e fotos de um orçamento existente
+                          
+                          <CompanyText text={"Copiar peças, serviços, usinagem e fotos de um orçamento existente"} />
                         </CardDescription>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0 space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="search-orcamento-copia">Buscar orçamento</Label>
+                      <Label htmlFor="search-orcamento-copia"><CompanyText text={"Buscar orçamento"} /></Label>
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                           id="search-orcamento-copia"
-                          placeholder="Buscar por número, cliente ou equipamento..."
+                          placeholder={companyUiText("Buscar por número, cliente ou equipamento...")}
                           value={searchTermOrcamento}
                           onChange={(e) => setSearchTermOrcamento(e.target.value)}
                           className="pl-10"
@@ -2159,10 +2162,10 @@ export default function Orcamentos() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>Selecionar orçamento</Label>
+                      <Label><CompanyText text={"Selecionar orçamento"} /></Label>
                       <Select onValueChange={(value) => setSelectedOrcamentoCopia(orcamentos.find(o => o.id === value))}>
                         <SelectTrigger>
-                          <SelectValue placeholder="Selecione um orçamento..." />
+                          <SelectValue placeholder={companyUiText("Selecione um orçamento...")} />
                         </SelectTrigger>
                         <SelectContent className="max-h-60">
                           {orcamentosParaCopia.length > 0 ? (
@@ -2180,7 +2183,7 @@ export default function Orcamentos() {
                             <SelectItem value="no-orc" disabled>
                               <div className="text-center text-muted-foreground">
                                 <FileText className="h-4 w-4 mx-auto mb-1 opacity-50" />
-                                <p>Nenhum orçamento encontrado</p>
+                                <p><CompanyText text={"Nenhum orçamento encontrado"} /></p>
                               </div>
                             </SelectItem>
                           )}
@@ -2206,7 +2209,7 @@ export default function Orcamentos() {
                       disabled={!selectedOrcamentoCopia || carregandoCopia}
                       className="w-full"
                     >
-                      {carregandoCopia ? 'Carregando...' : 'Criar orçamento com dados copiados'}
+                      {carregandoCopia ? companyUiText("Carregando...") : companyUiText("Criar orçamento com dados copiados")}
                     </Button>
                   </CardContent>
                 </Card>
@@ -2219,10 +2222,10 @@ export default function Orcamentos() {
         <div className="flex flex-wrap items-center gap-2 justify-end">
           <Select value={filtroAnoCards} onValueChange={setFiltroAnoCards}>
             <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="Ano" />
+              <SelectValue placeholder={companyUiText("Ano")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="todos">Todos os anos</SelectItem>
+              <SelectItem value="todos"><CompanyText text={"Todos os anos"} /></SelectItem>
               {anosDisponiveisCards.map(ano => (
                 <SelectItem key={ano} value={String(ano)}>{ano}</SelectItem>
               ))}
@@ -2230,10 +2233,10 @@ export default function Orcamentos() {
           </Select>
           <Select value={filtroMesCards} onValueChange={setFiltroMesCards}>
             <SelectTrigger className="w-[160px]">
-              <SelectValue placeholder="Mês" />
+              <SelectValue placeholder={companyUiText("Mês")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="todos">Todos os meses</SelectItem>
+              <SelectItem value="todos"><CompanyText text={"Todos os meses"} /></SelectItem>
               {['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'].map((mes, i) => (
                 <SelectItem key={i} value={String(i)}>{mes}</SelectItem>
               ))}
@@ -2274,11 +2277,11 @@ export default function Orcamentos() {
           <div
             role="button"
             onClick={() => setFiltroAReceber(v => !v)}
-            title={language === 'en' ? 'Click to show only unpaid invoices' : 'Clique para ver só invoices a receber'}
+            title={language === 'en' ? 'Click to show only unpaid invoices' : companyUiText("Clique para ver só invoices a receber")}
             className={cn("group rounded-2xl border p-5 shadow-lg", filtroAReceber ? "border-primary bg-primary/10" : "border-border/50 bg-card/40", "transition-all duration-300 hover:-translate-y-1 cursor-pointer")}
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-medium text-muted-foreground">{language === 'en' ? 'To Be Received' : 'A Receber'}</h3>
+              <h3 className="text-sm font-medium text-muted-foreground">{language === 'en' ? 'To Be Received' : companyUiText("A Receber")}</h3>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="mt-4">
@@ -2286,7 +2289,7 @@ export default function Orcamentos() {
                 {aReceberSummary.total.toLocaleString(isUSCompany ? 'en-US' : 'pt-BR', { style: 'currency', currency: isUSCompany ? 'USD' : 'BRL' })}
               </p>
               <p className="text-xs text-muted-foreground mt-1">
-                {aReceberSummary.count} {language === 'en' ? 'unpaid invoices' : 'invoices não recebidos'}
+                {aReceberSummary.count} {language === 'en' ? 'unpaid invoices' : companyUiText("invoices não recebidos")}
               </p>
             </div>
           </div>
@@ -2602,7 +2605,7 @@ export default function Orcamentos() {
 
               {/* Filtro por Ordem Referenciada */}
               <div className="space-y-2">
-                <Label htmlFor="filtro-ordem-ref">OS Vinculada</Label>
+                <Label htmlFor="filtro-ordem-ref"><CompanyText text={"OS Vinculada"} /></Label>
                 <Input
                   id="filtro-ordem-ref"
                   placeholder="Ex: MH-029-26"
@@ -2636,8 +2639,8 @@ export default function Orcamentos() {
 
         {filtroAReceber && (
           <div className="flex items-center justify-between rounded-lg border border-primary/40 bg-primary/5 px-4 py-2 text-sm">
-            <span>{language === 'en' ? 'Showing only unpaid invoices (Finalized tab)' : 'Mostrando só invoices a receber (aba Finalizado)'}</span>
-            <Button size="sm" variant="ghost" onClick={() => setFiltroAReceber(false)}>{language === 'en' ? 'Clear' : 'Limpar'}</Button>
+            <span>{language === 'en' ? 'Showing only unpaid invoices (Finalized tab)' : companyUiText("Mostrando só invoices a receber (aba Finalizado)")}</span>
+            <Button size="sm" variant="ghost" onClick={() => setFiltroAReceber(false)}>{language === 'en' ? 'Clear' : companyUiText("Limpar")}</Button>
           </div>
         )}
         <Tabs defaultValue="pendente" className="space-y-4">
@@ -2680,7 +2683,7 @@ export default function Orcamentos() {
                             const money = (amount: number) => amount.toLocaleString(isUSCompany ? 'en-US' : 'pt-BR', { style: 'currency', currency: isUSCompany ? 'USD' : 'BRL' });
                             return (
                               <>
-                                <p><span className="font-medium">{t('orcamentos.value')}:</span> {money(value)}{urg > 0 && <span className="text-xs text-muted-foreground ml-1">(+{Number(item.urgency_fee_percentual)}% urg.)</span>}</p>
+                                <p><span className="font-medium">{t('orcamentos.value')}:</span> {money(value)}{urg > 0 && <span className="text-xs text-muted-foreground ml-1">(+{Number(item.urgency_fee_percentual)}<CompanyText text={"% urg.)"} /></span>}</p>
                                 {isUSCompany && <p><span className="font-medium">Sales Tax:</span> {money(salesTax)}</p>}
                               </>
                             );
@@ -2710,7 +2713,7 @@ export default function Orcamentos() {
                           variant="outline"
                           size="sm"
                           onClick={() => abrirPrecificacao(item)}
-                          title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : 'Precificação'}
+                          title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : companyUiText("Precificação")}
                         >
                           <DollarSign className="h-4 w-4" />
                         </Button>
@@ -2718,16 +2721,16 @@ export default function Orcamentos() {
                           variant="outline"
                           size="sm"
                           onClick={() => editarOrcamento(item)}
-                          title={language === 'en' ? 'Edit' : language === 'es' ? 'Editar' : 'Editar'}
+                          title={language === 'en' ? 'Edit' : language === 'es' ? companyUiText("Editar") : companyUiText("Editar")}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'} aria-label={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : 'Peças'}</Button>
+                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : companyUiText("Enviar peças aos fornecedores")} aria-label={language === 'en' ? 'Send parts to suppliers' : companyUiText("Enviar peças aos fornecedores")}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : companyUiText("Peças")}</Button>
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => setEmailQuote(item)}
-                          title="Enviar por e-mail"
+                          title={companyUiText("Enviar por e-mail")}
                         >
                           <Mail className="h-4 w-4" />
                         </Button>
@@ -2739,12 +2742,12 @@ export default function Orcamentos() {
                         >
                           <Download className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => gerarPDFOrcamento(item, language, true)} title={language === 'en' ? 'Print' : 'Imprimir'} aria-label={language === 'en' ? 'Print' : 'Imprimir'}><Printer className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => gerarPDFOrcamento(item, language, true)} title={language === 'en' ? 'Print' : companyUiText("Imprimir")} aria-label={language === 'en' ? 'Print' : companyUiText("Imprimir")}><Printer className="h-4 w-4" /></Button>
                         <Button
                           size="sm"
                           onClick={() => handleReprovarOrcamento(item.id)}
                           className="bg-red-600 hover:bg-red-700 text-white"
-                          title={language === 'en' ? 'Reject quote' : language === 'es' ? 'Rechazar presupuesto' : 'Reprovar orçamento'}
+                          title={language === 'en' ? 'Reject quote' : language === 'es' ? 'Rechazar presupuesto' : companyUiText("Reprovar orçamento")}
                         >
                           <X className="h-4 w-4" />
                         </Button>
@@ -2752,7 +2755,7 @@ export default function Orcamentos() {
                           size="sm"
                           onClick={() => handleAprovarOrcamento(item)}
                           className="bg-green-600 hover:bg-green-700 text-white"
-                          title={language === 'en' ? 'Approve' : language === 'es' ? 'Aprobar' : 'Aprovar'}
+                          title={language === 'en' ? 'Approve' : language === 'es' ? 'Aprobar' : companyUiText("Aprovar")}
                         >
                           <Check className="h-4 w-4" />
                         </Button>
@@ -2808,7 +2811,7 @@ export default function Orcamentos() {
                             const money = (amount: number) => amount.toLocaleString(isUSCompany ? 'en-US' : 'pt-BR', { style: 'currency', currency: isUSCompany ? 'USD' : 'BRL' });
                             return (
                               <>
-                                <p><span className="font-medium">{t('orcamentos.value')}:</span> {money(value)}{urg > 0 && <span className="text-xs text-muted-foreground ml-1">(+{Number(item.urgency_fee_percentual)}% urg.)</span>}</p>
+                                <p><span className="font-medium">{t('orcamentos.value')}:</span> {money(value)}{urg > 0 && <span className="text-xs text-muted-foreground ml-1">(+{Number(item.urgency_fee_percentual)}<CompanyText text={"% urg.)"} /></span>}</p>
                                 {isUSCompany && <p><span className="font-medium">Sales Tax:</span> {money(salesTax)}</p>}
                               </>
                             );
@@ -2838,7 +2841,7 @@ export default function Orcamentos() {
                           variant="outline"
                           size="sm"
                           onClick={() => abrirPrecificacao(item)}
-                          title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : 'Precificação'}
+                          title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : companyUiText("Precificação")}
                         >
                           <DollarSign className="h-4 w-4" />
                         </Button>
@@ -2846,7 +2849,7 @@ export default function Orcamentos() {
                           variant="outline"
                           size="sm"
                           onClick={() => editarOrcamento(item)}
-                          title={language === 'en' ? 'Edit' : language === 'es' ? 'Editar' : 'Editar'}
+                          title={language === 'en' ? 'Edit' : language === 'es' ? companyUiText("Editar") : companyUiText("Editar")}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -2855,17 +2858,17 @@ export default function Orcamentos() {
                             variant="outline"
                             size="sm"
                             onClick={() => abrirEntrega(item)}
-                            title={language === 'en' ? 'Register delivery and finalize' : 'Registrar entrega e faturar'}
+                            title={language === 'en' ? 'Register delivery and finalize' : companyUiText("Registrar entrega e faturar")}
                           >
                             <Truck className="h-4 w-4" />
                           </Button>
                         )}
-                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'} aria-label={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : 'Peças'}</Button>
+                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : companyUiText("Enviar peças aos fornecedores")} aria-label={language === 'en' ? 'Send parts to suppliers' : companyUiText("Enviar peças aos fornecedores")}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : companyUiText("Peças")}</Button>
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => setEmailQuote(item)}
-                          title="Enviar por e-mail"
+                          title={companyUiText("Enviar por e-mail")}
                         >
                           <Mail className="h-4 w-4" />
                         </Button>
@@ -2877,8 +2880,8 @@ export default function Orcamentos() {
                         >
                           <Download className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => gerarPDFOrcamento(item, language, true)} title={language === 'en' ? 'Print' : 'Imprimir'} aria-label={language === 'en' ? 'Print' : 'Imprimir'}><Printer className="h-4 w-4" /></Button>
-                        <Button variant="outline" size="sm" onClick={() => setPoQuote(item)} title={language === 'en' ? 'Edit P.O.' : 'Editar P.O.'} aria-label={language === 'en' ? 'Edit P.O.' : 'Editar P.O.'}><FileText className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => gerarPDFOrcamento(item, language, true)} title={language === 'en' ? 'Print' : companyUiText("Imprimir")} aria-label={language === 'en' ? 'Print' : companyUiText("Imprimir")}><Printer className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => setPoQuote(item)} title={language === 'en' ? 'Edit P.O.' : companyUiText("Editar P.O.")} aria-label={language === 'en' ? 'Edit P.O.' : companyUiText("Editar P.O.")}><FileText className="h-4 w-4" /></Button>
                       </div>
                     </div>
                   </CardContent>
@@ -2935,13 +2938,13 @@ export default function Orcamentos() {
                             const money = (amount: number) => amount.toLocaleString(isUSCompany ? 'en-US' : 'pt-BR', { style: 'currency', currency: isUSCompany ? 'USD' : 'BRL' });
                             return (
                               <>
-                                <p><span className="font-medium">{t('orcamentos.value')}:</span> {money(value)}{urg > 0 && <span className="text-xs text-muted-foreground ml-1">(+{Number(item.urgency_fee_percentual)}% urg.)</span>}</p>
+                                <p><span className="font-medium">{t('orcamentos.value')}:</span> {money(value)}{urg > 0 && <span className="text-xs text-muted-foreground ml-1">(+{Number(item.urgency_fee_percentual)}<CompanyText text={"% urg.)"} /></span>}</p>
                                 {isUSCompany && <p><span className="font-medium">Sales Tax:</span> {money(salesTax)}</p>}
                               </>
                             );
                           })()}
                           {extrairNumeroPedido(item.descricao) && (
-                            <p><span className="font-medium">Nº Pedido:</span> {extrairNumeroPedido(item.descricao)}</p>
+                            <p><span className="font-medium"><CompanyText text={"Nº Pedido:"} /></span> {extrairNumeroPedido(item.descricao)}</p>
                           )}
                           {item.numero_nf && (
                             <p><span className="font-medium">{t('orcamentos.invoiceNumber')}:</span> {item.numero_nf}</p>
@@ -2953,9 +2956,9 @@ export default function Orcamentos() {
                             <p><span className="font-medium">{t('orcamentos.approvalDate')}:</span> {new Date(item.data_aprovacao).toLocaleDateString(language === 'en' ? 'en-US' : 'pt-BR')}</p>
                           )}
                           {isUSCompany && (
-                            <p><span className="font-medium">{language === 'en' ? 'Delivery date' : 'Data de entrega'}:</span> {invoiceDeliveryDate(item)
+                            <p><span className="font-medium">{language === 'en' ? 'Delivery date' : companyUiText("Data de entrega")}:</span> {invoiceDeliveryDate(item)
                               ? new Date(`${invoiceDeliveryDate(item)}T12:00:00`).toLocaleDateString(language === 'en' ? 'en-US' : 'pt-BR')
-                              : (language === 'en' ? 'Not set' : 'Não informada')}</p>
+                              : (language === 'en' ? 'Not set' : companyUiText("Não informada"))}</p>
                           )}
                         </div>
                       </div>
@@ -2963,21 +2966,21 @@ export default function Orcamentos() {
                         {(() => {
                           const lanc = lancamentoDaQuote(item);
                           if (lanc?.pago) {
-                            return <Badge variant="outline" className="border-primary text-primary">{language === 'en' ? 'Paid' : 'Recebido'}</Badge>;
+                            return <Badge variant="outline" className="border-primary text-primary">{language === 'en' ? 'Paid' : companyUiText("Recebido")}</Badge>;
                           }
                           const atrasado = lanc ? new Date(lanc.data_esperada) < new Date(new Date().toDateString()) : false;
                           return (
                             <>
                               {lanc && (
                                 <Badge variant={atrasado ? 'destructive' : 'secondary'}>
-                                  {atrasado ? (language === 'en' ? 'Overdue' : 'Atrasado') : (language === 'en' ? 'On time' : 'No prazo')}
+                                  {atrasado ? (language === 'en' ? 'Overdue' : companyUiText("Atrasado")) : (language === 'en' ? 'On time' : companyUiText("No prazo"))}
                                 </Badge>
                               )}
                               <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => abrirRecebimento(item)}
-                                title={language === 'en' ? 'Mark payment as received' : 'Marcar pagamento como recebido'}
+                                title={language === 'en' ? 'Mark payment as received' : companyUiText("Marcar pagamento como recebido")}
                               >
                                 <span className="text-base leading-none">💰</span>
                               </Button>
@@ -3000,8 +3003,8 @@ export default function Orcamentos() {
                             variant="outline"
                             size="sm"
                             onClick={() => abrirEntrega(item)}
-                            title={language === 'en' ? 'Edit delivery date' : 'Editar data de entrega'}
-                            aria-label={language === 'en' ? 'Edit delivery date' : 'Editar data de entrega'}
+                            title={language === 'en' ? 'Edit delivery date' : companyUiText("Editar data de entrega")}
+                            aria-label={language === 'en' ? 'Edit delivery date' : companyUiText("Editar data de entrega")}
                           >
                             <Truck className="h-4 w-4" />
                           </Button>
@@ -3020,16 +3023,16 @@ export default function Orcamentos() {
                           variant="outline"
                           size="sm"
                           onClick={() => abrirPrecificacao(item)}
-                          title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : 'Precificação'}
+                          title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : companyUiText("Precificação")}
                         >
                           <DollarSign className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'} aria-label={language === 'en' ? 'Send parts to suppliers' : 'Enviar peças aos fornecedores'}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : 'Peças'}</Button>
+                        <Button variant="outline" size="sm" onClick={() => setSupplierQuote(item)} title={language === 'en' ? 'Send parts to suppliers' : companyUiText("Enviar peças aos fornecedores")} aria-label={language === 'en' ? 'Send parts to suppliers' : companyUiText("Enviar peças aos fornecedores")}><Truck className="h-4 w-4 mr-1" />{language === 'en' ? 'Parts' : companyUiText("Peças")}</Button>
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => setEmailQuote(item)}
-                          title="Enviar por e-mail"
+                          title={companyUiText("Enviar por e-mail")}
                         >
                           <Mail className="h-4 w-4" />
                         </Button>
@@ -3041,8 +3044,8 @@ export default function Orcamentos() {
                         >
                           <Download className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => gerarPDFOrcamento(item, language, true)} title={language === 'en' ? 'Print' : 'Imprimir'} aria-label={language === 'en' ? 'Print' : 'Imprimir'}><Printer className="h-4 w-4" /></Button>
-                        <Button variant="outline" size="sm" onClick={() => setPoQuote(item)} title={language === 'en' ? 'Edit P.O.' : 'Editar P.O.'} aria-label={language === 'en' ? 'Edit P.O.' : 'Editar P.O.'}><FileText className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => gerarPDFOrcamento(item, language, true)} title={language === 'en' ? 'Print' : companyUiText("Imprimir")} aria-label={language === 'en' ? 'Print' : companyUiText("Imprimir")}><Printer className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => setPoQuote(item)} title={language === 'en' ? 'Edit P.O.' : companyUiText("Editar P.O.")} aria-label={language === 'en' ? 'Edit P.O.' : companyUiText("Editar P.O.")}><FileText className="h-4 w-4" /></Button>
                       </div>
                     </div>
                   </CardContent>
@@ -3093,7 +3096,7 @@ export default function Orcamentos() {
                             const money = (amount: number) => amount.toLocaleString(isUSCompany ? 'en-US' : 'pt-BR', { style: 'currency', currency: isUSCompany ? 'USD' : 'BRL' });
                             return (
                               <>
-                                <p><span className="font-medium">{t('orcamentos.value')}:</span> {money(value)}{urg > 0 && <span className="text-xs text-muted-foreground ml-1">(+{Number(item.urgency_fee_percentual)}% urg.)</span>}</p>
+                                <p><span className="font-medium">{t('orcamentos.value')}:</span> {money(value)}{urg > 0 && <span className="text-xs text-muted-foreground ml-1">(+{Number(item.urgency_fee_percentual)}<CompanyText text={"% urg.)"} /></span>}</p>
                                 {isUSCompany && <p><span className="font-medium">Sales Tax:</span> {money(salesTax)}</p>}
                               </>
                             );
@@ -3115,7 +3118,7 @@ export default function Orcamentos() {
                           variant="outline"
                           size="sm"
                           onClick={() => abrirPrecificacao(item)}
-                          title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : 'Precificação'}
+                          title={language === 'en' ? 'Pricing' : language === 'es' ? 'Precificación' : companyUiText("Precificação")}
                         >
                           <DollarSign className="h-4 w-4" />
                         </Button>
@@ -3123,7 +3126,7 @@ export default function Orcamentos() {
                           variant="outline"
                           size="sm"
                           onClick={() => editarOrcamento(item)}
-                          title={language === 'en' ? 'Edit' : language === 'es' ? 'Editar' : 'Editar'}
+                          title={language === 'en' ? 'Edit' : language === 'es' ? companyUiText("Editar") : companyUiText("Editar")}
                         >
                           <Edit className="h-4 w-4" />
                         </Button>
@@ -3135,7 +3138,7 @@ export default function Orcamentos() {
                         >
                           <Download className="h-4 w-4" />
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => gerarPDFOrcamento(item, language, true)} title={language === 'en' ? 'Print' : 'Imprimir'} aria-label={language === 'en' ? 'Print' : 'Imprimir'}><Printer className="h-4 w-4" /></Button>
+                        <Button variant="outline" size="sm" onClick={() => gerarPDFOrcamento(item, language, true)} title={language === 'en' ? 'Print' : companyUiText("Imprimir")} aria-label={language === 'en' ? 'Print' : companyUiText("Imprimir")}><Printer className="h-4 w-4" /></Button>
                       </div>
                     </div>
                   </CardContent>
@@ -3161,23 +3164,23 @@ export default function Orcamentos() {
       <Dialog open={!!quoteParaExcluir} onOpenChange={(open) => { if (!open && !excluindoQuote) setQuoteParaExcluir(null); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{language === 'en' ? 'Delete quote?' : language === 'es' ? '¿Eliminar presupuesto?' : 'Apagar orçamento?'}</DialogTitle>
+            <DialogTitle>{language === 'en' ? 'Delete quote?' : language === 'es' ? '¿Eliminar presupuesto?' : companyUiText("Apagar orçamento?")}</DialogTitle>
             <DialogDescription>
               {language === 'en'
                 ? 'This permanently deletes the quote and removes it from counts and totals. Linked service orders are preserved. Quotes with financial records cannot be deleted.'
                 : language === 'es'
                   ? 'El presupuesto se eliminará permanentemente de los conteos y totales. Las órdenes vinculadas se conservan. No se pueden eliminar presupuestos con registros financieros.'
-                  : 'O orçamento será apagado permanentemente e sairá das contagens e dos valores. As ordens de serviço vinculadas serão preservadas. Orçamentos com registros financeiros não podem ser apagados.'}
+                  : companyUiText("O orçamento será apagado permanentemente e sairá das contagens e dos valores. As ordens de serviço vinculadas serão preservadas. Orçamentos com registros financeiros não podem ser apagados.")}
             </DialogDescription>
           </DialogHeader>
           <p className="break-words text-sm text-muted-foreground">#{quoteParaExcluir?.numero} — {quoteParaExcluir?.cliente_nome}</p>
           <div className="flex justify-end gap-2">
             <Button variant="outline" disabled={excluindoQuote} onClick={() => setQuoteParaExcluir(null)}>
-              {language === 'en' ? 'Cancel' : language === 'es' ? 'Cancelar' : 'Cancelar'}
+              {language === 'en' ? 'Cancel' : language === 'es' ? companyUiText("Cancelar") : companyUiText("Cancelar")}
             </Button>
             <Button variant="destructive" disabled={excluindoQuote} onClick={confirmarExclusaoQuote}>
               <Trash2 className="mr-2 h-4 w-4" />
-              {excluindoQuote ? (language === 'en' ? 'Deleting...' : language === 'es' ? 'Eliminando...' : 'Apagando...') : (language === 'en' ? 'Delete quote' : language === 'es' ? 'Eliminar presupuesto' : 'Apagar orçamento')}
+              {excluindoQuote ? (language === 'en' ? 'Deleting...' : language === 'es' ? 'Eliminando...' : companyUiText("Apagando...")) : (language === 'en' ? 'Delete quote' : language === 'es' ? 'Eliminar presupuesto' : companyUiText("Apagar orçamento"))}
             </Button>
           </div>
         </DialogContent>
@@ -3232,13 +3235,13 @@ export default function Orcamentos() {
             <DialogTitle className="flex items-center gap-2">
               <Truck className="h-5 w-5 text-primary" />
               {entregaQuote?.status === 'finalizado'
-                ? (language === 'en' ? 'Edit delivery date' : 'Editar data de entrega')
-                : (language === 'en' ? 'Register delivery' : 'Registrar entrega')}
+                ? (language === 'en' ? 'Edit delivery date' : companyUiText("Editar data de entrega"))
+                : (language === 'en' ? 'Register delivery' : companyUiText("Registrar entrega"))}
             </DialogTitle>
             <DialogDescription>
               {entregaQuote?.status === 'finalizado'
-                ? (language === 'en' ? 'Update the delivery date for this invoice only. No new financial entry will be created.' : 'Atualize a data de entrega somente desta invoice. Nenhum novo lançamento financeiro será criado.')
-                : (language === 'en' ? 'Choose the delivery date. The quote will be finalized and its financial entry will use this date.' : 'Informe a data de entrega. A quote será finalizada e um lançamento financeiro será criado com essa data.')}
+                ? (language === 'en' ? 'Update the delivery date for this invoice only. No new financial entry will be created.' : companyUiText("Atualize a data de entrega somente desta invoice. Nenhum novo lançamento financeiro será criado."))
+                : (language === 'en' ? 'Choose the delivery date. The quote will be finalized and its financial entry will use this date.' : companyUiText("Informe a data de entrega. A quote será finalizada e um lançamento financeiro será criado com essa data."))}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
@@ -3248,7 +3251,7 @@ export default function Orcamentos() {
               </p>
             )}
             <div className="space-y-2">
-              <Label>{language === 'en' ? 'Delivery date' : 'Data de entrega'}</Label>
+              <Label>{language === 'en' ? 'Delivery date' : companyUiText("Data de entrega")}</Label>
               <Input
                 type="date"
                 value={dataEntrega}
@@ -3257,14 +3260,14 @@ export default function Orcamentos() {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setEntregaQuote(null)} disabled={salvandoEntrega}>
-                {language === 'en' ? 'Cancel' : 'Cancelar'}
+                {language === 'en' ? 'Cancel' : companyUiText("Cancelar")}
               </Button>
               <Button onClick={confirmarEntregaQuote} disabled={salvandoEntrega || !dataEntrega}>
                 {salvandoEntrega
-                  ? (language === 'en' ? 'Saving…' : 'Salvando…')
+                  ? (language === 'en' ? 'Saving…' : companyUiText("Salvando…"))
                   : entregaQuote?.status === 'finalizado'
-                    ? (language === 'en' ? 'Save date' : 'Salvar data')
-                    : (language === 'en' ? 'Confirm delivery' : 'Confirmar entrega')}
+                    ? (language === 'en' ? 'Save date' : companyUiText("Salvar data"))
+                    : (language === 'en' ? 'Confirm delivery' : companyUiText("Confirmar entrega"))}
               </Button>
             </div>
           </div>
@@ -3277,12 +3280,12 @@ export default function Orcamentos() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <span className="text-lg leading-none">💰</span>
-              {language === 'en' ? 'Mark as received' : 'Marcar como recebido'}
+              {language === 'en' ? 'Mark as received' : companyUiText("Marcar como recebido")}
             </DialogTitle>
             <DialogDescription>
               {language === 'en'
                 ? 'Choose the payment date. The financial entry will be marked as received on that date.'
-                : 'Escolha a data do pagamento. O lançamento financeiro será marcado como recebido nessa data.'}
+                : companyUiText("Escolha a data do pagamento. O lançamento financeiro será marcado como recebido nessa data.")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 pt-2">
@@ -3292,7 +3295,7 @@ export default function Orcamentos() {
               </p>
             )}
             <div className="space-y-2">
-              <Label>{language === 'en' ? 'Payment date' : 'Data do recebimento'}</Label>
+              <Label>{language === 'en' ? 'Payment date' : companyUiText("Data do recebimento")}</Label>
               <Input
                 type="date"
                 value={dataRecebimento}
@@ -3301,12 +3304,12 @@ export default function Orcamentos() {
             </div>
             <div className="flex justify-end gap-2">
               <Button variant="outline" onClick={() => setRecebimentoQuote(null)} disabled={salvandoRecebimento}>
-                {language === 'en' ? 'Cancel' : 'Cancelar'}
+                {language === 'en' ? 'Cancel' : companyUiText("Cancelar")}
               </Button>
               <Button onClick={confirmarRecebimento} disabled={salvandoRecebimento || !dataRecebimento}>
                 {salvandoRecebimento
-                  ? (language === 'en' ? 'Saving...' : 'Salvando...')
-                  : (language === 'en' ? 'Confirm received' : 'Confirmar recebimento')}
+                  ? (language === 'en' ? 'Saving...' : companyUiText("Salvando..."))
+                  : (language === 'en' ? 'Confirm received' : companyUiText("Confirmar recebimento"))}
               </Button>
             </div>
           </div>

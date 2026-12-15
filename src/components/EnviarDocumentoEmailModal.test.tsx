@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { EnviarDocumentoEmailModal } from './EnviarDocumentoEmailModal';
 
 const mocks = vi.hoisted(() => ({ generate: vi.fn(), invoke: vi.fn(), toast: vi.fn() }));
-const current = { id: 'a', empresa_id: 'us', status: 'aprovado', numero: '0037/26', numero_pedido: '123', cliente_nome: 'Client', assunto_proposta: 'Repair', numero_nota_entrada: '012634' };
+const current = { id: 'a', empresa_id: 'us', status: 'aprovado', numero: '0037/26', numero_pedido: '123', po_grupo_id: 'explicit-group', cliente_nome: 'Client', assunto_proposta: 'Repair', numero_nota_entrada: '012634' };
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: mocks.toast }) }));
 vi.mock('@/hooks/use-clientes', () => ({ useClientes: () => ({ clientes: [], adicionarEmail: vi.fn() }) }));
 vi.mock('@/contexts/EmpresaContext', () => ({ useEmpresa: () => ({ empresaAtual: company }) }));

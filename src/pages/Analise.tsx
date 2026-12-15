@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { hasFiscalBilling } from "@/lib/company-features";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -334,14 +335,14 @@ export default function OrdensServico() {
       });
 
       toast({
-        title: "PDF exportado",
-        description: "A análise técnica foi gerada com sucesso",
+        title: companyUiText("PDF exportado"),
+        description: companyUiText("A análise técnica foi gerada com sucesso"),
       });
     } catch (error) {
       console.error('Erro ao exportar PDF:', error);
       toast({
-        title: "Erro",
-        description: "Erro ao exportar PDF",
+        title: companyUiText("Erro"),
+        description: companyUiText("Erro ao exportar PDF"),
         variant: "destructive",
       });
     }
@@ -506,7 +507,8 @@ export default function OrdensServico() {
               onClick={() => setHistoricoModalOpen(true)}
             >
               <History className="h-4 w-4 mr-2" />
-              Histórico de Manutenção
+              
+              <CompanyText text={"Histórico de Manutenção"} />
             </Button>
             <Button 
               className="bg-gradient-primary hover:bg-primary-hover transition-smooth shadow-medium"
@@ -676,7 +678,7 @@ export default function OrdensServico() {
                                       </DropdownMenuItem>
                                       <DropdownMenuItem className="text-destructive" onClick={() => { setMenuAberto(null); setOrdemParaExcluir(ordem); }}>
                                         <Trash2 className="h-4 w-4 mr-2" />
-                                        {en ? 'Delete' : 'Excluir'}
+                                        {en ? 'Delete' : companyUiText("Excluir")}
                                       </DropdownMenuItem>
                                     </DropdownMenuContent>
                                   </DropdownMenu>
@@ -729,17 +731,17 @@ export default function OrdensServico() {
     <AlertDialog open={!!ordemParaExcluir} onOpenChange={(o) => { if (!o && !excluindo) setOrdemParaExcluir(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{en ? 'Delete service order?' : 'Excluir ordem de serviço?'}</AlertDialogTitle>
+            <AlertDialogTitle>{en ? 'Delete service order?' : companyUiText("Excluir ordem de serviço?")}</AlertDialogTitle>
             <AlertDialogDescription>
               {en
                 ? `Order ${ordemParaExcluir?.numero_ordem ?? ''} and its photos, tests, documents and purchases will be permanently deleted. Linked quotes are kept.`
-                : `A ordem ${ordemParaExcluir?.numero_ordem ?? ''} e suas fotos, testes, documentos e compras serão excluídos permanentemente. Orçamentos vinculados são mantidos.`}
+                : companyUiFormat("A ordem {{0}} e suas fotos, testes, documentos e compras serão excluídos permanentemente. Orçamentos vinculados são mantidos.", [ordemParaExcluir?.numero_ordem ?? ''])}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={excluindo}>{en ? 'Cancel' : 'Cancelar'}</AlertDialogCancel>
+            <AlertDialogCancel disabled={excluindo}>{en ? 'Cancel' : companyUiText("Cancelar")}</AlertDialogCancel>
             <AlertDialogAction disabled={excluindo} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(e) => { e.preventDefault(); confirmarExclusao(); }}>
-              {excluindo ? (en ? 'Deleting...' : 'Excluindo...') : (en ? 'Delete' : 'Excluir')}
+              {excluindo ? (en ? 'Deleting...' : companyUiText("Excluindo...")) : (en ? 'Delete' : companyUiText("Excluir"))}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

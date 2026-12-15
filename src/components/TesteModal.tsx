@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -54,8 +55,8 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
     if (!session?.access_token) {
       console.error('Upload falhou: usuário não autenticado');
       toast({
-        title: "Erro de autenticação",
-        description: "Você precisa estar logado para fazer upload de vídeos.",
+        title: companyUiText("Erro de autenticação"),
+        description: companyUiText("Você precisa estar logado para fazer upload de vídeos."),
         variant: "destructive",
       });
       return null;
@@ -129,24 +130,24 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
         // Comprimir se necessário (> 50MB)
         if (shouldCompress(file)) {
           toast({
-            title: "Comprimindo vídeo...",
-            description: "Vídeo grande detectado. Iniciando compressão automática.",
+            title: companyUiText("Comprimindo vídeo..."),
+            description: companyUiText("Vídeo grande detectado. Iniciando compressão automática."),
           });
           
           try {
             const result = await compressVideo(file);
             setVideoFile(result.file);
             toast({
-              title: "Vídeo comprimido!",
-              description: `Redução de ${result.compressionRatio}% (${(result.originalSize / 1024 / 1024).toFixed(1)}MB → ${(result.compressedSize / 1024 / 1024).toFixed(1)}MB)`,
+              title: companyUiText("Vídeo comprimido!"),
+              description: companyUiFormat("Redução de {{0}}% ({{1}}MB → {{2}}MB)", [result.compressionRatio, (result.originalSize / 1024 / 1024).toFixed(1), (result.compressedSize / 1024 / 1024).toFixed(1)]),
             });
           } catch (error) {
             console.error('Erro na compressão:', error);
             // Se a compressão falhar, usar o arquivo original
             setVideoFile(file);
             toast({
-              title: "Aviso",
-              description: "Não foi possível comprimir o vídeo. Usando arquivo original.",
+              title: companyUiText("Aviso"),
+              description: companyUiText("Não foi possível comprimir o vídeo. Usando arquivo original."),
               variant: "default",
             });
           }
@@ -205,7 +206,7 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
           console.error('Exceção no upload do vídeo:', videoError);
           toast({
             title: t('messages.warning'),
-            description: `Erro no upload: ${videoError?.message || 'Erro desconhecido'}`,
+            description: companyUiFormat("Erro no upload: {{0}}", [videoError?.message || 'Erro desconhecido']),
             variant: "default",
           });
         }
@@ -463,7 +464,7 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
                 onValueChange={(value) => setFormData(prev => ({ ...prev, resultadoTeste: value }))}
               >
                 <SelectTrigger id="resultadoTeste">
-                  <SelectValue placeholder="Selecione o resultado" />
+                  <SelectValue placeholder={companyUiText("Selecione o resultado")} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="aprovado">{t('modals.testApproved')}</SelectItem>
@@ -478,7 +479,7 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
                 id="observacao"
                 value={formData.observacao}
                 onChange={(e) => setFormData(prev => ({ ...prev, observacao: e.target.value }))}
-                placeholder="Observações adicionais sobre o teste"
+                placeholder={companyUiText("Observações adicionais sobre o teste")}
                 rows={3}
               />
             </div>
@@ -504,8 +505,8 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
                       <Loader2 className="h-4 w-4 animate-spin text-primary" />
                       <span className="font-medium">
                         {compressionProgress.stage === 'loading' 
-                          ? 'Carregando vídeo...' 
-                          : 'Comprimindo vídeo...'}
+                          ? companyUiText("Carregando vídeo...") 
+                          : companyUiText("Comprimindo vídeo...")}
                       </span>
                       <span className="ml-auto">{Math.round(compressionProgress.progress)}%</span>
                     </div>
@@ -519,7 +520,8 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
                     <span>({(videoFile.size / 1024 / 1024).toFixed(2)} MB)</span>
                     {originalVideoSize && originalVideoSize !== videoFile.size && (
                       <span className="text-xs text-green-600">
-                        (comprimido de {(originalVideoSize / 1024 / 1024).toFixed(1)}MB)
+                        
+                        <CompanyText text={"(comprimido de"} /> {(originalVideoSize / 1024 / 1024).toFixed(1)}MB)
                       </span>
                     )}
                   </div>
@@ -527,14 +529,14 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
                 {uploading && videoFile && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-muted-foreground">Enviando vídeo...</span>
+                      <span className="text-muted-foreground"><CompanyText text={"Enviando vídeo..."} /></span>
                       <span className="font-medium">{uploadProgress}%</span>
                     </div>
                     <Progress value={uploadProgress} className="h-2" />
                   </div>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  {t('modals.videoOptional')} Vídeos acima de 50MB serão comprimidos automaticamente.
+                  {t('modals.videoOptional')}  <CompanyText text={"Vídeos acima de 50MB serão comprimidos automaticamente."} />
                 </p>
               </div>
             </div>
@@ -555,7 +557,8 @@ export function TesteModal({ ordem, children, onTesteIniciado }: TesteModalProps
               ) : isCompressing ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Comprimindo...
+                  
+                  <CompanyText text={"Comprimindo..."} />
                 </>
               ) : (
                 <>

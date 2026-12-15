@@ -1,3 +1,4 @@
+import { CompanyText } from "@/components/CompanyText";
 import { useEmpresa } from '@/contexts/EmpresaContext';
 import { Building2, ChevronDown, Check } from 'lucide-react';
 import {
@@ -15,7 +16,7 @@ export function EmpresaSelector() {
     return (
       <div className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground">
         <Building2 className="h-4 w-4 animate-pulse" />
-        <span>Carregando...</span>
+        <span><CompanyText text={"Carregando..."} /></span>
       </div>
     );
   }
@@ -24,7 +25,7 @@ export function EmpresaSelector() {
     return (
       <div className="flex items-center gap-2 px-3 py-2 text-sm text-muted-foreground">
         <Building2 className="h-4 w-4" />
-        <span>Sem empresa</span>
+        <span><CompanyText text={"Sem empresa"} /></span>
       </div>
     );
   }

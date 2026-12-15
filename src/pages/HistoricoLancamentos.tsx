@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useMemo, useState } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,11 +31,11 @@ export default function HistoricoLancamentos() {
 
   const getTipoAcaoBadge = (tipoAcao: string) => {
     const badges = {
-      criado: <Badge variant="outline" className="bg-accent-light text-accent border-accent">Criado</Badge>,
-      editado: <Badge variant="outline" className="bg-warning-light text-warning border-warning">Editado</Badge>,
-      excluido: <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive">Excluído</Badge>,
-      pago: <Badge variant="outline" className="bg-accent-light text-accent border-accent">Marcado como Pago</Badge>,
-      despago: <Badge variant="outline" className="bg-warning-light text-warning border-warning">Desmarcado como Pago</Badge>,
+      criado: <Badge variant="outline" className="bg-accent-light text-accent border-accent"><CompanyText text={"Criado"} /></Badge>,
+      editado: <Badge variant="outline" className="bg-warning-light text-warning border-warning"><CompanyText text={"Editado"} /></Badge>,
+      excluido: <Badge variant="outline" className="bg-destructive/10 text-destructive border-destructive"><CompanyText text={"Excluído"} /></Badge>,
+      pago: <Badge variant="outline" className="bg-accent-light text-accent border-accent"><CompanyText text={"Marcado como Pago"} /></Badge>,
+      despago: <Badge variant="outline" className="bg-warning-light text-warning border-warning"><CompanyText text={"Desmarcado como Pago"} /></Badge>,
     };
     return badges[tipoAcao as keyof typeof badges] || <Badge variant="outline">{tipoAcao}</Badge>;
   };
@@ -286,9 +287,10 @@ export default function HistoricoLancamentos() {
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Histórico de Lançamentos</h1>
+            <h1 className="text-3xl font-bold text-foreground"><CompanyText text={"Histórico de Lançamentos"} /></h1>
             <p className="text-muted-foreground mt-2">
-              Visualize todas as alterações realizadas nos lançamentos financeiros
+              
+              <CompanyText text={"Visualize todas as alterações realizadas nos lançamentos financeiros"} />
             </p>
           </div>
           <RefreshButton onRefresh={() => refetch()} />
@@ -296,31 +298,32 @@ export default function HistoricoLancamentos() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Registro de Alterações</CardTitle>
+            <CardTitle><CompanyText text={"Registro de Alterações"} /></CardTitle>
             <CardDescription>
-              Histórico completo de criações, edições e exclusões de lançamentos
+              
+              <CompanyText text={"Histórico completo de criações, edições e exclusões de lançamentos"} />
             </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="mb-4 rounded-md border bg-muted/30 p-4">
               <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-medium">Filtros</span>
+                <span className="text-sm font-medium"><CompanyText text={"Filtros"} /></span>
                 <Button variant="outline" size="sm" onClick={limparFiltros}>
-                  <X className="h-4 w-4 mr-1" /> Limpar filtros
+                  <X className="h-4 w-4 mr-1" />  <CompanyText text={"Limpar filtros"} />
                 </Button>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="relative lg:col-span-2">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder="Buscar por descrição, ação, banco ou campo..."
+                    placeholder={companyUiText("Buscar por descrição, ação, banco ou campo...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Data inicial</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Data inicial"} /></label>
                   <Input
                     type="date"
                     value={filtroDataInicio}
@@ -328,7 +331,7 @@ export default function HistoricoLancamentos() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Data final</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Data final"} /></label>
                   <Input
                     type="date"
                     value={filtroDataFim}
@@ -336,7 +339,7 @@ export default function HistoricoLancamentos() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Data contábil inicial</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Data contábil inicial"} /></label>
                   <Input
                     type="date"
                     value={filtroContabilInicio}
@@ -344,7 +347,7 @@ export default function HistoricoLancamentos() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Data contábil final</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Data contábil final"} /></label>
                   <Input
                     type="date"
                     value={filtroContabilFim}
@@ -352,11 +355,11 @@ export default function HistoricoLancamentos() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Ação</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Ação"} /></label>
                   <Select value={filtroAcao} onValueChange={setFiltroAcao}>
-                    <SelectTrigger><SelectValue placeholder="Todas" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={companyUiText("Todas")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="todos">Todas</SelectItem>
+                      <SelectItem value="todos"><CompanyText text={"Todas"} /></SelectItem>
                       {acoesDisponiveis.map((a) => (
                         <SelectItem key={a} value={a}>{a}</SelectItem>
                       ))}
@@ -364,11 +367,11 @@ export default function HistoricoLancamentos() {
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Banco</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Banco"} /></label>
                   <Select value={filtroBanco} onValueChange={setFiltroBanco}>
-                    <SelectTrigger><SelectValue placeholder="Todos" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={companyUiText("Todos")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="todos">Todos</SelectItem>
+                      <SelectItem value="todos"><CompanyText text={"Todos"} /></SelectItem>
                       {bancosDisponiveis.map((b) => (
                         <SelectItem key={b} value={b}>{b}</SelectItem>
                       ))}
@@ -376,11 +379,11 @@ export default function HistoricoLancamentos() {
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Campo alterado</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Campo alterado"} /></label>
                   <Select value={filtroCampo} onValueChange={setFiltroCampo}>
-                    <SelectTrigger><SelectValue placeholder="Todos" /></SelectTrigger>
+                    <SelectTrigger><SelectValue placeholder={companyUiText("Todos")} /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="todos">Todos</SelectItem>
+                      <SelectItem value="todos"><CompanyText text={"Todos"} /></SelectItem>
                       {camposDisponiveis.map((c) => (
                         <SelectItem key={c} value={c}>{getCampoAlterado(c)}</SelectItem>
                       ))}
@@ -388,25 +391,25 @@ export default function HistoricoLancamentos() {
                   </Select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Descrição</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Descrição"} /></label>
                   <Input
-                    placeholder="Filtrar descrição..."
+                    placeholder={companyUiText("Filtrar descrição...")}
                     value={filtroDescricao}
                     onChange={(e) => setFiltroDescricao(e.target.value)}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Valor anterior</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Valor anterior"} /></label>
                   <Input
-                    placeholder="Filtrar..."
+                    placeholder={companyUiText("Filtrar...")}
                     value={filtroValorAnterior}
                     onChange={(e) => setFiltroValorAnterior(e.target.value)}
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs text-muted-foreground">Valor novo</label>
+                  <label className="text-xs text-muted-foreground"><CompanyText text={"Valor novo"} /></label>
                   <Input
-                    placeholder="Filtrar..."
+                    placeholder={companyUiText("Filtrar...")}
                     value={filtroValorNovo}
                     onChange={(e) => setFiltroValorNovo(e.target.value)}
                   />
@@ -416,39 +419,42 @@ export default function HistoricoLancamentos() {
 
             {error && (
               <div className="mb-2 rounded-md border border-destructive bg-destructive/10 p-3 text-sm text-destructive">
-                Erro ao carregar histórico: {(error as any)?.message || "erro desconhecido"}
+                
+                <CompanyText text={"Erro ao carregar histórico:"} /> {(error as any)?.message || "erro desconhecido"}
               </div>
             )}
 
             <div className="mb-2 text-sm text-muted-foreground">
-              {historicoFiltrado.length} de {(historico || []).length} registro(s)
+              {historicoFiltrado.length} de {(historico || []).length}  <CompanyText text={"registro(s)"} />
             </div>
 
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <SortableTableHead column="created_at">Alterado no sistema</SortableTableHead>
-                    <TableHead>Data contábil</TableHead>
-                    <SortableTableHead column="tipo_acao">Ação</SortableTableHead>
-                    <TableHead>Descrição</TableHead>
-                    <TableHead>Banco</TableHead>
-                    <SortableTableHead column="campo_alterado">Campo Alterado</SortableTableHead>
-                    <TableHead>Valor Anterior</TableHead>
-                    <TableHead>Valor Novo</TableHead>
+                    <SortableTableHead column="created_at"><CompanyText text={"Alterado no sistema"} /></SortableTableHead>
+                    <TableHead><CompanyText text={"Data contábil"} /></TableHead>
+                    <SortableTableHead column="tipo_acao"><CompanyText text={"Ação"} /></SortableTableHead>
+                    <TableHead><CompanyText text={"Descrição"} /></TableHead>
+                    <TableHead><CompanyText text={"Banco"} /></TableHead>
+                    <SortableTableHead column="campo_alterado"><CompanyText text={"Campo Alterado"} /></SortableTableHead>
+                    <TableHead><CompanyText text={"Valor Anterior"} /></TableHead>
+                    <TableHead><CompanyText text={"Valor Novo"} /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
                     <TableRow>
                       <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
-                        Carregando histórico...
+                        
+                        <CompanyText text={"Carregando histórico..."} />
                       </TableCell>
                     </TableRow>
                   ) : historicoFiltrado.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
-                        Nenhum registro encontrado
+                        
+                        <CompanyText text={"Nenhum registro encontrado"} />
                       </TableCell>
                     </TableRow>
                   ) : (

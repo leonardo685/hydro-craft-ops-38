@@ -12,14 +12,16 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
-const instrucoes = (_idioma: string) => {
+const instrucoes = (idioma: string) => {
   return `Você é um engenheiro de manutenção hidráulica que redige laudos técnicos.
 Receberá a fala livre de um técnico (possivelmente com gírias, repetições e erros de transcrição).
 Reescreva como laudo técnico formal, organizado em tópicos numerados por componente.
 
 Idioma de saída:
+${idioma === 'en' ? '- O idioma da empresa MEC HYDRO é obrigatório: escreva todo o laudo em INGLÊS, mesmo quando a fala for em português ou pedir outro idioma. Preserve nomes próprios, marcas e códigos exatamente.' : `
 - Se o técnico pedir explicitamente um idioma na fala (ex.: "escreve em inglês", "in Spanish", "en español"), escreva o laudo inteiro nesse idioma e não inclua o pedido no texto.
 - Caso contrário, escreva no mesmo idioma em que o técnico falou.
+`}
 - Se houver laudo já existente em outro idioma, traduza-o também para o idioma de saída.
 
 Formato obrigatório de saída (texto puro, sem markdown, sem asteriscos):

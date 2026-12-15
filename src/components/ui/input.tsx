@@ -1,9 +1,11 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { useAutomaticEnglish } from "@/hooks/use-automatic-english"
 
 const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
   ({ className, type, ...props }, ref) => {
+    const translateOnBlur = useAutomaticEnglish(props.onChange);
     return (
       <input
         type={type}
@@ -13,6 +15,10 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         )}
         ref={ref}
         {...props}
+        onBlur={(event) => {
+          props.onBlur?.(event);
+          void translateOnBlur(event);
+        }}
       />
     )
   }

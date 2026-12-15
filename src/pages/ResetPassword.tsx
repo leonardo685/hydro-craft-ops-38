@@ -1,3 +1,4 @@
+import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,12 +43,12 @@ const ResetPassword = () => {
     e.preventDefault();
 
     if (password !== confirmPassword) {
-      toast.error("As senhas não coincidem");
+      toast.error(companyUiText("As senhas não coincidem"));
       return;
     }
 
     if (password.length < 6) {
-      toast.error("A senha deve ter pelo menos 6 caracteres");
+      toast.error(companyUiText("A senha deve ter pelo menos 6 caracteres"));
       return;
     }
 
@@ -61,7 +62,7 @@ const ResetPassword = () => {
       if (error) throw error;
 
       setSuccess(true);
-      toast.success("Senha alterada com sucesso!");
+      toast.success(companyUiText("Senha alterada com sucesso!"));
       
       // Redirect to login after 3 seconds
       setTimeout(() => {
@@ -84,9 +85,10 @@ const ResetPassword = () => {
               <div className="h-16 w-16 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
                 <CheckCircle className="h-8 w-8 text-green-600 dark:text-green-400" />
               </div>
-              <h2 className="text-xl font-semibold">Senha Alterada!</h2>
+              <h2 className="text-xl font-semibold"><CompanyText text={"Senha Alterada!"} /></h2>
               <p className="text-muted-foreground">
-                Sua senha foi redefinida com sucesso. Você será redirecionado para a página de login.
+                
+                <CompanyText text={"Sua senha foi redefinida com sucesso. Você será redirecionado para a página de login."} />
               </p>
             </div>
           </CardContent>
@@ -102,7 +104,7 @@ const ResetPassword = () => {
           <CardContent className="pt-6">
             <div className="flex flex-col items-center text-center space-y-4">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-              <p className="text-muted-foreground">Verificando link de recuperação...</p>
+              <p className="text-muted-foreground"><CompanyText text={"Verificando link de recuperação..."} /></p>
             </div>
           </CardContent>
         </Card>
@@ -117,22 +119,23 @@ const ResetPassword = () => {
           <div className="mx-auto mb-4 h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
             <Lock className="h-6 w-6 text-primary" />
           </div>
-          <CardTitle>Redefinir Senha</CardTitle>
+          <CardTitle><CompanyText text={"Redefinir Senha"} /></CardTitle>
           <CardDescription>
-            Digite sua nova senha abaixo
+            
+            <CompanyText text={"Digite sua nova senha abaixo"} />
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="password">Nova Senha</Label>
+              <Label htmlFor="password"><CompanyText text={"Nova Senha"} /></Label>
               <div className="relative">
                 <Input
                   id="password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Digite sua nova senha"
+                  placeholder={companyUiText("Digite sua nova senha")}
                   required
                   minLength={6}
                 />
@@ -149,14 +152,14 @@ const ResetPassword = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirmar Senha</Label>
+              <Label htmlFor="confirmPassword"><CompanyText text={"Confirmar Senha"} /></Label>
               <div className="relative">
                 <Input
                   id="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Confirme sua nova senha"
+                  placeholder={companyUiText("Confirme sua nova senha")}
                   required
                   minLength={6}
                 />
@@ -173,7 +176,7 @@ const ResetPassword = () => {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Salvando..." : "Salvar Nova Senha"}
+              {loading ? companyUiText("Salvando...") : companyUiText("Salvar Nova Senha")}
             </Button>
           </form>
         </CardContent>

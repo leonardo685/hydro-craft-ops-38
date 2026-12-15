@@ -1,3 +1,4 @@
+import { companyUiText } from "@/components/CompanyText";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
@@ -42,12 +43,12 @@ export const CNPJInput = ({ value, onChange, onDataFetch, disabled }: CNPJInputP
     
     // Verifica se é o CNPJ genérico
     if (cnpjNumbers === '00000000000000') {
-      toast.info('CNPJ genérico detectado. Preencha os campos manualmente.');
+      toast.info(companyUiText("CNPJ genérico detectado. Preencha os campos manualmente."));
       return;
     }
 
     if (cnpjNumbers.length !== 14) {
-      toast.error('CNPJ deve ter 14 dígitos');
+      toast.error(companyUiText("CNPJ deve ter 14 dígitos"));
       return;
     }
 
@@ -83,10 +84,10 @@ export const CNPJInput = ({ value, onChange, onDataFetch, disabled }: CNPJInputP
       };
 
       onDataFetch(mappedData);
-      toast.success('Dados importados com sucesso!');
+      toast.success(companyUiText("Dados importados com sucesso!"));
     } catch (error) {
       console.error('Erro ao consultar CNPJ:', error);
-      toast.error('Erro ao consultar CNPJ. Verifique sua conexão.');
+      toast.error(companyUiText("Erro ao consultar CNPJ. Verifique sua conexão."));
     } finally {
       setIsLoading(false);
     }
@@ -111,7 +112,7 @@ export const CNPJInput = ({ value, onChange, onDataFetch, disabled }: CNPJInputP
         className="flex items-center gap-2"
       >
         <Search className="h-4 w-4" />
-        {isLoading ? 'Pesquisando...' : 'Pesquisar'}
+        {isLoading ? companyUiText("Pesquisando...") : companyUiText("Pesquisar")}
       </Button>
     </div>
   );

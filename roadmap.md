@@ -62,3 +62,9 @@
 - [x] Show photos, videos, delivery photo, signature and separate dates in the portal order details.
 - [x] Test customer/company isolation and the order display; deploy and check portal sign-in.
 - [ ] (blocked: no signed-in customer test session available for this external Supabase) Verify real customer photos, video playback and signature loading in the authenticated portal.
+
+## MEC HYDRO English-only audit and automatic text translation
+- [x] Audit and translate static visible Portuguese UI copy without changing Brazil (2,897 occurrences).
+- [x] Translate eligible shared Input/Textarea free text automatically on blur, preserving proper names and numerical values.
+- [x] Test company locking, field exclusions and translation safety; deploy and verify public preview, 284 app tests and real AI translation.
+- [ ] (blocked: authenticated session unavailable for user-managed Supabase) Verify every internal screen and real saved record; full coverage of historical free text, imports and all PDF/email paths is not confirmed.
