@@ -37,6 +37,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { FileSpreadsheet, Edit, Calculator } from "lucide-react";
 import { UploadExtratoModal } from "@/components/UploadExtratoModal";
 import { StatementReconciliation } from "@/components/StatementReconciliation";
+import { QuickBooksPanel } from "@/components/QuickBooksPanel";
 import { SolverLancamentosModal } from "@/components/SolverLancamentosModal";
 import { ResponsiveContainer, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Bar, Line } from "recharts";
 import { RefreshButton } from "@/components/RefreshButton";
@@ -1741,6 +1742,7 @@ export default function DFC() {
           </TabsContent>
 
           <TabsContent value="extrato" className="space-y-4">
+            <QuickBooksPanel />
             <StatementReconciliation categorias={categorias} onReconciled={refetch} />
             <Card>
               <CardHeader>

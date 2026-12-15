@@ -10,8 +10,9 @@ import {supabase} from '@/integrations/supabase/client';
 import {useEmpresa} from '@/contexts/EmpresaContext';
 import {supportsStatementReconciliation} from '@/lib/company-features';
 import {statementMatches,type LedgerEntry} from '@/lib/statement-review';
+import {QUICKBOOKS,quickbooksPairs} from '@/lib/quickbooks';
 
-type Line={id:string;conta_bancaria:string;origem:string;data:string;descricao:string;valor:number;tipo:string;transferencia:boolean;categoria_id:string|null;fornecedor_cliente:string|null;status:string;lancamento_id:string|null};
+type Line={id:string;conta_bancaria:string;origem:string;data:string;descricao:string;valor:number;tipo:string;transferencia:boolean;categoria_id:string|null;fornecedor_cliente:string|null;status:string;lancamento_id:string|null;categoria_origem:string|null};
 type Edit={categoryId?:string;contact?:string;matchId?:string};
 type Props={categorias:{id:string;codigo:string;nome:string;classificacao:string}[];onReconciled:()=>void};
 const VIEWS=[['pendente','To reconcile'],['conciliado','Reconciled'],['ignorado','Ignored']] as const;
@@ -32,17 +33,23 @@ export function StatementReconciliation({categorias,onReconciled}:Props){
  const account=params.get('stmtAccount')||'',search=params.get('stmtQ')||'';
  const setParam=(key:string,value:string)=>setParams(prev=>{const next=new URLSearchParams(prev);if(value)next.set(key,value);else next.delete(key);return next;},{replace:true});
  const [edits,setEdits]=useState<Record<string,Edit>>({}),[picked,setPicked]=useState<Set<string>>(new Set()),[limit,setLimit]=useState(100),[busy,setBusy]=useState(false);
- const lines=useQuery({queryKey:['extrato-transacoes',empresaId],enabled,queryFn:()=>all<Line>((from,to)=>supabase.from('extrato_transacoes').select('id,conta_bancaria,origem,data,descricao,valor,tipo,transferencia,categoria_id,fornecedor_cliente,status,lancamento_id').eq('empresa_id',empresaId!).order('data').order('id').range(from,to))});
+ const lines=useQuery({queryKey:['extrato-transacoes',empresaId],enabled,queryFn:()=>all<Line>((from,to)=>supabase.from('extrato_transacoes').select('id,conta_bancaria,origem,data,descricao,valor,tipo,transferencia,categoria_id,fornecedor_cliente,status,lancamento_id,categoria_origem').eq('empresa_id',empresaId!).order('data').order('id').range(from,to))});
  const ledger=useQuery({queryKey:['extrato-lancamentos',empresaId],enabled,queryFn:()=>all<LedgerEntry>((from,to)=>supabase.from('lancamentos_financeiros').select('id,tipo,descricao,valor,data_realizada,data_esperada').eq('empresa_id',empresaId!).order('id').range(from,to))});
  const data=useMemo(()=>lines.data||[],[lines.data]);
  const used=useMemo(()=>new Set(data.flatMap(l=>l.lancamento_id?[l.lancamento_id]:[])),[data]);
+ const pairs=useMemo(()=>quickbooksPairs(data),[data]);
+ const byId=useMemo(()=>new Map(data.map(l=>[l.id,l])),[data]);
  const accounts=useMemo(()=>[...new Set(data.map(l=>l.conta_bancaria))].sort(),[data]);
  const shown=useMemo(()=>{const q=search.trim().toLowerCase();return data.filter(l=>l.status===view&&(!account||l.conta_bancaria===account)&&(!q||l.descricao.toLowerCase().includes(q)));},[data,view,account,search]);
  if(!enabled||(!lines.isLoading&&!lines.isError&&!data.length))return null;
- const value=(l:Line)=>({categoryId:edits[l.id]?.categoryId??l.categoria_id??'',contact:edits[l.id]?.contact??l.fornecedor_cliente??'',matchId:edits[l.id]?.matchId??''});
+ // A statement line with no choice yet borrows the category and supplier of the same purchase in QuickBooks.
+ const twin=(l:Line)=>l.origem===QUICKBOOKS?undefined:byId.get(pairs.partner.get(l.id)||'');
+ const value=(l:Line)=>{const q=twin(l),sameKind=!!q&&categorias.some(c=>c.id===q.categoria_id&&c.classificacao===l.tipo);return {categoryId:edits[l.id]?.categoryId??l.categoria_id??(sameKind?q!.categoria_id!:''),contact:edits[l.id]?.contact??l.fornecedor_cliente??q?.fornecedor_cliente??'',matchId:edits[l.id]?.matchId??''};};
  const edit=(id:string,patch:Edit)=>setEdits(prev=>({...prev,[id]:{...prev[id],...patch}}));
  const chosen=shown.filter(l=>picked.has(l.id));
- const selectable=shown.filter(l=>!l.transferencia);
+ const isCopy=(l:Line)=>l.status==='pendente'&&pairs.copies.has(l.id);
+ const selectable=shown.filter(l=>!l.transferencia&&!isCopy(l));
+ const qbCopies=shown.filter(l=>l.origem===QUICKBOOKS&&isCopy(l));
  const refresh=async()=>{setPicked(new Set());await Promise.all([client.invalidateQueries({queryKey:['extrato-transacoes',empresaId]}),client.invalidateQueries({queryKey:['extrato-lancamentos',empresaId]})]);};
  const run=async(work:()=>Promise<string>)=>{if(busy)return;setBusy(true);try{toast.success(await work());await refresh();}catch(e){toast.error(e instanceof Error&&e.message?e.message:'Could not update the statement lines. Nothing was changed.');}finally{setBusy(false);}};
  const reconcile=()=>run(async()=>{
@@ -52,8 +59,8 @@ export function StatementReconciliation({categorias,onReconciled}:Props){
   for(let i=0;i<items.length;i+=200){const {data:count,error}=await supabase.rpc('conciliar_extrato',{p_empresa_id:empresaId!,p_itens:items.slice(i,i+200)});if(error)throw new Error(done?`${done} lines were reconciled before an error. Review the rest and try again.`:'Could not reconcile these lines. Nothing was recorded.');done+=count||0;}
   onReconciled();return `${done} lines reconciled`;
  });
- const mark=(status:'ignorado'|'pendente')=>run(async()=>{
-  const ids=chosen.map(l=>l.id);
+ const mark=(status:'ignorado'|'pendente',targets:Line[]=chosen)=>run(async()=>{
+  const ids=targets.map(l=>l.id);
   for(let i=0;i<ids.length;i+=100){const {error}=await supabase.from('extrato_transacoes').update({status}).eq('empresa_id',empresaId!).eq('status',view).in('id',ids.slice(i,i+100));if(error)throw new Error('');}
   return status==='ignorado'?`${ids.length} lines ignored`:`${ids.length} lines returned to reconciliation`;
  });
@@ -61,7 +68,7 @@ export function StatementReconciliation({categorias,onReconciled}:Props){
  const count=(status:string)=>data.filter(l=>l.status===status).length;
  const total=(tipo:string)=>dollars(shown.filter(l=>l.tipo===tipo).reduce((s,l)=>s+Number(l.valor),0));
  return <Card>
-  <CardHeader><CardTitle>Bank statement reconciliation</CardTitle><CardDescription>Lines saved from your statements. They do not affect balances or reports until you reconcile them.</CardDescription></CardHeader>
+  <CardHeader><CardTitle>Bank statement reconciliation</CardTitle><CardDescription>Lines saved from your statements and from QuickBooks. They do not affect balances or reports until you reconcile them.</CardDescription></CardHeader>
   <CardContent className="space-y-4">
    <div className="flex flex-wrap items-center gap-2">
     {VIEWS.map(([key,label])=><Button key={key} size="sm" variant={view===key?'default':'outline'} disabled={busy} onClick={()=>{setPicked(new Set());setLimit(100);setParam('stmt',key==='pendente'?'':key);}}>{label} ({count(key)})</Button>)}
@@ -71,7 +78,7 @@ export function StatementReconciliation({categorias,onReconciled}:Props){
    </div>
    {lines.isLoading?<p className="text-sm text-muted-foreground">Loading statement lines…</p>:lines.isError?<p role="alert" className="text-sm text-destructive">The statement lines could not be loaded. Refresh the page to try again.</p>:!shown.length?<p className="text-sm text-muted-foreground">No lines here.</p>:<>
    {view!=='conciliado'&&<div className="flex flex-wrap items-center gap-2">
-    {view==='pendente'?<><Button disabled={busy||!chosen.length} onClick={reconcile}>{busy?'Processing…':`Reconcile ${chosen.length} selected`}</Button><Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('ignorado')}>Ignore selected</Button><p className="text-xs text-muted-foreground">Ignore transfers and card payments, or anything already in your cash flow.</p></>:<Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('pendente')}>Return {chosen.length} to reconciliation</Button>}
+    {view==='pendente'?<><Button disabled={busy||!chosen.length} onClick={reconcile}>{busy?'Processing…':`Reconcile ${chosen.length} selected`}</Button><Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('ignorado')}>Ignore selected</Button>{!!qbCopies.length&&<Button variant="outline" disabled={busy} onClick={()=>mark('ignorado',qbCopies)}>Ignore {qbCopies.length} QuickBooks copies</Button>}<p className="text-xs text-muted-foreground">Ignore transfers and card payments, or anything already in your cash flow. A purchase that came from both a statement and QuickBooks is recorded once: its QuickBooks copy is left unselected.</p></>:<Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('pendente')}>Return {chosen.length} to reconciliation</Button>}
    </div>}
    <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left">
     {view!=='conciliado'&&<th className="p-2"><Checkbox aria-label="Select all lines" checked={!!selectable.length&&selectable.every(l=>picked.has(l.id))} onCheckedChange={v=>setPicked(v?new Set(selectable.map(l=>l.id)):new Set())}/></th>}
@@ -79,7 +86,7 @@ export function StatementReconciliation({categorias,onReconciled}:Props){
    </tr></thead><tbody>{shown.slice(0,limit).map(l=>{const v=value(l);const matches=view==='pendente'?statementMatches(l,ledger.data||[],used):[];return <tr className="border-b align-top" key={l.id}>
     {view!=='conciliado'&&<td className="p-2"><Checkbox aria-label={`Select ${l.descricao}`} checked={picked.has(l.id)} onCheckedChange={c=>setPicked(prev=>{const next=new Set(prev);if(c)next.add(l.id);else next.delete(l.id);return next;})}/></td>}
     <td className="p-2 whitespace-nowrap">{usDay(l.data)}</td>
-    <td className="p-2 min-w-56"><span translate="no">{l.descricao}</span>{l.transferencia&&<Badge variant="secondary" className="ml-2">Transfer / Card payment</Badge>}{!!matches.length&&<Badge variant="outline" className="ml-2">Possible match</Badge>}</td>
+    <td className="p-2 min-w-56"><span translate="no">{l.descricao}</span>{l.transferencia&&<Badge variant="secondary" className="ml-2">Transfer / Card payment</Badge>}{!!matches.length&&<Badge variant="outline" className="ml-2">Possible match</Badge>}{l.origem===QUICKBOOKS&&<Badge variant="outline" className="ml-2">QuickBooks</Badge>}{isCopy(l)&&<Badge variant="secondary" className="ml-2">{l.origem===QUICKBOOKS?'Already on a statement':'Recorded from QuickBooks'}</Badge>}{(l.categoria_origem||twin(l)?.categoria_origem)&&<span className="block text-xs text-muted-foreground" translate="no">QuickBooks: {l.categoria_origem||twin(l)?.categoria_origem}</span>}</td>
     <td className="p-2 whitespace-nowrap" translate="no">{l.conta_bancaria}</td>
     <td className={'p-2 whitespace-nowrap text-right font-medium '+(l.tipo==='entrada'?'text-primary':'text-destructive')}>{l.tipo==='entrada'?'+':'−'}{dollars(Number(l.valor))}</td>
     {view==='pendente'&&<><td className="p-2"><select className={field+' w-64'} aria-label={`Record ${l.descricao} as`} disabled={busy} value={v.matchId?`m:${v.matchId}`:v.categoryId} onChange={e=>{const chosenValue=e.target.value;if(chosenValue.startsWith('m:'))edit(l.id,{matchId:chosenValue.slice(2)});else{edit(l.id,{matchId:'',categoryId:chosenValue});void remember(l,{categoria_id:chosenValue||null});}}}>

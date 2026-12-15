@@ -60,3 +60,8 @@ export function supportsSealAssistant(companyName: string | null | undefined): b
 export function supportsStatementReconciliation(companyName: string | null | undefined): boolean {
   return companyLanguage(companyName) === 'en';
 }
+
+/** QuickBooks expense sync feeds the same reconciliation queue, so it follows the US statement flow only. */
+export function supportsQuickBooks(companyName: string | null | undefined): boolean {
+  return supportsStatementReconciliation(companyName);
+}

@@ -1213,6 +1213,7 @@ export type Database = {
       extrato_transacoes: {
         Row: {
           categoria_id: string | null
+          categoria_origem: string | null
           chave: string
           conciliado_em: string | null
           conciliado_por: string | null
@@ -1234,6 +1235,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           categoria_id?: string | null
+          categoria_origem?: string | null
           chave: string
           conciliado_em?: string | null
           conciliado_por?: string | null
@@ -1254,6 +1256,7 @@ export type Database = {
         }
         Update: {
           categoria_id?: string | null
+          categoria_origem?: string | null
           chave?: string
           conciliado_em?: string | null
           conciliado_por?: string | null
@@ -3300,6 +3303,87 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      quickbooks_conexoes: {
+        Row: {
+          conectado_por: string | null
+          created_at: string
+          empresa_id: string
+          nome_empresa: string | null
+          realm_id: string
+          sincronizar_desde: string
+          status: string
+          ultima_sincronizacao: string | null
+          ultimo_resumo: Json | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          conectado_por?: string | null
+          created_at?: string
+          empresa_id: string
+          nome_empresa?: string | null
+          realm_id: string
+          sincronizar_desde: string
+          status?: string
+          ultima_sincronizacao?: string | null
+          ultimo_resumo?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          conectado_por?: string | null
+          created_at?: string
+          empresa_id?: string
+          nome_empresa?: string | null
+          realm_id?: string
+          sincronizar_desde?: string
+          status?: string
+          ultima_sincronizacao?: string | null
+          ultimo_resumo?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quickbooks_conexoes_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: true
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      quickbooks_segredos: {
+        Row: {
+          access_expira_em: string | null
+          access_token_cifrado: string | null
+          empresa_id: string
+          refresh_token_cifrado: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_expira_em?: string | null
+          access_token_cifrado?: string | null
+          empresa_id: string
+          refresh_token_cifrado: string
+          updated_at?: string
+        }
+        Update: {
+          access_expira_em?: string | null
+          access_token_cifrado?: string | null
+          empresa_id?: string
+          refresh_token_cifrado?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quickbooks_segredos_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: true
+            referencedRelation: "quickbooks_conexoes"
+            referencedColumns: ["empresa_id"]
+          },
+        ]
       }
       recebimentos: {
         Row: {

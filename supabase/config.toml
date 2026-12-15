@@ -45,3 +45,6 @@ verify_jwt = false
 
 [functions.statement-categories]
 verify_jwt = false
+
+[functions.quickbooks]
+verify_jwt = false
