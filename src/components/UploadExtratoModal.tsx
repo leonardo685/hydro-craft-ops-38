@@ -13,6 +13,8 @@ import { format, parse, isValid, addDays, subDays } from 'date-fns';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { useEmpresa } from '@/contexts/EmpresaContext';
+import { companyLanguage } from '@/lib/company-features';
+import { USStatementImport } from '@/components/USStatementImport';
 
 interface TransacaoExtrato {
   id: string;
@@ -41,7 +43,7 @@ interface UploadExtratoModalProps {
   clientes: any[];
 }
 
-export function UploadExtratoModal({
+function LegacyStatementImport({
   open,
   onOpenChange,
   onImportComplete,
@@ -1371,4 +1373,12 @@ export function UploadExtratoModal({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** Company-specific readers keep Brazilian statement behavior isolated from strict US formats. */
+export function UploadExtratoModal(props: UploadExtratoModalProps) {
+  const { empresaAtual } = useEmpresa();
+  return companyLanguage(empresaAtual?.nome) === 'en'
+    ? <USStatementImport {...props} />
+    : <LegacyStatementImport {...props} />;
 }

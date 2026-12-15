@@ -30,14 +30,9 @@ import { gerarDatasParcelamento } from "@/lib/lancamento-utils";
 import { useNavigate } from 'react-router-dom';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { RefreshButton } from "@/components/RefreshButton";
-import { BankSyncPanel } from "@/components/bank-sync/BankSyncPanel";
-import { supportsBankSync } from "@/lib/company-features";
-import { useEmpresa } from "@/contexts/EmpresaContext";
 
 export default function Financeiro() {
   const navigate = useNavigate();
-  const { empresaAtual } = useEmpresa();
-  const bankSync = supportsBankSync(empresaAtual?.nome);
   const { getCategoriasForSelect } = useCategoriasFinanceiras();
   const { lancamentos, loading: loadingLancamentos, adicionarLancamento, refetch: refetchLancamentos } = useLancamentosFinanceiros();
   const { clientes } = useClientes();
@@ -1393,18 +1388,11 @@ export default function Financeiro() {
         </div>
 
         <Tabs defaultValue="dashboard" className="space-y-6">
-          <TabsList className={cn("grid w-full", bankSync ? "grid-cols-4" : "grid-cols-3")}>
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
             <TabsTrigger value="extrato"><CompanyText text={"DRE"} /></TabsTrigger>
             <TabsTrigger value="dfc"><CompanyText text={"DFC"} /></TabsTrigger>
-            {bankSync && <TabsTrigger value="bank-feed">Bank Feed</TabsTrigger>}
           </TabsList>
-          {bankSync && (
-            <TabsContent value="bank-feed" className="space-y-6">
-              <BankSyncPanel onLedgerChanged={refetchLancamentos} />
-            </TabsContent>
-          )}
-
           <TabsContent value="dashboard" className="space-y-6">
             {/* Period Filter */}
             <Card>
