@@ -55,3 +55,8 @@ export function supportsFollowUp(companyName: string | null | undefined): boolea
 export function supportsSealAssistant(companyName: string | null | undefined): boolean {
   return !hasFiscalBilling(companyName);
 }
+
+/** Saved bank-statement lines awaiting reconciliation follow the US statement import, so Brazil's import stays unchanged. */
+export function supportsStatementReconciliation(companyName: string | null | undefined): boolean {
+  return companyLanguage(companyName) === 'en';
+}

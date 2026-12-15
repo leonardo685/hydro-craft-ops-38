@@ -178,6 +178,6 @@ export function parseUsPdf(pages: PdfWord[][], year?: number): StatementResult {
     throw new Error('The extracted transactions do not match the totals printed on this statement. Nothing was imported. Use CSV/OFX or send this PDF for review.');
   }
   const warnings=skipped?[`${skipped} dated rows could not be read safely. Compare with the original PDF.`]:[];
-  if(rows.some(r=>r.transfer))warnings.push('Card payments / bank transfers are not selected by default. Recording both a card purchase and its payment as expenses would count it twice.');
+  if(rows.some(r=>r.transfer))warnings.push('Card payments / bank transfers are saved but flagged. Ignore them during reconciliation: recording both a card purchase and its payment as expenses would count it twice.');
   return {rows,skipped,warnings};
 }

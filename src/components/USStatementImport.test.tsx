@@ -8,7 +8,7 @@ vi.mock('pdfjs-dist',()=>({GlobalWorkerOptions:{workerSrc:''}}));
 vi.mock('sonner',()=>({toast:{success:vi.fn(),error:vi.fn()}}));
 vi.mock('@/integrations/supabase/client',()=>({supabase:{
  functions:{invoke:mock.invoke},
- from:()=>{const c:any={};let write=false;for(const m of ['select','gte','lte','order','range','limit','not'])c[m]=()=>c;c.eq=(...a:any[])=>{mock.filters.push(a);return c;};c.insert=(payload:any)=>{mock.writes.push(payload);write=true;return c;};c.then=(resolve:any)=>Promise.resolve({data:write?null:mock.entries,error:null}).then(resolve);return c;}
+ from:()=>{const c:any={};let write=false;for(const m of ['select','gte','lte','order','range','limit','not'])c[m]=()=>c;c.eq=(...a:any[])=>{mock.filters.push(a);return c;};c.upsert=(payload:any,options:any)=>{mock.writes.push([payload,options]);write=true;return c;};c.then=(resolve:any)=>Promise.resolve({data:write?null:mock.entries,error:null}).then(resolve);return c;}
 }}));
 const props={open:true,onOpenChange:mock.close,onImportComplete:mock.complete,categorias:[{id:'parts',nome:'Materials & Parts',codigo:'5',classificacao:'saida'}],contasBancarias:[{id:'account',nome:'Wells Fargo'}],fornecedores:[{id:'vendor',nome:'Home Depot'}],clientes:[]};
 async function read(){
@@ -25,14 +25,14 @@ it('reads a US amount, date and expense; scopes checks to the company/account; n
  await read();expect(screen.getByText('12/10/2026')).toBeInTheDocument();expect(screen.getByText('$1,234.56')).toBeInTheDocument();expect((screen.getByLabelText('Type for Home Depot') as HTMLSelectElement).value).toBe('saida');
  expect(mock.filters).toContainEqual(['empresa_id','company']);expect(mock.filters).toContainEqual(['conta_bancaria','Wells Fargo']);expect(mock.invoke).not.toHaveBeenCalled();expect(screen.getByLabelText('Contact for Home Depot')).toHaveValue('Home Depot');
 });
-it('requires review/category and saves the original amount and posted date exactly once',async()=>{
+it('saves the original amount and posted date for reconciliation exactly once, without touching the ledger',async()=>{
  await read();fireEvent.change(screen.getByLabelText('Category for Home Depot'),{target:{value:'parts'}});
- const save=screen.getByRole('button',{name:'Import 1 transactions'});fireEvent.click(save);fireEvent.click(save);
- await waitFor(()=>expect(mock.writes).toHaveLength(1));expect(mock.writes[0]).toEqual([{empresa_id:'company',tipo:'saida',descricao:'Home Depot',valor:1234.56,categoria_id:'parts',conta_bancaria:'Wells Fargo',fornecedor_cliente:'Home Depot',data_emissao:'2026-12-10T12:00:00Z',data_esperada:'2026-12-10T12:00:00Z',data_realizada:'2026-12-10T12:00:00Z',pago:true,forma_pagamento:'a_vista'}]);expect(mock.complete).toHaveBeenCalledOnce();
+ const save=screen.getByRole('button',{name:'Save 1 for reconciliation'});fireEvent.click(save);fireEvent.click(save);
+ await waitFor(()=>expect(mock.writes).toHaveLength(1));expect(mock.writes[0]).toEqual([[{empresa_id:'company',conta_bancaria:'Wells Fargo',origem:'bank.csv',chave:'Wells Fargo|2026-12-10|saida|1234.56|home depot|0',data:'2026-12-10',descricao:'Home Depot',valor:1234.56,tipo:'saida',transferencia:false,categoria_id:'parts',fornecedor_cliente:'Home Depot'}],{onConflict:'empresa_id,chave',ignoreDuplicates:true}]);expect(mock.complete).toHaveBeenCalledOnce();
 });
 it('unchecks an already-recorded transaction instead of importing it again',async()=>{
  mock.entries=[{id:'existing',tipo:'saida',descricao:'Home Depot',valor:1234.56,data_realizada:'2026-12-10T12:00:00Z',data_esperada:'2026-12-10T12:00:00Z',categoria_id:'parts',fornecedor_cliente:'Home Depot'}];
- await read();expect(screen.getByText('Already recorded')).toBeInTheDocument();expect(screen.getByLabelText('Select Home Depot')).not.toBeChecked();expect(screen.getByRole('button',{name:'Import 0 transactions'})).toBeDisabled();
+ await read();expect(screen.getByText('Already recorded')).toBeInTheDocument();expect(screen.getByLabelText('Select Home Depot')).not.toBeChecked();expect(screen.getByRole('button',{name:'Save 0 for reconciliation'})).toBeDisabled();
 });
 it('AI suggestions only run when requested and cannot change the transaction amount',async()=>{
  mock.invoke.mockResolvedValue({data:{suggestions:[{id:'table-0',category_id:'parts'}]},error:null});

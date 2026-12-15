@@ -1,0 +1,96 @@
+import {useMemo,useState} from 'react';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
+import {useSearchParams} from 'react-router-dom';
+import {toast} from 'sonner';
+import {Card,CardContent,CardDescription,CardHeader,CardTitle} from '@/components/ui/card';
+import {Button} from '@/components/ui/button';
+import {Checkbox} from '@/components/ui/checkbox';
+import {Badge} from '@/components/ui/badge';
+import {supabase} from '@/integrations/supabase/client';
+import {useEmpresa} from '@/contexts/EmpresaContext';
+import {supportsStatementReconciliation} from '@/lib/company-features';
+import {statementMatches,type LedgerEntry} from '@/lib/statement-review';
+
+type Line={id:string;conta_bancaria:string;origem:string;data:string;descricao:string;valor:number;tipo:string;transferencia:boolean;categoria_id:string|null;fornecedor_cliente:string|null;status:string;lancamento_id:string|null};
+type Edit={categoryId?:string;contact?:string;matchId?:string};
+type Props={categorias:{id:string;codigo:string;nome:string;classificacao:string}[];onReconciled:()=>void};
+const VIEWS=[['pendente','To reconcile'],['conciliado','Reconciled'],['ignorado','Ignored']] as const;
+const field='h-9 rounded-md border border-input bg-background px-2 text-sm';
+const dollars=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const usDay=(d:string)=>`${d.slice(5,7)}/${d.slice(8,10)}/${d.slice(0,4)}`;
+async function all<T>(page:(from:number,to:number)=>PromiseLike<{data:T[]|null;error:unknown}>){
+ const rows:T[]=[];
+ for(let from=0;;from+=1000){const {data,error}=await page(from,from+999);if(error)throw error;rows.push(...(data||[]));if((data||[]).length<1000)return rows;}
+}
+
+/** Saved bank-statement lines stay here, outside the cash flow, until each one is reconciled, matched or ignored. */
+export function StatementReconciliation({categorias,onReconciled}:Props){
+ const {empresaAtual}=useEmpresa();const empresaId=empresaAtual?.id;
+ const enabled=!!empresaId&&supportsStatementReconciliation(empresaAtual?.nome);
+ const client=useQueryClient();const [params,setParams]=useSearchParams();
+ const view=VIEWS.some(v=>v[0]===params.get('stmt'))?params.get('stmt')!:'pendente';
+ const account=params.get('stmtAccount')||'',search=params.get('stmtQ')||'';
+ const setParam=(key:string,value:string)=>setParams(prev=>{const next=new URLSearchParams(prev);if(value)next.set(key,value);else next.delete(key);return next;},{replace:true});
+ const [edits,setEdits]=useState<Record<string,Edit>>({}),[picked,setPicked]=useState<Set<string>>(new Set()),[limit,setLimit]=useState(100),[busy,setBusy]=useState(false);
+ const lines=useQuery({queryKey:['extrato-transacoes',empresaId],enabled,queryFn:()=>all<Line>((from,to)=>supabase.from('extrato_transacoes').select('id,conta_bancaria,origem,data,descricao,valor,tipo,transferencia,categoria_id,fornecedor_cliente,status,lancamento_id').eq('empresa_id',empresaId!).order('data').order('id').range(from,to))});
+ const ledger=useQuery({queryKey:['extrato-lancamentos',empresaId],enabled,queryFn:()=>all<LedgerEntry>((from,to)=>supabase.from('lancamentos_financeiros').select('id,tipo,descricao,valor,data_realizada,data_esperada').eq('empresa_id',empresaId!).order('id').range(from,to))});
+ const data=useMemo(()=>lines.data||[],[lines.data]);
+ const used=useMemo(()=>new Set(data.flatMap(l=>l.lancamento_id?[l.lancamento_id]:[])),[data]);
+ const accounts=useMemo(()=>[...new Set(data.map(l=>l.conta_bancaria))].sort(),[data]);
+ const shown=useMemo(()=>{const q=search.trim().toLowerCase();return data.filter(l=>l.status===view&&(!account||l.conta_bancaria===account)&&(!q||l.descricao.toLowerCase().includes(q)));},[data,view,account,search]);
+ if(!enabled||(!lines.isLoading&&!lines.isError&&!data.length))return null;
+ const value=(l:Line)=>({categoryId:edits[l.id]?.categoryId??l.categoria_id??'',contact:edits[l.id]?.contact??l.fornecedor_cliente??'',matchId:edits[l.id]?.matchId??''});
+ const edit=(id:string,patch:Edit)=>setEdits(prev=>({...prev,[id]:{...prev[id],...patch}}));
+ const chosen=shown.filter(l=>picked.has(l.id));
+ const selectable=shown.filter(l=>!l.transferencia);
+ const refresh=async()=>{setPicked(new Set());await Promise.all([client.invalidateQueries({queryKey:['extrato-transacoes',empresaId]}),client.invalidateQueries({queryKey:['extrato-lancamentos',empresaId]})]);};
+ const run=async(work:()=>Promise<string>)=>{if(busy)return;setBusy(true);try{toast.success(await work());await refresh();}catch(e){toast.error(e instanceof Error&&e.message?e.message:'Could not update the statement lines. Nothing was changed.');}finally{setBusy(false);}};
+ const reconcile=()=>run(async()=>{
+  const items=chosen.map(l=>{const v=value(l);return {id:l.id,lancamento_id:v.matchId,categoria_id:v.matchId?'':v.categoryId,fornecedor_cliente:v.contact};});
+  if(items.some(i=>!i.lancamento_id&&!i.categoria_id))throw new Error('Choose a category or an existing entry for every selected line.');
+  let done=0;
+  for(let i=0;i<items.length;i+=200){const {data:count,error}=await supabase.rpc('conciliar_extrato',{p_empresa_id:empresaId!,p_itens:items.slice(i,i+200)});if(error)throw new Error(done?`${done} lines were reconciled before an error. Review the rest and try again.`:'Could not reconcile these lines. Nothing was recorded.');done+=count||0;}
+  onReconciled();return `${done} lines reconciled`;
+ });
+ const mark=(status:'ignorado'|'pendente')=>run(async()=>{
+  const ids=chosen.map(l=>l.id);
+  for(let i=0;i<ids.length;i+=100){const {error}=await supabase.from('extrato_transacoes').update({status}).eq('empresa_id',empresaId!).eq('status',view).in('id',ids.slice(i,i+100));if(error)throw new Error('');}
+  return status==='ignorado'?`${ids.length} lines ignored`:`${ids.length} lines returned to reconciliation`;
+ });
+ const remember=async(l:Line,patch:{categoria_id?:string|null;fornecedor_cliente?:string|null})=>{const {error}=await supabase.from('extrato_transacoes').update(patch).eq('id',l.id).eq('empresa_id',empresaId!);if(error)toast.error('Your choice could not be saved yet; it will still be used if you reconcile now.');};
+ const count=(status:string)=>data.filter(l=>l.status===status).length;
+ const total=(tipo:string)=>dollars(shown.filter(l=>l.tipo===tipo).reduce((s,l)=>s+Number(l.valor),0));
+ return <Card>
+  <CardHeader><CardTitle>Bank statement reconciliation</CardTitle><CardDescription>Lines saved from your statements. They do not affect balances or reports until you reconcile them.</CardDescription></CardHeader>
+  <CardContent className="space-y-4">
+   <div className="flex flex-wrap items-center gap-2">
+    {VIEWS.map(([key,label])=><Button key={key} size="sm" variant={view===key?'default':'outline'} disabled={busy} onClick={()=>{setPicked(new Set());setLimit(100);setParam('stmt',key==='pendente'?'':key);}}>{label} ({count(key)})</Button>)}
+    <select className={field} aria-label="Statement account" value={account} onChange={e=>{setPicked(new Set());setParam('stmtAccount',e.target.value);}}><option value="">All accounts</option>{accounts.map(a=><option key={a} value={a}>{a}</option>)}</select>
+    <input className={field+' w-56'} aria-label="Search statement lines" placeholder="Search description…" value={search} onChange={e=>{setPicked(new Set());setParam('stmtQ',e.target.value);}}/>
+    <span className="ml-auto text-sm text-muted-foreground">Deposits {total('entrada')} · Expenses {total('saida')}</span>
+   </div>
+   {lines.isLoading?<p className="text-sm text-muted-foreground">Loading statement lines…</p>:lines.isError?<p role="alert" className="text-sm text-destructive">The statement lines could not be loaded. Refresh the page to try again.</p>:!shown.length?<p className="text-sm text-muted-foreground">No lines here.</p>:<>
+   {view!=='conciliado'&&<div className="flex flex-wrap items-center gap-2">
+    {view==='pendente'?<><Button disabled={busy||!chosen.length} onClick={reconcile}>{busy?'Processing…':`Reconcile ${chosen.length} selected`}</Button><Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('ignorado')}>Ignore selected</Button><p className="text-xs text-muted-foreground">Ignore transfers and card payments, or anything already in your cash flow.</p></>:<Button variant="outline" disabled={busy||!chosen.length} onClick={()=>mark('pendente')}>Return {chosen.length} to reconciliation</Button>}
+   </div>}
+   <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr className="border-b text-left">
+    {view!=='conciliado'&&<th className="p-2"><Checkbox aria-label="Select all lines" checked={!!selectable.length&&selectable.every(l=>picked.has(l.id))} onCheckedChange={v=>setPicked(v?new Set(selectable.map(l=>l.id)):new Set())}/></th>}
+    {['Date','Description','Account','Amount',...(view==='pendente'?['Record as','Supplier / Customer']:[])].map(t=><th className="p-2" key={t}>{t}</th>)}
+   </tr></thead><tbody>{shown.slice(0,limit).map(l=>{const v=value(l);const matches=view==='pendente'?statementMatches(l,ledger.data||[],used):[];return <tr className="border-b align-top" key={l.id}>
+    {view!=='conciliado'&&<td className="p-2"><Checkbox aria-label={`Select ${l.descricao}`} checked={picked.has(l.id)} onCheckedChange={c=>setPicked(prev=>{const next=new Set(prev);if(c)next.add(l.id);else next.delete(l.id);return next;})}/></td>}
+    <td className="p-2 whitespace-nowrap">{usDay(l.data)}</td>
+    <td className="p-2 min-w-56"><span translate="no">{l.descricao}</span>{l.transferencia&&<Badge variant="secondary" className="ml-2">Transfer / Card payment</Badge>}{!!matches.length&&<Badge variant="outline" className="ml-2">Possible match</Badge>}</td>
+    <td className="p-2 whitespace-nowrap" translate="no">{l.conta_bancaria}</td>
+    <td className={'p-2 whitespace-nowrap text-right font-medium '+(l.tipo==='entrada'?'text-primary':'text-destructive')}>{l.tipo==='entrada'?'+':'−'}{dollars(Number(l.valor))}</td>
+    {view==='pendente'&&<><td className="p-2"><select className={field+' w-64'} aria-label={`Record ${l.descricao} as`} disabled={busy} value={v.matchId?`m:${v.matchId}`:v.categoryId} onChange={e=>{const chosenValue=e.target.value;if(chosenValue.startsWith('m:'))edit(l.id,{matchId:chosenValue.slice(2)});else{edit(l.id,{matchId:'',categoryId:chosenValue});void remember(l,{categoria_id:chosenValue||null});}}}>
+      <option value="">Choose…</option>
+      {!!matches.length&&<optgroup label="Already in the system">{matches.slice(0,10).map(m=><option key={m.id} value={`m:${m.id}`}>{m.descricao.slice(0,60)} ({m.data_realizada?'paid '+usDay(m.data_realizada):'open'})</option>)}</optgroup>}
+      <optgroup label="New entry in category">{categorias.filter(c=>c.classificacao===l.tipo).map(c=><option key={c.id} value={c.id}>{c.codigo} — {c.nome}</option>)}</optgroup>
+     </select></td>
+     <td className="p-2"><input className={field+' w-40'} aria-label={`Contact for ${l.descricao}`} translate="no" disabled={busy||!!v.matchId} value={v.contact} onChange={e=>edit(l.id,{contact:e.target.value})} onBlur={e=>{if((l.fornecedor_cliente||'')!==e.target.value.trim())void remember(l,{fornecedor_cliente:e.target.value.trim()||null});}}/></td></>}
+   </tr>;})}</tbody></table></div>
+   {shown.length>limit&&<Button variant="outline" onClick={()=>setLimit(limit+100)}>Show 100 more ({shown.length-limit} hidden)</Button>}
+   </>}
+  </CardContent>
+ </Card>;
+}

@@ -19,3 +19,19 @@ export function statementSuggestion(row:StatementRow,history:SavedStatementEntry
  const contact=contacts.find(c=>{const name=statementMerchant(c.nome);return name.length>=4&&key.includes(name);});
  return {categoryId:previous?.categoria_id||'',contact:previous?.fornecedor_cliente||contact?.nome||''};
 }
+/** One stored line per real bank row: the nth identical row of a day keeps its own key, so re-uploading a statement adds nothing. */
+export function statementLines(rows:StatementRow[],account:string,origem:string,empresaId:string){
+ const seen=new Map<string,number>();
+ return rows.map(r=>{
+  const base=r.bankId?`${account}|id|${r.bankId}`:`${account}|${r.date}|${r.type}|${r.amount.toFixed(2)}|${r.description.toLowerCase().replace(/\s+/g,' ').trim()}`;
+  const n=seen.get(base)||0;seen.set(base,n+1);
+  return {empresa_id:empresaId,conta_bancaria:account,origem,chave:r.bankId?base:`${base}|${n}`,data:r.date,descricao:r.description,valor:r.amount,tipo:r.type,transferencia:!!r.transfer};
+ });
+}
+export type LedgerEntry={id:string;tipo:string;descricao:string;valor:number;data_realizada:string|null;data_esperada:string};
+/** Entries a saved statement line may be matched to: same direction and exact amount, never one already matched; nearest date first. */
+export function statementMatches(line:{tipo:string;valor:number;data:string},entries:LedgerEntry[],used:Set<string>){
+ const at=(d:string)=>Date.parse(d.slice(0,10)+'T12:00:00Z');
+ const gap=(e:LedgerEntry)=>Math.abs(at(e.data_realizada||e.data_esperada)-at(line.data));
+ return entries.filter(e=>e.tipo===line.tipo&&Math.abs(Number(e.valor)-Number(line.valor))<0.01&&!used.has(e.id)).sort((a,b)=>gap(a)-gap(b));
+}

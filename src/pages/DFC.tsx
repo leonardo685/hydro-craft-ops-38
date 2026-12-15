@@ -31,16 +31,19 @@ import { useMemo, useEffect, useState as useReactState, useCallback } from "reac
 import { DetalhesCategoriaDREModal } from "@/components/DetalhesCategoriaDREModal";
 import { gerarDatasParcelamento } from "@/lib/lancamento-utils";
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FileSpreadsheet, Edit, Calculator } from "lucide-react";
 import { UploadExtratoModal } from "@/components/UploadExtratoModal";
+import { StatementReconciliation } from "@/components/StatementReconciliation";
 import { SolverLancamentosModal } from "@/components/SolverLancamentosModal";
 import { ResponsiveContainer, ComposedChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Bar, Line } from "recharts";
 import { RefreshButton } from "@/components/RefreshButton";
 export default function DFC() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const queryClient = useQueryClient();
   const {
     categorias,
     getCategoriasForSelect,
@@ -1738,6 +1741,7 @@ export default function DFC() {
           </TabsContent>
 
           <TabsContent value="extrato" className="space-y-4">
+            <StatementReconciliation categorias={categorias} onReconciled={refetch} />
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between mb-4">
@@ -3029,6 +3033,7 @@ export default function DFC() {
 
       <UploadExtratoModal open={isExtratoUploadOpen} onOpenChange={setIsExtratoUploadOpen} onImportComplete={() => {
       refetch();
+      queryClient.invalidateQueries({ queryKey: ['extrato-transacoes'] });
     }} categorias={categorias} contasBancarias={contasAtivas} fornecedores={fornecedoresData} clientes={clientes} />
 
       <DetalhesCategoriaDREModal
