@@ -1,5 +1,12 @@
 # Current tasks
 
+## Customer dashboard: comments, quote approval, quote number — requested 15 Dec
+- [x] Dashboard, search and PDF report identify each job by quote number; the internal order number is no longer sent to customers.
+- [x] Customers comment on their own orders; staff read the comments on the customer page; every comment emails the login-alert address.
+- [x] Customers approve their own pending quote (optional P.O.): approved right away (owner's choice), linked waiting orders move to Approved, recorded in the admin undo history, email sent.
+- [x] Rules exercised in a rolled-back database trial, 15 service tests, 25 app tests, browser check with example data.
+- [ ] Real run by a signed-in customer (comment email and live approval) — needs a real customer session and mailbox after publishing.
+
 ## Better bank statement import — MEC HYDRO USA (Plaid rejected for cost)
 - [x] Removed Plaid UI, sources, deployed functions and encryption secret; revoked unused review RPC grants. No bank connected.
 - [x] Strict US CSV/XLSX and OFX/QFX/QBO readers, preserving dates, amounts and signed entries. Brazilian import unchanged.

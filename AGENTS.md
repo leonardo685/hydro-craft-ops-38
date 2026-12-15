@@ -48,4 +48,4 @@
 - Statement/QuickBooks double entries are resolved at display time by `quickbooksPairs` in `src/lib/quickbooks.ts` (same direction, exact amount, within 4 days, one-to-one), so the result does not depend on which source arrived first; gate the feature with `supportsQuickBooks`.
 - App-origin allowlisting for links and redirects lives in `supabase/functions/_shared/origin.ts`; never redirect to a caller-supplied origin.
 - Never run `deno check` with `--node-modules-dir=auto` inside the project: it rewrites the app's `node_modules`; check edge functions from a copy under `/tmp` or with the edge-function test tool.
-
+- Customer comments and quote approval go only through `customer-portal` actions and the service-role-only `customer_portal_add_comment`/`customer_portal_approve_quote`, which re-derive ownership from the verified email via `customer_portal_order_scope`; the function strips `numero_ordem` because customers identify work by quote number.
