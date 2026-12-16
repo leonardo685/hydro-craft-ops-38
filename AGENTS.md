@@ -49,4 +49,4 @@
 - Statement/QuickBooks double entries are resolved at display time by `quickbooksPairs` in `src/lib/quickbooks.ts` (same direction, exact amount, within 4 days, one-to-one), so the result does not depend on which source arrived first; gate the feature with `supportsQuickBooks`.
 - App-origin allowlisting for links and redirects lives in `supabase/functions/_shared/origin.ts`; never redirect to a caller-supplied origin.
 - Check edge functions from a `/tmp` copy; `deno check --node-modules-dir=auto` here rewrites `node_modules`.
-- Duplicate incomes: AI findings never write to the ledger; remove only via `corrigir_entrada_duplicada` (`src/lib/income-review.ts`).
+- Duplicate incomes: AI findings never write the ledger; remove only via `corrigir_entrada_duplicada`.
