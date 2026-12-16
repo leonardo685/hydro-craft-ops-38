@@ -27,8 +27,8 @@
 - Keep dashboard cash, forecast and customer-sales calculations in `src/lib/dashboard-finance.ts`, using DFC bank-balance rules and `quoteCardValues`, so dashboard totals match finance and Commercial.
 
 - Supplier parts requests use `enviar-pecas-fornecedores` with authenticated RLS-scoped saved quote items and saved supplier contacts; construct price-free emails server-side and send suppliers separately so internal prices and recipient lists are not shared.
-- Order screens ask the supplier via `useSupplierRequest` (`ask` before save, `send` after), gated by `supportsOrderSupplierRequest`; see the function's AGENTS.md.
-- Supplier screens share `src/lib/supplier-emails.ts`; contacts stay in company-owned supplier rows, no second registry.
+- Order-save supplier requests: `useSupplierRequest`, gated by `supportsOrderSupplierRequest`; rules in the function's AGENTS.md.
+- Supplier contacts live only in company-owned supplier rows (`src/lib/supplier-emails.ts`).
 
 - Customer portal media is enriched server-side only from the verified-email report’s authorized company/order IDs; sign stored media references, exclude unpublished follow-up files and mismatched signature paths, and never accept caller-supplied scopes.
 
@@ -48,5 +48,5 @@
 - QuickBooks is read only by the `quickbooks` edge function (OAuth callback on GET with an HMAC-signed, expiring state; member + company checks on POST); tokens live sealed in service-role-only `quickbooks_segredos`, and expenses are inserted into `extrato_transacoes` with `quickbooks|<entity>|<id>` keys and never updated, so the ledger still changes only through `conciliar_extrato` and user choices survive re-syncs.
 - Statement/QuickBooks double entries are resolved at display time by `quickbooksPairs` in `src/lib/quickbooks.ts` (same direction, exact amount, within 4 days, one-to-one), so the result does not depend on which source arrived first; gate the feature with `supportsQuickBooks`.
 - App-origin allowlisting for links and redirects lives in `supabase/functions/_shared/origin.ts`; never redirect to a caller-supplied origin.
-- Never run `deno check --node-modules-dir=auto` in the project (it rewrites `node_modules`); check edge functions from a `/tmp` copy.
+- Check edge functions from a `/tmp` copy; `deno check --node-modules-dir=auto` here rewrites `node_modules`.
 - Duplicate incomes: AI findings never write to the ledger; remove only via `corrigir_entrada_duplicada` (`src/lib/income-review.ts`).
