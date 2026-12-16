@@ -10,6 +10,13 @@ function Form({ name = 'Technical notes' }: { name?: string }) {
   const [value, setValue] = useState('');
   return <LanguageProvider><Input aria-label={name} value={value} onChange={e => setValue(e.target.value)} /><output>{value}</output><button>Save</button></LanguageProvider>;
 }
+function TwoFields() {
+  const [form, setForm] = useState({ problems: '', reason: '' });
+  return <LanguageProvider>
+    <Input aria-label="Problems identified" value={form.problems} onChange={e => setForm({ ...form, problems: e.target.value })} />
+    <Input aria-label="Customer name" value={form.reason} onChange={e => setForm({ ...form, reason: e.target.value })} />
+  </LanguageProvider>;
+}
 beforeEach(() => { localStorage.clear(); localStorage.setItem('empresa_atual_nome', 'MEC HYDRO'); localStorage.setItem('empresa_atual_id', '11111111-1111-4111-8111-111111111111'); invoke.mockReset(); });
 describe('automatic English inputs', () => {
   it('puts translated text into the controlled form state after leaving the field', async () => {
@@ -50,5 +57,17 @@ describe('automatic English inputs', () => {
     finish!({ data: null, error: new Error('Offline') });
     await waitFor(() => expect(field).not.toHaveAttribute('aria-busy'));
     expect(field).toHaveValue('Trocar vedação');
+  });
+  it('keeps what was typed in another field while the translation was running', async () => {
+    let finish: (value: unknown) => void;
+    invoke.mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    render(<TwoFields />);
+    const problems = screen.getByRole('textbox', { name: 'Problems identified' });
+    const other = screen.getByRole('textbox', { name: 'Customer name' });
+    fireEvent.change(problems, { target: { value: 'Vazamento na haste' } }); fireEvent.blur(problems);
+    fireEvent.change(other, { target: { value: 'Seal worn out' } });
+    finish!({ data: { text: 'Rod leak' }, error: null });
+    await waitFor(() => expect(problems).toHaveValue('Rod leak'));
+    expect(other).toHaveValue('Seal worn out');
   });
 });

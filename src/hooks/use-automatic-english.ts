@@ -8,6 +8,10 @@ type TextField = HTMLInputElement | HTMLTextAreaElement;
 export function useAutomaticEnglish(onChange?: (event: ChangeEvent<TextField>) => void) {
   const context = useOptionalLanguage();
   const lastTranslation = useRef<{ companyId: string; text: string; descriptor: string }>();
+  // The translation returns later: use the handler of the latest render, so a parent that
+  // spreads its form state does not put back the values other fields had at blur time.
+  const latestOnChange = useRef(onChange);
+  latestOnChange.current = onChange;
   return useCallback(async (event: FocusEvent<TextField>) => {
     const field = event.currentTarget;
     const original = field.value;
@@ -29,6 +33,7 @@ export function useAutomaticEnglish(onChange?: (event: ChangeEvent<TextField>) =
       lastTranslation.current = { companyId, text: data.text, descriptor };
       if (data.text === original) return;
       field.value = data.text;
+      const onChange = latestOnChange.current;
       if (onChange) onChange({ target: field, currentTarget: field, type: 'change' } as ChangeEvent<TextField>);
       else field.dispatchEvent(new Event('input', { bubbles: true }));
     } catch {
@@ -39,5 +44,5 @@ export function useAutomaticEnglish(onChange?: (event: ChangeEvent<TextField>) =
       toast.dismiss(notification);
       finish();
     }
-  }, [context?.language, onChange]);
+  }, [context?.language]);
 }

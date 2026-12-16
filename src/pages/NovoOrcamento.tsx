@@ -126,6 +126,20 @@ export default function NovoOrcamento() {
   const [showDeleteDialogTop, setShowDeleteDialogTop] = useState(false);
   const [excluindoTop, setExcluindoTop] = useState(false);
   const orcamentoAtual = orcamentoRef.current as any;
+  // A precificação salva na mesma tela altera o registro; recarrega a versão salva para que
+  // o próximo "Salvar" não seja tratado como alteração feita em outra tela.
+  const sincronizacaoPrecificacaoRef = useRef<Promise<void> | null>(null);
+  const sincronizarAposPrecificacao = () => {
+    const id = orcamentoRef.current?.id;
+    if (!id || !empresaAtual?.id) return;
+    sincronizacaoPrecificacaoRef.current = (async () => {
+      const { data } = await supabase.from('orcamentos').select('*').eq('id', id).eq('empresa_id', empresaAtual.id).maybeSingle();
+      if (data && orcamentoRef.current?.id === id) {
+        orcamentoRef.current = { ...orcamentoRef.current, ...data };
+        loadedUpdatedAtRef.current = data.updated_at || loadedUpdatedAtRef.current;
+      }
+    })();
+  };
 
   const copiarOrcamentoTop = async () => {
     const orcamento = orcamentoRef.current as any;
@@ -1556,6 +1570,7 @@ export default function NovoOrcamento() {
     try {
       // Se é edição (tem ID), verificar se houve alterações antes de salvar revisão
       if (dadosOrcamento.id) {
+        await sincronizacaoPrecificacaoRef.current;
         // Buscar dados atuais do orçamento
         const { data: orcamentoAtual, error: errorBusca } = await supabase
           .from('orcamentos')
@@ -4761,7 +4776,7 @@ export default function NovoOrcamento() {
             open={showPrecificacaoModalTop}
             onClose={() => setShowPrecificacaoModalTop(false)}
             orcamento={orcamentoAtual}
-            onSave={() => {}}
+            onSave={sincronizarAposPrecificacao}
           />
           <VincularOrdensModal
             open={showVincularModalTop}
