@@ -1,5 +1,10 @@
 # Current tasks
 
+## Brazilian entry invoice corrections — requested 16 Dec
+- [x] Correct MH-091-26 to entry invoice 996232 in its receipt and linked quote; verified saved data.
+- [ ] Create a receipt from MH-034-25's existing data, link entry invoice 991308 and update quote 0024/25, preserving order status and values (owner approved).
+- [ ] Verify both Brazilian orders and save the task update.
+
 ## Purchasing: ask the supplier when an order has parts — requested 16 Dec
 - [x] Saving an order with parts (new, direct or edited) opens "Which supplier will quote these parts?" with the parts ticked; parts already requested stay unticked and are not asked again.
 - [x] After the order is saved, each chosen supplier gets a separate price-free email and the request is recorded in Purchasing → Quotations.
