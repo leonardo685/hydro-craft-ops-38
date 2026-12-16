@@ -1,5 +1,11 @@
 # Current tasks
 
+## Purchasing: ask the supplier when an order has parts — requested 16 Dec
+- [x] Saving an order with parts (new, direct or edited) opens "Which supplier will quote these parts?" with the parts ticked; parts already requested stay unticked and are not asked again.
+- [x] After the order is saved, each chosen supplier gets a separate price-free email and the request is recorded in Purchasing → Quotations.
+- [x] MEC HYDRO only for now (question open: both companies?). 5 app tests, 4 service tests; unauthenticated and invalid calls refused.
+- [ ] Real send from a signed-in session not exercised (it would email a real supplier).
+
 ## AI check for duplicate incomes — requested 15 Dec
 - [x] "Check duplicate incomes" in Cash Flow: AI reviews all incomes, flags double entries and non-income transfers; removal only after confirmation.
 - [x] One company-scoped operation removes the extra entry and passes payment date and bank match to the entry kept; exercised in a rolled-back trial.

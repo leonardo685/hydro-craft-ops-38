@@ -5,3 +5,12 @@ Deno.test('only descriptions codes and quantities are exposed, never quote price
   assertStringIncludes(html,'Seal &lt;kit&gt;');assertStringIncludes(html,'ABC');assertStringIncludes(html,'<td>2</td>');assertEquals(html.includes('98765'),false);assertEquals(html.includes('197530'),false);assertEquals(html.includes('<script>'),false);
 });
 Deno.test('recipient must be a stored supplier contact',()=>assertEquals(savedEmails({email:' SALES@vendor.com ',emails_adicionais:['sales@vendor.com','orders@vendor.com']}),['sales@vendor.com','orders@vendor.com']));
+import { orderParts, supportsOrderRequest } from './content.ts';
+Deno.test('order parts come from the saved order by position and never carry prices',()=>{
+  const saved=[{peca:'Rod seal',quantidade:2,valor:500},{peca:'  ',quantidade:1},{peca:'Wiper'}];
+  assertEquals(orderParts(saved,[0,2]),[{descricao:'Rod seal',codigo:null,quantidade:2},{descricao:'Wiper',codigo:null,quantidade:1}]);
+  assertEquals(orderParts(saved,[1]),null);assertEquals(orderParts(saved,[7]),null);assertEquals(orderParts(null,[0]),null);
+});
+Deno.test('automatic order request is limited to MEC HYDRO, not the Brazilian company',()=>{
+  assertEquals(supportsOrderRequest('Mec Hydro Hydraulics'),true);assertEquals(supportsOrderRequest('Mec Hidro'),false);
+});

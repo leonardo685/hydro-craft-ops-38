@@ -70,3 +70,8 @@ export function supportsQuickBooks(companyName: string | null | undefined): bool
 export function supportsIncomeReview(companyName: string | null | undefined): boolean {
   return !hasFiscalBilling(companyName);
 }
+
+/** Asking which supplier quotes an order's parts on save, and emailing them, is a MEC HYDRO (US) workflow. */
+export function supportsOrderSupplierRequest(companyName: string | null | undefined): boolean {
+  return !hasFiscalBilling(companyName);
+}

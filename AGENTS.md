@@ -27,7 +27,8 @@
 - Keep dashboard cash, forecast and customer-sales calculations in `src/lib/dashboard-finance.ts`, using DFC bank-balance rules and `quoteCardValues`, so dashboard totals match finance and Commercial.
 
 - Supplier parts requests use `enviar-pecas-fornecedores` with authenticated RLS-scoped saved quote items and saved supplier contacts; construct price-free emails server-side and send suppliers separately so internal prices and recipient lists are not shared.
-- Supplier directory and send dialog share `src/lib/supplier-emails.ts`; keep contacts in the existing company-owned supplier rows to avoid duplicate supplier registries.
+- Order screens ask the supplier via `useSupplierRequest` (`ask` before save, `send` after), gated by `supportsOrderSupplierRequest`; see the function's AGENTS.md.
+- Supplier screens share `src/lib/supplier-emails.ts`; contacts stay in company-owned supplier rows, no second registry.
 
 - Customer portal media is enriched server-side only from the verified-email report’s authorized company/order IDs; sign stored media references, exclude unpublished follow-up files and mismatched signature paths, and never accept caller-supplied scopes.
 

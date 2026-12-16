@@ -14,6 +14,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRecebimentos } from "@/hooks/use-recebimentos";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useSupplierRequest } from "@/hooks/use-supplier-request";
 import { addLogoToPDF } from "@/lib/pdf-logo-utils";
 import { useEmpresa } from "@/contexts/EmpresaContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -46,6 +47,7 @@ const NovaOrdemServico = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { toast } = useToast();
+  const supplierRequest = useSupplierRequest();
   const { recebimentos, loading } = useRecebimentos();
   const [recebimento, setRecebimento] = useState<any>(null);
   const [shippingOrder, setShippingOrder] = useState('');
@@ -1311,6 +1313,10 @@ const NovaOrdemServico = () => {
       console.log('⚠️ Submissão bloqueada - já está salvando');
       return;
     }
+
+    // Orders with parts: ask which supplier quotes them before saving; the email goes out once the order is saved.
+    const supplierChoice = await supplierRequest.ask(pecasUtilizadas, ordemExistente?.id);
+    if (supplierChoice === undefined || submittingRef.current) return;
     
     submittingRef.current = true;
     setIsSaving(true);
@@ -1969,6 +1975,7 @@ const NovaOrdemServico = () => {
       }
 
       console.log('Salvamento completo!');
+      if (ordemId) await supplierRequest.send(ordemId, supplierChoice);
       toast({
         title: isEdicao ? t('novaAnalise.orderUpdated') : t('novaAnalise.orderCreated'),
         description: isEdicao ? t('novaAnalise.orderUpdatedDesc') : t('novaAnalise.orderCreatedDesc'),
@@ -3638,6 +3645,7 @@ const NovaOrdemServico = () => {
             </Button>
           </div>
         </form>
+        {supplierRequest.dialog}
       </div>
     </AppLayout>
   );

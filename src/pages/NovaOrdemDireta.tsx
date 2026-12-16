@@ -21,6 +21,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { hasFiscalBilling, supportsFollowUp } from "@/lib/company-features";
 import { FollowUpActivationDialog } from "@/components/followup/FollowUpActivationDialog";
+import { useSupplierRequest } from "@/hooks/use-supplier-request";
 
 const NovaOrdemDireta = () => {
   const navigate = useNavigate();
@@ -29,6 +30,7 @@ const NovaOrdemDireta = () => {
   const { empresaAtual } = useEmpresa();
   const { t, language } = useLanguage();
   const [followUpNovo, setFollowUpNovo] = useState<{ id: string; numero: string; cliente: string } | null>(null);
+  const supplierRequest = useSupplierRequest();
   
   const [formData, setFormData] = useState({
     cliente: "",
@@ -751,6 +753,9 @@ const NovaOrdemDireta = () => {
   const handleSave = async () => {
     // Proteção contra múltiplos cliques
     if (submittingRef.current || isSaving) return;
+    // Orders with parts: ask which supplier quotes them before saving; the email goes out once the order exists.
+    const supplierChoice = formData.cliente && formData.equipamento ? await supplierRequest.ask(pecasUtilizadas) : null;
+    if (supplierChoice === undefined || submittingRef.current) return;
     submittingRef.current = true;
     setIsSaving(true);
 
@@ -823,6 +828,7 @@ const NovaOrdemDireta = () => {
 
       await uploadFotos(data.id);
       await uploadDocumentos(data.id);
+      await supplierRequest.send(data.id, supplierChoice);
 
       toast({
         title: companyUiText("Sucesso!"),
@@ -2290,6 +2296,7 @@ const NovaOrdemDireta = () => {
           </CardContent>
         </Card>
       </div>
+      {supplierRequest.dialog}
       {followUpNovo && empresaAtual?.id && (
         <FollowUpActivationDialog open empresaId={empresaAtual.id} ordemId={followUpNovo.id} numeroOrdem={followUpNovo.numero}
           clienteNome={followUpNovo.cliente} onDone={() => { setFollowUpNovo(null); navigate('/analise'); }} />
