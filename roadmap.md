@@ -1,5 +1,10 @@
 # Current tasks
 
+## Income categories inside quotes
+- [x] Add category creation beside Service Type, using the active company's existing category save and selecting the result without leaving the quote.
+- [x] Focused category creation/failure tests passed; preview compilation verified.
+- [ ] Real category creation in a signed-in session awaits the owner; no live categories created for testing.
+
 ## Production attachments
 - [x] Add direct technical-document attachments to production cards, including cylinders, without changing order status.
 - [x] Check company/order ownership and retain failed files for retry; 3 tests passed.

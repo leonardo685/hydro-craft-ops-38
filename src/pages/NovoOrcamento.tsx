@@ -22,6 +22,7 @@ import { Calculator, FileText, DollarSign, ArrowLeft, Wrench, Settings, Package,
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useClientes } from "@/hooks/use-clientes";
 import { useCategoriasFinanceiras } from "@/hooks/use-categorias-financeiras";
+import { QuoteIncomeCategoryDialog } from "@/components/QuoteIncomeCategoryDialog";
 import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { toast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
@@ -302,7 +303,7 @@ export default function NovoOrcamento() {
     criarCliente
   } = useClientes();
 
-  const { categorias, loading: loadingCategorias } = useCategoriasFinanceiras();
+  const { categorias, loading: loadingCategorias, adicionarCategoria } = useCategoriasFinanceiras();
 
   // Filtrar categorias de receita operacional (entrada)
   // Preferimos subcategorias (filhas), mas permitimos categoria mãe quando ela não possui filhas.
@@ -3781,6 +3782,13 @@ export default function NovoOrcamento() {
                   <p className="text-xs text-muted-foreground mt-1">
                     {t('novoOrcamento.operationalRevenueCategories')}
                   </p>
+                  <QuoteIncomeCategoryDialog
+                    english={language === 'en'}
+                    disabled={loadingCategorias || salvandoOrcamento}
+                    categorias={categorias}
+                    adicionarCategoria={adicionarCategoria}
+                    onCreated={id => setDadosOrcamento(prev => ({ ...prev, tipoOrdem: id }))}
+                  />
                 </div>
                 
               </div>
