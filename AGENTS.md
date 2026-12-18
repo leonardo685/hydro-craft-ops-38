@@ -50,3 +50,4 @@
 - App-origin allowlisting for links and redirects lives in `supabase/functions/_shared/origin.ts`; never redirect to a caller-supplied origin.
 - Check edge functions from a `/tmp` copy; `deno check --node-modules-dir=auto` here rewrites `node_modules`.
 - Duplicate incomes: AI findings never write the ledger; remove only via `corrigir_entrada_duplicada`.
+- Quote-only deliveries (`supportsQuoteDelivery`) store photo/signature on the quote and join its invoice through `quoteDeliveryRecord`; a quote with service orders always delivers through them (`quoteDeliveryTarget`), so an invoice never gets two delivery records.

@@ -141,3 +141,7 @@
 ## Brazilian quote commercial first page
 - [x] Reproduce quote 0370/26 pagination and bound the printed subject without changing saved data or US layout.
 - [x] Verify first-page totals and terms with long subjects, discounts and quantities; visually inspect generated PDF.
+
+## Delivery by quote number (MEC HYDRO)
+- [x] Quote number field on the QR screen; photo, signature, emailed signing link and receipt saved on quotes without a service order and shown on the invoice.
+- [ ] (blocked: no signed-in test session on this Supabase) Confirm a real quote delivery, remote signature and invoice PDF with the owner.

@@ -88,3 +88,48 @@ describe("ScanQRCodeModal photo capture", () => {
     expect(screen.getByRole("button", { name: "Tirar foto e ler QR Code" })).toBeEnabled();
   });
 });
+
+describe("ScanQRCodeModal delivery by quote number", () => {
+  const quote = { id: "quote-71", numero: "0071/26", cliente_id: null, cliente_nome: "Optimus Steel", equipamento: "Bracket", assunto_proposta: "Fabricated bracket", ordem_servico_id: null, documento_entrega_url: null, assinatura_entrega_path: null, data_assinatura_entrega: null };
+  const order = { id: "ordem-10", numero_ordem: "MH-010-26", cliente_nome: "Cliente Teste", equipamento: "Cilindro", orcamento_id: "quote-71", documento_entrega_url: null, assinatura_entrega_path: null, data_assinatura_entrega: null };
+  const filters: Array<[string, string, unknown]> = [];
+  const tables = (linked: unknown[]) => (table: string) => ({
+    select: () => ({
+      eq: (c1: string, v1: unknown) => { filters.push([table, c1, v1]); return {
+        or: () => Promise.resolve({ data: linked, error: null }),
+        eq: (c2: string, v2: unknown) => { filters.push([table, c2, v2]); return { limit: () => Promise.resolve({ data: table === "orcamentos" ? [quote] : table === "ordens_servico" ? linked : [], error: null }) }; },
+      }; },
+    }),
+  });
+  const search = () => {
+    render(<ScanQRCodeModal open onOpenChange={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Quote number"), { target: { value: "71-26" } });
+    fireEvent.click(screen.getByRole("button", { name: "Search quote" }));
+  };
+  beforeEach(() => { vi.clearAllMocks(); filters.length = 0; mocks.start.mockResolvedValue(undefined); mocks.stop.mockResolvedValue(undefined); });
+
+  it("opens photo and signature on a quote that has no service order, inside the company", async () => {
+    mocks.from.mockImplementation(tables([]));
+    search();
+    expect(await screen.findByText("Quote 0071/26")).toBeInTheDocument();
+    expect(screen.getByText("Optimus Steel • Fabricated bracket")).toBeInTheDocument();
+    expect(screen.getByTitle("Foto do serviço entregue")).toBeEnabled();
+    expect(screen.getByTitle("Customer signature")).toBeEnabled();
+    expect(screen.queryByTitle("Ordem de serviço")).toBeNull();
+    expect(filters).toContainEqual(["orcamentos", "empresa_id", "empresa-us"]);
+    expect(filters).toContainEqual(["orcamentos", "numero", "0071/26"]);
+  });
+
+  it("goes to the service order when the quote has one", async () => {
+    mocks.from.mockImplementation(tables([order]));
+    search();
+    expect(await screen.findByText("Ordem MH-010-26")).toBeInTheDocument();
+  });
+
+  it("asks which order is being delivered when the quote has several", async () => {
+    mocks.from.mockImplementation(tables([order, { ...order, id: "ordem-11", numero_ordem: "MH-011-26" }]));
+    search();
+    expect(await screen.findByRole("button", { name: "MH-011-26" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "MH-010-26" })).toBeInTheDocument();
+  });
+});
