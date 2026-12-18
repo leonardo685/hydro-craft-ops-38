@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DeliverySignature } from '@/components/DeliverySignature';
-import { deliveryReceiptFilename, gerarComprovanteEntregaPDF, type DeliveryReceiptData } from '@/lib/delivery-receipt-pdf';
+import { deliveryReceiptFilename, deliveryReceiptReference, gerarComprovanteEntregaPDF, type DeliveryReceiptData } from '@/lib/delivery-receipt-pdf';
 import { preparePDFPrint } from '@/lib/print-pdf';
 
 type AccessResult = {
@@ -131,7 +131,7 @@ export default function AssinaturaEntrega() {
       <Card className="shadow-lg">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">{signed ? <CheckCircle2 className="h-6 w-6 text-primary" /> : <ShieldCheck className="h-6 w-6 text-primary" />}{signed ? 'Delivery signed' : 'Delivery signature'}</CardTitle>
-          <CardDescription>{identified && receipt ? `Work Order ${receipt.numeroOrdem} • ${receipt.cliente}` : 'Use the secure link sent by MEC HYDRO and identify yourself to continue.'}</CardDescription>
+          <CardDescription>{identified && receipt ? `${deliveryReceiptReference(receipt)} • ${receipt.cliente}` : 'Use the secure link sent by MEC HYDRO and identify yourself to continue.'}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           {!identified ? <form className="space-y-4" onSubmit={event => { event.preventDefault(); void access(); }}>
@@ -153,7 +153,7 @@ export default function AssinaturaEntrega() {
               <div><p className="text-muted-foreground">Equipment tag</p><p className="font-medium">{receipt.tag || '-'}</p></div>
             </div>
             {signed ? <div className="space-y-3">
-              <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm"><p className="font-medium">Thank you, {signerName}.</p><p className="text-muted-foreground">Your signature was saved to Work Order {receipt.numeroOrdem}.</p>{receipt.dataEntrega && <p className="mt-1 text-muted-foreground">{new Date(receipt.dataEntrega).toLocaleString('en-US')}</p>}</div>
+              <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm"><p className="font-medium">Thank you, {signerName}.</p><p className="text-muted-foreground">Your signature was saved to {deliveryReceiptReference(receipt)}.</p>{receipt.dataEntrega && <p className="mt-1 text-muted-foreground">{new Date(receipt.dataEntrega).toLocaleString('en-US')}</p>}</div>
               {receipt.assinaturaDataUrl && <img src={receipt.assinaturaDataUrl} alt="Saved customer signature" className="aspect-[5/2] w-full rounded-md border bg-[hsl(var(--signature-paper))] object-contain" />}
             </div> : <div className="space-y-2">
               <p className="text-sm text-muted-foreground">Sign below with your finger or mouse. Your signature and the current date will be added to the delivery receipt and the corresponding invoice.</p>

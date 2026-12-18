@@ -80,3 +80,8 @@ export function supportsOrderSupplierRequest(companyName: string | null | undefi
 export function supportsCustomerDocuments(companyName: string | null | undefined): boolean {
   return !hasFiscalBilling(companyName);
 }
+
+/** Delivery photo and signature recorded on a quote that has no service order are exclusive to MEC HYDRO (US). */
+export function supportsQuoteDelivery(companyName: string | null | undefined): boolean {
+  return !hasFiscalBilling(companyName);
+}

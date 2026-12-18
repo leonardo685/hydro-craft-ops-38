@@ -2666,7 +2666,7 @@ export default function Orcamentos() {
                             {getStatusText(item.status)}
                           </Badge>
                           {isUSCompany && <EmailSentBadge quote={item} language={language} />}
-                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} language={language} />}
+                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} quote={item} language={language} />}
                           {item.ordens_vinculadas && item.ordens_vinculadas.length > 0 && (
                             item.ordens_vinculadas.map((ordem: any) => (
                               <Badge key={ordem.id} variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800">
@@ -2794,7 +2794,7 @@ export default function Orcamentos() {
                             {getStatusText(item.status)}
                           </Badge>
                           {isUSCompany && <EmailSentBadge quote={item} language={language} />}
-                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} language={language} />}
+                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} quote={item} language={language} />}
                           {item.ordens_vinculadas && item.ordens_vinculadas.length > 0 && (
                             item.ordens_vinculadas.map((ordem: any) => (
                               <Badge key={ordem.id} variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800">
@@ -2921,7 +2921,7 @@ export default function Orcamentos() {
                             </Badge>
                           )}
                           {isUSCompany && <EmailSentBadge quote={item} language={language} />}
-                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} language={language} />}
+                          {isUSCompany && <DeliverySignatureBadges orders={item.ordens_vinculadas} quote={item} language={language} />}
                           {item.ordens_vinculadas && item.ordens_vinculadas.length > 0 && (
                             item.ordens_vinculadas.map((ordem: any) => (
                               <Badge key={ordem.id} variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800">

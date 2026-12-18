@@ -6,7 +6,7 @@ import jsPDF from "jspdf";
 import QRCode from "qrcode";
 import { addLogoToPDF } from "@/lib/pdf-logo-utils";
 import { translateTerm } from "@/i18n/dynamicTerms";
-import { invoiceDeliveryPhotos, invoiceDeliveryRecords, invoiceSignedDeliveryOrders, type DeliveryOrder } from "@/lib/invoice-delivery-photos";
+import { invoiceDeliveryPhotos, invoiceDeliveryRecords, invoiceSignedDeliveryOrders, quoteDeliveryRecord, type DeliveryOrder } from "@/lib/invoice-delivery-photos";
 import { deliverySignatureURL } from '@/lib/delivery-signature';
 import { showsClientTaxId, showsOrderReference, usesShippingOrder } from "@/lib/company-features";
 
@@ -759,7 +759,15 @@ async function buscarOrdensEntrega(o: any, empresa: any) {
     if (reference.error) throw reference.error;
     orders.push(...(reference.data || []));
   }
-  return invoiceDeliveryRecords(orders, o, empresa);
+  const records = invoiceDeliveryRecords(orders, o, empresa);
+  // A delivery without a service order is recorded on the quote itself.
+  const own = await (supabase as any).from('orcamentos')
+    .select('id, empresa_id, numero, status, documento_entrega_url, assinatura_entrega_path, data_assinatura_entrega')
+    .eq('empresa_id', empresa.id).eq('id', quoteId);
+  if (own.error) throw own.error;
+  const row = (own.data || []).find((item: any) => item.id === quoteId && item.numero);
+  const record = row ? quoteDeliveryRecord(row, empresa) : null;
+  return record ? [...records, record] : records;
 }
 
 /** Localiza o PDF do P.O. salvo na aprovação (registrado na descrição do orçamento). */

@@ -41,8 +41,29 @@ export async function loadDeliveryReceiptData(empresa: { id: string; nome: strin
   };
 }
 
-export function deliveryReceiptFilename(d: Pick<DeliveryReceiptData, 'numeroOrdem'>) {
-  return `Delivery-Receipt-${d.numeroOrdem.replace(/[^A-Za-z0-9-]/g, '_')}.pdf`;
+/** Loads the delivery receipt of a quote delivered without a service order, scoped to the company. */
+export async function loadQuoteDeliveryReceiptData(empresa: { id: string; nome: string; endereco?: string | null; telefone?: string | null; email?: string | null; logo_url?: string | null }, quoteId: string): Promise<DeliveryReceiptData> {
+  const { data: q, error } = await (supabase as any).from('orcamentos')
+    .select('id, numero, cliente_nome, numero_pedido, equipamento, assunto_proposta, observacoes, numero_nota_entrada, assinatura_entrega_path, data_assinatura_entrega')
+    .eq('empresa_id', empresa.id).eq('id', quoteId).maybeSingle();
+  if (error || !q) throw new Error('Quote not found');
+  if (!q.assinatura_entrega_path || !q.data_assinatura_entrega) throw new Error('Customer signature required');
+  const assinaturaDataUrl = await toDataUrl(await deliverySignatureURL(q.assinatura_entrega_path));
+  return {
+    empresaNome: empresa.nome, empresaEndereco: empresa.endereco, empresaTelefone: empresa.telefone, empresaEmail: empresa.email, logoUrl: empresa.logo_url,
+    numeroOrdem: '', cliente: q.cliente_nome, equipamento: q.assunto_proposta || q.equipamento, numeroSerie: null,
+    po: blank(q.numero_pedido) ? null : q.numero_pedido, tag: q.equipamento, solicitante: solicitanteFromObservacoes(q.observacoes),
+    quoteNumero: q.numero, shippingOrder: blank(q.numero_nota_entrada) ? null : q.numero_nota_entrada, dataEntrega: q.data_assinatura_entrega, assinaturaDataUrl,
+  };
+}
+
+/** "Work Order MH-010-26", or "Quote 0071/26" when the delivery has no service order. */
+export function deliveryReceiptReference(d: Pick<DeliveryReceiptData, 'numeroOrdem' | 'quoteNumero'>) {
+  return d.numeroOrdem ? `Work Order ${d.numeroOrdem}` : `Quote ${d.quoteNumero || ''}`.trim();
+}
+
+export function deliveryReceiptFilename(d: Pick<DeliveryReceiptData, 'numeroOrdem' | 'quoteNumero'>) {
+  return `Delivery-Receipt-${(d.numeroOrdem || `Quote-${d.quoteNumero || ''}`).replace(/[^A-Za-z0-9-]/g, '_')}.pdf`;
 }
 
 export async function gerarComprovanteEntregaPDF(d: DeliveryReceiptData): Promise<Blob> {
@@ -62,7 +83,7 @@ export async function gerarComprovanteEntregaPDF(d: DeliveryReceiptData): Promis
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
   doc.text('DELIVERY RECEIPT', W - M, 19, { align: 'right' });
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text(`Work Order ${d.numeroOrdem}`, W - M, 27, { align: 'right' });
+  doc.text(deliveryReceiptReference(d), W - M, 27, { align: 'right' });
 
   let y = 52;
   doc.setTextColor(...MUTED); doc.setFontSize(9);
@@ -80,7 +101,7 @@ export async function gerarComprovanteEntregaPDF(d: DeliveryReceiptData): Promis
     ['P.O. Number', d.po || '-'],
     ['Equipment Tag', d.tag || '-'],
     ['Requester', d.solicitante || '-'],
-    ['Work Order', d.numeroOrdem],
+    ['Work Order', d.numeroOrdem || '-'],
     ['Quote', d.quoteNumero || '-'],
     ['Serial Number', d.numeroSerie || '-'],
     ['Delivery Date', dataAssinatura],
@@ -117,6 +138,6 @@ export async function gerarComprovanteEntregaPDF(d: DeliveryReceiptData): Promis
 
   doc.setFillColor(...DARK); doc.rect(0, 287, W, 10, 'F');
   doc.setTextColor(255, 255, 255); doc.setFontSize(8);
-  doc.text(`${d.empresaNome}  •  Delivery Receipt ${d.numeroOrdem}`, W / 2, 293, { align: 'center' });
+  doc.text(`${d.empresaNome}  •  Delivery Receipt ${d.numeroOrdem || d.quoteNumero || ''}`, W / 2, 293, { align: 'center' });
   return doc.output('blob');
 }

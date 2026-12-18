@@ -63,3 +63,24 @@ export function invoiceSignedDeliveryOrders(
 ) {
   return invoiceDeliveryRecords(orders, quote, company).filter(order => order.assinatura_entrega_path);
 }
+
+/** A delivery recorded on the quote itself (no service order), shaped like an order record for the invoice. */
+export function quoteDeliveryRecord(
+  quote: { id: string; empresa_id: string | null; numero: string; status: string; documento_entrega_url?: string | null; assinatura_entrega_path?: string | null; data_assinatura_entrega?: string | null },
+  company: { id: string; nome: string },
+): DeliveryOrder | null {
+  if (hasFiscalBilling(company.nome) || quote.empresa_id !== company.id) return null;
+  const path = quote.assinatura_entrega_path;
+  const signature = path && path.startsWith(`${company.id}/${quote.id}/`) && !path.split('/').includes('..') ? path : null;
+  if (!signature && !quote.documento_entrega_url) return null;
+  return {
+    id: quote.id,
+    empresa_id: quote.empresa_id,
+    orcamento_id: quote.id,
+    numero_ordem: `Quote ${quote.numero}`,
+    status: quote.status === 'finalizado' ? 'finalizada' : quote.status,
+    documento_entrega_url: quote.documento_entrega_url || null,
+    assinatura_entrega_path: signature,
+    data_assinatura_entrega: signature ? quote.data_assinatura_entrega || null : null,
+  };
+}

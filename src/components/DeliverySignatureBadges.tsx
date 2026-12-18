@@ -10,11 +10,22 @@ type SignedOrder = {
   data_assinatura_entrega?: string | null;
 };
 
-export function DeliverySignatureBadges({ orders, language }: { orders?: SignedOrder[]; language: string }) {
+type SignedQuote = { numero?: string | null; assinatura_entrega_path?: string | null; data_assinatura_entrega?: string | null };
+
+export function DeliverySignatureBadges({ orders, language, quote }: { orders?: SignedOrder[]; language: string; quote?: SignedQuote }) {
   const navigate = useNavigate();
   const signedOrders = (orders || []).filter(order => order.assinatura_entrega_path);
 
+  const quoteSignedAt = quote?.data_assinatura_entrega ? new Date(quote.data_assinatura_entrega) : null;
+  const quoteDate = quoteSignedAt && !Number.isNaN(quoteSignedAt.getTime()) ? quoteSignedAt.toLocaleString(language === 'en' ? 'en-US' : 'pt-BR', { timeZone: 'America/Chicago' }) : null;
+
   return <>
+    {quote?.assinatura_entrega_path && <span
+      className={cn(badgeVariants({ variant: 'outline' }), 'gap-1 whitespace-nowrap border-success/30 bg-success-soft text-success')}
+      title={language === 'en' ? `Signature received${quoteDate ? ` on ${quoteDate}` : ''} for this quote.` : `Assinatura recebida${quoteDate ? ` em ${quoteDate}` : ''} neste orçamento.`}
+    >
+      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />{language === 'en' ? 'Signature received' : 'Assinatura recebida'}
+    </span>}
     {signedOrders.map(order => {
       const english = language === 'en';
       const label = english ? 'Signature received' : 'Assinatura recebida';

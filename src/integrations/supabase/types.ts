@@ -1076,7 +1076,8 @@ export type Database = {
           empresa_id: string
           expires_at: string
           id: string
-          ordem_id: string
+          orcamento_id: string | null
+          ordem_id: string | null
           recipient_email: string
           signer_name: string | null
           signer_phone: string | null
@@ -1090,7 +1091,8 @@ export type Database = {
           empresa_id: string
           expires_at: string
           id?: string
-          ordem_id: string
+          orcamento_id?: string | null
+          ordem_id?: string | null
           recipient_email: string
           signer_name?: string | null
           signer_phone?: string | null
@@ -1103,7 +1105,8 @@ export type Database = {
           empresa_id?: string
           expires_at?: string
           id?: string
-          ordem_id?: string
+          orcamento_id?: string | null
+          ordem_id?: string | null
           recipient_email?: string
           signer_name?: string | null
           signer_phone?: string | null
@@ -1115,6 +1118,13 @@ export type Database = {
             columns: ["empresa_id"]
             isOneToOne: false
             referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "delivery_signature_links_orcamento_id_fkey"
+            columns: ["orcamento_id"]
+            isOneToOne: false
+            referencedRelation: "orcamentos"
             referencedColumns: ["id"]
           },
           {
@@ -2481,6 +2491,7 @@ export type Database = {
       orcamentos: {
         Row: {
           aprovado_por_gestor: boolean | null
+          assinatura_entrega_path: string | null
           assunto_proposta: string | null
           cliente_id: string | null
           cliente_nome: string
@@ -2492,13 +2503,16 @@ export type Database = {
           custos_variaveis: Json | null
           data_aprovacao: string | null
           data_aprovacao_gestor: string | null
+          data_assinatura_entrega: string | null
           data_criacao: string
+          data_documento_entrega: string | null
           data_entrega: string | null
           data_negociacao: string | null
           data_pagamento: string | null
           data_vencimento: string | null
           desconto_percentual: number | null
           descricao: string | null
+          documento_entrega_url: string | null
           email_invoice_enviado_em: string | null
           email_quote_enviado_em: string | null
           empresa_id: string | null
@@ -2543,6 +2557,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aprovado_por_gestor?: boolean | null
+          assinatura_entrega_path?: string | null
           assunto_proposta?: string | null
           cliente_id?: string | null
           cliente_nome: string
@@ -2554,13 +2569,16 @@ export type Database = {
           custos_variaveis?: Json | null
           data_aprovacao?: string | null
           data_aprovacao_gestor?: string | null
+          data_assinatura_entrega?: string | null
           data_criacao?: string
+          data_documento_entrega?: string | null
           data_entrega?: string | null
           data_negociacao?: string | null
           data_pagamento?: string | null
           data_vencimento?: string | null
           desconto_percentual?: number | null
           descricao?: string | null
+          documento_entrega_url?: string | null
           email_invoice_enviado_em?: string | null
           email_quote_enviado_em?: string | null
           empresa_id?: string | null
@@ -2604,6 +2622,7 @@ export type Database = {
         }
         Update: {
           aprovado_por_gestor?: boolean | null
+          assinatura_entrega_path?: string | null
           assunto_proposta?: string | null
           cliente_id?: string | null
           cliente_nome?: string
@@ -2615,13 +2634,16 @@ export type Database = {
           custos_variaveis?: Json | null
           data_aprovacao?: string | null
           data_aprovacao_gestor?: string | null
+          data_assinatura_entrega?: string | null
           data_criacao?: string
+          data_documento_entrega?: string | null
           data_entrega?: string | null
           data_negociacao?: string | null
           data_pagamento?: string | null
           data_vencimento?: string | null
           desconto_percentual?: number | null
           descricao?: string | null
+          documento_entrega_url?: string | null
           email_invoice_enviado_em?: string | null
           email_quote_enviado_em?: string | null
           empresa_id?: string | null

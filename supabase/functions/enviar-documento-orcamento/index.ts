@@ -18,6 +18,7 @@ const BodySchema = z.object({
   orcamentoIds: z.array(z.string().uuid()).min(0).max(100).transform(ids => [...new Set(ids)]),
   tipo: z.enum(['quote', 'invoice', 'delivery']),
   ordemId: z.string().uuid().optional(),
+  orcamentoEntregaId: z.string().uuid().optional(),
   numero: z.string().min(1).max(2000),
   clienteNome: z.string().max(200),
   empresaNome: z.string().min(1).max(200),
@@ -51,12 +52,19 @@ Deno.serve(async (req) => {
     const b = parsed.data;
     let deliverySO = '';
     if (b.tipo === 'delivery') {
-      if (!b.ordemId) return json({ error: 'Ordem obrigatória.' }, 400);
-      const { data: ord } = await client.from('ordens_servico').select('id, assinatura_entrega_path, orcamento_id').eq('empresa_id', b.empresaId).eq('id', b.ordemId).maybeSingle();
-      if (!ord?.assinatura_entrega_path) return json({ error: 'Ordem sem assinatura de entrega nesta empresa.' }, 403);
       const sel = 'numero_nota_entrada';
-      let q = ord.orcamento_id ? (await client.from('orcamentos').select(sel).eq('empresa_id', b.empresaId).eq('id', ord.orcamento_id).maybeSingle()).data : null;
-      if (!q) q = (await client.from('orcamentos').select(sel).eq('empresa_id', b.empresaId).eq('ordem_servico_id', ord.id).order('created_at', { ascending: false }).limit(1)).data?.[0] ?? null;
+      let q: { numero_nota_entrada?: string | null } | null = null;
+      if (b.ordemId) {
+        const { data: ord } = await client.from('ordens_servico').select('id, assinatura_entrega_path, orcamento_id').eq('empresa_id', b.empresaId).eq('id', b.ordemId).maybeSingle();
+        if (!ord?.assinatura_entrega_path) return json({ error: 'Ordem sem assinatura de entrega nesta empresa.' }, 403);
+        q = ord.orcamento_id ? (await client.from('orcamentos').select(sel).eq('empresa_id', b.empresaId).eq('id', ord.orcamento_id).maybeSingle()).data : null;
+        if (!q) q = (await client.from('orcamentos').select(sel).eq('empresa_id', b.empresaId).eq('ordem_servico_id', ord.id).order('created_at', { ascending: false }).limit(1)).data?.[0] ?? null;
+      } else if (b.orcamentoEntregaId) {
+        // Delivery without a service order: the signature lives on the company's own quote.
+        const { data: signedQuote } = await client.from('orcamentos').select('id, assinatura_entrega_path, numero_nota_entrada').eq('empresa_id', b.empresaId).eq('id', b.orcamentoEntregaId).maybeSingle();
+        if (!signedQuote?.assinatura_entrega_path) return json({ error: 'Orçamento sem assinatura de entrega nesta empresa.' }, 403);
+        q = signedQuote;
+      } else return json({ error: 'Ordem ou orçamento obrigatório.' }, 400);
       deliverySO = shippingOrderValue(q?.numero_nota_entrada);
     } else if (!b.orcamentoIds.length) return json({ error: 'Documento obrigatório.' }, 400);
     const { data: quotes, error: quotesError } = await client.from('orcamentos')

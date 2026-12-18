@@ -10,7 +10,8 @@ const corsHeaders = {
 
 const SendSchema = z.object({
   action: z.literal('send'),
-  ordemId: z.string().uuid(),
+  ordemId: z.string().uuid().optional(),
+  orcamentoId: z.string().uuid().optional(),
   emails: z.array(z.string().email()).min(1).max(5),
   origin: z.string().url().max(300),
   mensagem: z.string().max(2000).optional(),
@@ -36,6 +37,8 @@ const isMecHydro = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, 
 const blank = (value?: string | null) => !value || /^(none|n\/?a|-)$/i.test(value.trim());
 const requester = (notes?: string | null) => notes?.match(/Solicitante:\s*([^|]*)/i)?.[1]?.trim() || null;
 
+const QUOTE_FIELDS = 'numero, numero_pedido, equipamento, assunto_proposta, observacoes, numero_nota_entrada';
+
 function serviceClient() {
   return createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '');
 }
@@ -43,27 +46,42 @@ function serviceClient() {
 async function loadSigningContext(admin: ReturnType<typeof serviceClient>, token: string) {
   const tokenHash = await hashSigningToken(token);
   const { data: link, error: linkError } = await admin.from('delivery_signature_links')
-    .select('id, empresa_id, ordem_id, expires_at, consumed_at')
+    .select('id, empresa_id, ordem_id, orcamento_id, expires_at, consumed_at')
     .eq('token_hash', tokenHash).maybeSingle();
   if (linkError || !link || new Date(link.expires_at).getTime() <= Date.now()) throw new Error('This signing link is invalid or expired.');
 
-  const { data: order, error: orderError } = await admin.from('ordens_servico')
-    .select('id, empresa_id, cliente_id, numero_ordem, cliente_nome, equipamento, numero_serie, orcamento_id, assinatura_entrega_path, data_assinatura_entrega')
-    .eq('id', link.ordem_id).eq('empresa_id', link.empresa_id).maybeSingle();
-  if (orderError || !order || (link.consumed_at && !order.assinatura_entrega_path)) throw new Error('This signing link is no longer available.');
+  // A link points at a service order, or at a quote delivered without one; `order` is the signed record either way.
+  let order: any = null;
+  let ownQuote: any = null;
+  if (link.ordem_id) {
+    const { data, error } = await admin.from('ordens_servico')
+      .select('id, empresa_id, cliente_id, numero_ordem, cliente_nome, equipamento, numero_serie, orcamento_id, assinatura_entrega_path, data_assinatura_entrega')
+      .eq('id', link.ordem_id).eq('empresa_id', link.empresa_id).maybeSingle();
+    if (!error) order = data;
+  } else if (link.orcamento_id) {
+    const { data, error } = await admin.from('orcamentos')
+      .select(`id, empresa_id, cliente_id, cliente_nome, assinatura_entrega_path, data_assinatura_entrega, ${QUOTE_FIELDS}`)
+      .eq('id', link.orcamento_id).eq('empresa_id', link.empresa_id).maybeSingle();
+    if (!error && data) {
+      ownQuote = data;
+      order = { id: data.id, empresa_id: data.empresa_id, cliente_id: data.cliente_id, numero_ordem: '', cliente_nome: data.cliente_nome,
+        equipamento: data.equipamento, numero_serie: null, orcamento_id: data.id,
+        assinatura_entrega_path: data.assinatura_entrega_path, data_assinatura_entrega: data.data_assinatura_entrega };
+    }
+  }
+  if (!order || (link.consumed_at && !order.assinatura_entrega_path)) throw new Error('This signing link is no longer available.');
 
   const { data: company } = await admin.from('empresas')
     .select('id, nome, razao_social, endereco, telefone, email, logo_url')
     .eq('id', link.empresa_id).maybeSingle();
   if (!company || !isMecHydro(`${company.nome} ${company.razao_social || ''}`)) throw new Error('Remote signing is not available for this company.');
 
-  let quote: any = null;
-  const quoteFields = 'numero, numero_pedido, equipamento, assunto_proposta, observacoes, numero_nota_entrada';
-  if (order.orcamento_id) {
-    quote = (await admin.from('orcamentos').select(quoteFields).eq('empresa_id', link.empresa_id).eq('id', order.orcamento_id).maybeSingle()).data;
+  let quote: any = ownQuote;
+  if (!quote && order.orcamento_id) {
+    quote = (await admin.from('orcamentos').select(QUOTE_FIELDS).eq('empresa_id', link.empresa_id).eq('id', order.orcamento_id).maybeSingle()).data;
   }
   if (!quote) {
-    quote = (await admin.from('orcamentos').select(quoteFields).eq('empresa_id', link.empresa_id).eq('ordem_servico_id', order.id).order('created_at', { ascending: false }).limit(1)).data?.[0] || null;
+    quote = (await admin.from('orcamentos').select(QUOTE_FIELDS).eq('empresa_id', link.empresa_id).eq('ordem_servico_id', order.id).order('created_at', { ascending: false }).limit(1)).data?.[0] || null;
   }
 
   let customer: any = null;
@@ -129,11 +147,30 @@ async function sendLink(req: Request, body: z.infer<typeof SendSchema>) {
   const { data: auth, error: authError } = await userClient.auth.getUser();
   if (authError || !auth.user) return json({ error: 'Não autorizado' }, 401);
 
-  const { data: order, error: orderError } = await userClient.from('ordens_servico')
-    .select('id, empresa_id, numero_ordem, cliente_nome, equipamento, assinatura_entrega_path')
-    .eq('id', body.ordemId).maybeSingle();
-  if (orderError || !order) return json({ error: 'Ordem não encontrada ou sem permissão.' }, 403);
+  if (Boolean(body.ordemId) === Boolean(body.orcamentoId)) return json({ error: 'Informe a ordem ou o orçamento.' }, 400);
+  // The caller's own session reads the record, so company membership decides what can be sent.
+  let order: { id: string; empresa_id: string; numero_ordem: string; cliente_nome: string | null; equipamento: string | null; assinatura_entrega_path: string | null } | null = null;
+  if (body.ordemId) {
+    const { data } = await userClient.from('ordens_servico')
+      .select('id, empresa_id, numero_ordem, cliente_nome, equipamento, assinatura_entrega_path')
+      .eq('id', body.ordemId).maybeSingle();
+    order = data;
+  } else {
+    const { data } = await userClient.from('orcamentos')
+      .select('id, empresa_id, numero, cliente_nome, equipamento, assunto_proposta, assinatura_entrega_path')
+      .eq('id', body.orcamentoId).maybeSingle();
+    if (data) {
+      // A quote that has service orders is signed through them, so its invoice never gets two records.
+      const { data: linked } = await userClient.from('ordens_servico').select('id').eq('empresa_id', data.empresa_id).eq('orcamento_id', data.id).limit(1);
+      if (linked?.length) return json({ error: 'Este orçamento tem ordem de serviço; envie a assinatura pela ordem.' }, 409);
+      order = { id: data.id, empresa_id: data.empresa_id, numero_ordem: `Quote ${data.numero}`, cliente_nome: data.cliente_nome,
+        equipamento: data.assunto_proposta || data.equipamento, assinatura_entrega_path: data.assinatura_entrega_path };
+    }
+  }
+  if (!order) return json({ error: 'Ordem ou orçamento não encontrado ou sem permissão.' }, 403);
   if (order.assinatura_entrega_path) return json({ error: 'Esta entrega já foi assinada.' }, 409);
+  const target = body.ordemId ? { ordem_id: order.id } : { orcamento_id: order.id };
+  const targetColumn = body.ordemId ? 'ordem_id' : 'orcamento_id';
 
   const { data: company } = await userClient.from('empresas').select('nome, razao_social').eq('id', order.empresa_id).maybeSingle();
   const companyName = company?.razao_social || company?.nome || '';
@@ -151,11 +188,11 @@ async function sendLink(req: Request, body: z.infer<typeof SendSchema>) {
   const admin = serviceClient();
   const { error: revokeError } = await admin.from('delivery_signature_links')
     .update({ consumed_at: new Date().toISOString() })
-    .eq('empresa_id', order.empresa_id).eq('ordem_id', order.id).is('consumed_at', null);
+    .eq('empresa_id', order.empresa_id).eq(targetColumn, order.id).is('consumed_at', null);
   if (revokeError) return json({ error: 'Não foi possível renovar o link de assinatura.' }, 500);
   const { error: insertError } = await admin.from('delivery_signature_links').insert({
     empresa_id: order.empresa_id,
-    ordem_id: order.id,
+    ...target,
     token_hash: tokenHash,
     recipient_email: body.emails.join(', '),
     expires_at: expiresAt,

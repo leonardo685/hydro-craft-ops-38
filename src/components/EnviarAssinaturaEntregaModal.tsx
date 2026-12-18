@@ -12,7 +12,9 @@ import { useClientes } from '@/hooks/use-clientes';
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  ordemId: string;
+  ordemId?: string | null;
+  /** Quote delivered without a service order. */
+  orcamentoId?: string | null;
   numeroOrdem: string;
   clienteId?: string | null;
   clienteNome?: string;
@@ -20,7 +22,7 @@ interface Props {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function EnviarAssinaturaEntregaModal({ open, onOpenChange, ordemId, numeroOrdem, clienteId, clienteNome }: Props) {
+export function EnviarAssinaturaEntregaModal({ open, onOpenChange, ordemId, orcamentoId, numeroOrdem, clienteId, clienteNome }: Props) {
   const { clientes } = useClientes();
   const [email, setEmail] = useState('');
   const [mensagem, setMensagem] = useState('');
@@ -31,14 +33,14 @@ export function EnviarAssinaturaEntregaModal({ open, onOpenChange, ordemId, nume
 
   useEffect(() => {
     if (open) { setEmail(''); setMensagem(''); }
-  }, [open, ordemId]);
+  }, [open, ordemId, orcamentoId]);
 
   const send = async () => {
     const normalized = email.trim().toLowerCase();
     if (!EMAIL_RE.test(normalized)) return toast.error('Enter a valid customer email');
     setSending(true);
     try {
-      const data = await invokeDeliverySignature<{ success?: boolean }>({ action: 'send', ordemId, emails: [normalized], origin: window.location.origin, mensagem: mensagem.trim() });
+      const data = await invokeDeliverySignature<{ success?: boolean }>({ action: 'send', ...(ordemId ? { ordemId } : { orcamentoId }), emails: [normalized], origin: window.location.origin, mensagem: mensagem.trim() });
       if (!data?.success) throw new Error('The email was not sent');
       toast.success(`Signature link sent to ${normalized}`);
       onOpenChange(false);
@@ -53,7 +55,7 @@ export function EnviarAssinaturaEntregaModal({ open, onOpenChange, ordemId, nume
     <DialogContent className="sm:max-w-md">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2"><Mail className="h-5 w-5 text-primary" />Email signature link</DialogTitle>
-        <DialogDescription>Work Order {numeroOrdem}{clienteNome ? ` • ${clienteNome}` : ''}</DialogDescription>
+        <DialogDescription>{ordemId ? 'Work Order' : 'Quote'} {numeroOrdem}{clienteNome ? ` • ${clienteNome}` : ''}</DialogDescription>
       </DialogHeader>
       <div className="space-y-4">
         <div className="space-y-2">
