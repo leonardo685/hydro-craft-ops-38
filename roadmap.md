@@ -1,5 +1,11 @@
 # Current tasks
 
+## Production attachments
+- [x] Add direct technical-document attachments to production cards, including cylinders, without changing order status.
+- [x] Check company/order ownership and retain failed files for retry; 3 tests passed.
+- [x] Running Production screen exercised with a sample drawing and mocked requests.
+- [ ] Real upload from a signed-in session awaits the owner; external Supabase cannot provide an agent session.
+
 ## Customer technical documents — MEC HYDRO
 - [x] Load all saved technical documents of authorized customer orders, with temporary links; deployed and service read privilege verified.
 - [x] Show documents in each expanded job and shared staff dashboard preview; preserve Brazil.

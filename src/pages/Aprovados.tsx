@@ -15,6 +15,7 @@ import { ItemSelectionModal } from "@/components/ItemSelectionModal";
 import { TesteModal } from "@/components/TesteModal";
 import { UploadProdutoProntoModal } from "@/components/UploadProdutoProntoModal";
 import { UploadFotosProducaoModal } from "@/components/UploadFotosProducaoModal";
+import { OrderDocumentsDialog } from "@/components/OrderDocumentsDialog";
 import { UploadVideoTesteModal } from "@/components/UploadVideoTesteModal";
 import { OrdemServicoModal } from "@/components/OrdemServicoModal";
 import { useNavigate } from "react-router-dom";
@@ -470,6 +471,7 @@ export default function Aprovados() {
                         </div>}
 
                       <div className="flex flex-wrap gap-2 pt-2">
+                        <OrderDocumentsDialog ordemId={ordem.id} />
                         {ordem.status === 'aprovada' ? <Button variant="outline" size="sm" onClick={() => iniciarProducao(ordem.id)}>
                             <Play className="h-4 w-4 mr-2" />
                             {t('aprovados.startProduction')}
