@@ -1,6 +1,6 @@
 import { companyUiText } from "@/components/CompanyText";
 import { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,10 +8,11 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CustomerOrderList } from '@/components/customers/CustomerOrderList';
 import { companyLanguage } from '@/lib/company-features';
-import { type CustomerComment, type CustomerOrder } from '@/lib/customer-orders';
+import { customerOrderFiles, type CustomerComment, type CustomerOrder } from '@/lib/customer-orders';
 import { type ReportCompany } from '@/lib/customer-report-pdf';
 import { portalCall, portalPasswordError } from '@/lib/customer-portal-link';
-import { Loader2, Mail, LogOut, RefreshCw } from 'lucide-react';
+import { Home, ArrowLeft, Loader2, Mail, LogOut, RefreshCw } from 'lucide-react';
+import { CustomerDocumentViewer } from '@/components/customers/CustomerDocumentViewer';
 import logo from '@/assets/mec-hydro-logo-novo.jpg';
 
 interface Account {media_unavailable?:boolean;customer:{id:string;nome:string}; company:ReportCompany & {id:string}; orders:CustomerOrder[]}
@@ -102,7 +103,7 @@ export default function CustomerPortal(){
     if(error)throw error;setSent(true);
   }catch{setError('Unable to send a sign-in email. Please try again later.');}finally{setBusy(false);}};
 
-  const patchOrders=(change:(o:CustomerOrder)=>CustomerOrder)=>setAccounts(prev=>prev.map(a=>`${a.company.id}:${a.customer.id}`===selected?{...a,orders:a.orders.map(change)}:a));
+  const patchOrders=(change:(o:CustomerOrder)=>CustomerOrder)=>setAccounts(prev=>prev.map(a=>`${a.company.id}:${a.customer.id}`===(params.get('account')||selected)?{...a,orders:a.orders.map(change)}:a));
   const comment=async(o:CustomerOrder,body:string)=>{
     const result=await portalCall<{comment:CustomerComment}>({action:'comment',ordem_id:o.id,body});
     if(result.error||!result.data?.comment)throw new Error(result.error||'');
@@ -115,13 +116,24 @@ export default function CustomerPortal(){
     // Every order under the same quote is approved together.
     patchOrders(x=>x.quote_numero===saved.quote_numero?{...x,quote_status:'aprovado',numero_pedido:saved.numero_pedido||x.numero_pedido,status:['pendente','em_andamento'].includes(x.status)?'aprovada':x.status}:x);
   };
-  const account=accounts.find(a=>`${a.company.id}:${a.customer.id}`===selected);
+  const requestedAccount=params.get('account');
+  const account=accounts.find(a=>`${a.company.id}:${a.customer.id}`===(requestedAccount||selected)) || (!requestedAccount?accounts[0]:undefined);
+  const orderId=params.get('order'),fileKey=params.get('file');
+  const detail=account?.orders.find(o=>o.id===orderId);
+  const file=detail&&customerOrderFiles(detail).find(f=>f.key===fileKey);
+  const dashboardHref=(order?:CustomerOrder,key?:string)=>{
+    const next=new URLSearchParams(params);next.delete('order');next.delete('file');
+    if(account)next.set('account',`${account.company.id}:${account.customer.id}`);
+    if(order)next.set('order',order.id);if(key)next.set('file',key);
+    return `${token?`/customer-portal/${token}`:'/customer-portal'}${next.size?`?${next}`:''}`;
+  };
+  const openFile=(order:CustomerOrder,key:string)=>{const next=new URLSearchParams(params);if(account)next.set('account',`${account.company.id}:${account.customer.id}`);next.set('order',order.id);next.set('file',key);setParams(next);};
   const brand=account?.company||invite?.company;
   const titles:Record<Mode,string>={signin:L('Sign in','Entrar'),register:L('Create your access','Crie seu acesso'),forgot:L('Forgot password','Esqueci a senha'),reset:L('Choose a new password','Escolha uma nova senha')};
   const actions:Record<Mode,string>={signin:L('Sign In','Entrar'),register:L('Create Account','Criar conta'),forgot:L('Email Reset Link','Enviar link de redefinição'),reset:L('Save Password','Salvar senha')};
   const needsPassword=mode!=='forgot',newPassword=mode==='register'||mode==='reset';
 
-  return <div className="min-h-screen bg-background text-foreground"><header className="border-b"><div className="max-w-6xl mx-auto px-5 py-5 flex justify-between items-center gap-4"><div className="flex items-center gap-4 min-w-0"><img src={brand?.logo_url||logo} alt={brand?.nome||'MEC HYDRO'} className="h-12 w-24 object-contain"/><div><h1 className="text-xl font-semibold">Customer Portal</h1>{brand&&<p className="text-sm text-muted-foreground">{brand.nome}</p>}</div></div>{signedIn&&<Button variant="ghost" size="icon" title="Sign out" aria-label="Sign out" onClick={()=>void supabase.auth.signOut()}><LogOut className="h-5 w-5"/></Button>}</div></header>
+  return <div className="min-h-screen bg-background text-foreground"><header className="border-b"><div className="max-w-6xl mx-auto px-5 py-5 flex justify-between items-center gap-4"><div className="flex items-center gap-4 min-w-0"><img src={brand?.logo_url||logo} alt={brand?.nome||'MEC HYDRO'} className="h-12 w-24 object-contain"/><div><h1 className="text-xl font-semibold">Customer Portal</h1>{brand&&<p className="text-sm text-muted-foreground">{brand.nome}</p>}</div></div>{signedIn&&<div className="flex flex-wrap items-center gap-2"><Button variant="outline" asChild><Link to={dashboardHref()}><Home className="h-4 w-4 mr-2"/>Home</Link></Button><Button variant="ghost" size="icon" title="Sign out" aria-label="Sign out" onClick={()=>void supabase.auth.signOut()}><LogOut className="h-5 w-5"/></Button></div>}</div></header>
     <main className="max-w-6xl mx-auto px-5 py-8">{loading?<div className="py-20 flex justify-center"><Loader2 className="animate-spin h-7 w-7"/></div>:!signedIn?<div className="max-w-md mx-auto pt-8">
       {invite&&<p className="text-sm text-muted-foreground mb-2 break-words">{invite.customer.nome}</p>}
       <h2 className="text-2xl font-semibold mb-6">{sent?L('Check your email','Confira seu e-mail'):titles[mode]}</h2>
@@ -137,6 +149,6 @@ export default function CustomerPortal(){
           {mode==='signin'&&<Button type="button" variant="link" className="p-0 h-auto" onClick={()=>switchMode('forgot')}>{L('Forgot password','Esqueci a senha')}</Button>}
           {mode==='signin'&&<Button type="button" variant="link" className="p-0 h-auto" disabled={busy||!email.trim()} onClick={()=>void emailLink()}>{L('Email me a sign-in link instead','Receber um link de acesso por e-mail')}</Button>}
         </div>
-      </form>}{error&&<p role="alert" className="mt-4 text-destructive">{error}</p>}</div>:error?<div role="alert" className="space-y-4"><p>{error}</p><Button variant="outline" onClick={()=>void load()}><RefreshCw className="h-4 w-4 mr-2"/>Retry</Button></div>:account?<div className="space-y-7">{notice&&<p role="status" className="rounded-md bg-muted p-3 text-sm">{notice}</p>}<div className="flex flex-wrap justify-between gap-4 items-center"><h2 className="text-3xl font-semibold break-words">{account.customer.nome}</h2>{accounts.length>1&&<Select value={selected} onValueChange={setSelected}><SelectTrigger className="w-full sm:w-72" aria-label="Customer account"><SelectValue/></SelectTrigger><SelectContent>{accounts.map(a=><SelectItem key={`${a.company.id}:${a.customer.id}`} value={`${a.company.id}:${a.customer.id}`}>{a.customer.nome} · {a.company.nome}</SelectItem>)}</SelectContent></Select>}<Button variant="ghost" size="icon" title="Refresh orders" aria-label="Refresh orders" onClick={()=>void load()}><RefreshCw className="h-5 w-5"/></Button></div>{account.media_unavailable&&<p role="alert" className="text-muted-foreground">{companyLanguage(account.company.nome)==='en'?'Some photos or videos could not be loaded. Use Refresh orders to try again.':companyUiText("Algumas fotos ou vídeos não carregaram. Atualize as ordens para tentar novamente.")}</p>}<CustomerOrderList company={account.company} customerName={account.customer.nome} orders={account.orders} english={companyLanguage(account.company.nome)==='en'} onComment={comment} onApprove={approve}/></div>:<div className="py-14 text-center">{notice&&<p role="status" className="mb-5 text-sm">{notice}</p>}<h2 className="text-2xl font-semibold">Access not enabled</h2><p className="text-muted-foreground mt-3">Contact your service provider to enable access for your email.</p></div>}</main>
+      </form>}{error&&<p role="alert" className="mt-4 text-destructive">{error}</p>}</div>:error?<div role="alert" className="space-y-4"><p>{error}</p><Button variant="outline" onClick={()=>void load()}><RefreshCw className="h-4 w-4 mr-2"/>Retry</Button></div>:account?<div className="space-y-7">{notice&&<p role="status" className="rounded-md bg-muted p-3 text-sm">{notice}</p>}<div className="flex flex-wrap justify-between gap-4 items-center"><h2 className="text-3xl font-semibold break-words">{account.customer.nome}</h2>{accounts.length>1&&<Select value={selected} onValueChange={value=>{setSelected(value);setParams(prev=>{const next=new URLSearchParams(prev);next.set('account',value);next.delete('order');next.delete('file');return next;});}}><SelectTrigger className="w-full sm:w-72" aria-label="Customer account"><SelectValue/></SelectTrigger><SelectContent>{accounts.map(a=><SelectItem key={`${a.company.id}:${a.customer.id}`} value={`${a.company.id}:${a.customer.id}`}>{a.customer.nome} · {a.company.nome}</SelectItem>)}</SelectContent></Select>}<Button variant="ghost" size="icon" title="Refresh orders" aria-label="Refresh orders" onClick={()=>void load()}><RefreshCw className="h-5 w-5"/></Button></div>{account.media_unavailable&&<p role="alert" className="text-muted-foreground">{companyLanguage(account.company.nome)==='en'?'Some photos or videos could not be loaded. Use Refresh orders to try again.':companyUiText("Algumas fotos ou vídeos não carregaram. Atualize as ordens para tentar novamente.")}</p>}{orderId&&<div className="flex flex-wrap gap-3"><Button variant="outline" asChild><Link to={dashboardHref()}><Home className="h-4 w-4 mr-2"/>Back to Home</Link></Button>{fileKey&&detail&&<Button variant="ghost" asChild><Link to={dashboardHref(detail)}><ArrowLeft className="h-4 w-4 mr-2"/>Back to service details</Link></Button>}</div>}{orderId&&!detail?<p role="alert">This service order is not available in your dashboard.</p>:fileKey?(file?<CustomerDocumentViewer file={file}/>:<p role="alert">This file is unavailable. Go Home and refresh orders to try again.</p>):<><h3 className={detail?"text-xl font-semibold":"sr-only"}>{detail?'Service order details':'Customer services'}</h3><CustomerOrderList key={`${account.company.id}:${account.customer.id}:${orderId||'home'}`} company={account.company} customerName={account.customer.nome} orders={detail?[detail]:account.orders} initialExpandedId={detail?.id} orderHref={detail?undefined:o=>dashboardHref(o)} onOpenFile={openFile} english={companyLanguage(account.company.nome)==='en'} onComment={comment} onApprove={approve}/></>}</div>:<div className="py-14 text-center">{notice&&<p role="status" className="mb-5 text-sm">{notice}</p>}<h2 className="text-2xl font-semibold">Access not enabled</h2><p className="text-muted-foreground mt-3">Contact your service provider to enable access for your email.</p></div>}</main>
   </div>;
 }

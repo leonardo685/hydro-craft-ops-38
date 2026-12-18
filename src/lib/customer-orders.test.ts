@@ -1,6 +1,11 @@
 import { describe,it,expect } from 'vitest';
-import { belongsToCustomer,customerOrderStatus,type CustomerOrder } from './customer-orders';
+import { belongsToCustomer,customerOrderFiles,customerOrderStatus,type CustomerOrder } from './customer-orders';
 const order:CustomerOrder={id:'o',empresa_id:'us',numero_ordem:'MH-044-26',equipamento:'Cylinder',status:'em_producao'};
+it('resolves only available files included in this authorized order',()=>{
+  const files=customerOrderFiles({...order,documents:[{id:'d',name:'Drawing.pdf',type:'application/pdf',size:10,url:'https://example.com/drawing'},{id:'unavailable',name:'Missing',type:'pdf',size:0,url:null}],media:[{kind:'photo',caption:'Rod',source:'test',url:'https://example.com/photo'}],delivery:{photo_url:null,signature_url:'https://example.com/signature',signed_at:null,delivered_at:null}});
+  expect(files.map(f=>f.key)).toEqual(['document:d','media:0','signature']);
+  expect(customerOrderFiles(order)).toEqual([]);
+});
 describe('customer status report',()=>{
   it('reports orders in progress',()=>expect(customerOrderStatus(order)).toBe('in_progress'));
   it('reports waiting approval',()=>expect(customerOrderStatus({...order,quote_status:'pendente'})).toBe('awaiting_approval'));

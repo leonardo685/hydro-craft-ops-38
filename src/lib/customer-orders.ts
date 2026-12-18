@@ -1,4 +1,14 @@
 export interface CustomerIdentity { id: string; nome: string; empresa_id?: string | null }
+export interface CustomerFile { key:string; name:string; url:string; type:string }
+/** Resolve only files already included in the verified customer's order report. */
+export function customerOrderFiles(order:CustomerOrder):CustomerFile[] {
+  const files:CustomerFile[]=[];
+  for(const doc of order.documents||[])if(doc.url)files.push({key:`document:${doc.id}`,name:doc.name,url:doc.url,type:doc.type});
+  (order.media||[]).forEach((m,i)=>files.push({key:`media:${i}`,name:m.caption||(m.kind==='photo'?'Equipment photo':'Equipment video'),url:m.url,type:m.kind==='photo'?'image':'video'}));
+  if(order.delivery?.photo_url)files.push({key:'delivery-photo',name:'Delivery photo',url:order.delivery.photo_url,type:'image'});
+  if(order.delivery?.signature_url)files.push({key:'signature',name:'Customer signature',url:order.delivery.signature_url,type:'image'});
+  return files;
+}
 export interface CustomerComment { id: string; body: string; author_email: string; created_at: string; from_staff?: boolean }
 export interface CustomerOrder {
   id: string; numero_ordem: string; equipamento: string; status: string;

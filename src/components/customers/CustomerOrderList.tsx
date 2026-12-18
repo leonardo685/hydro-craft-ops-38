@@ -14,13 +14,16 @@ import { CheckCircle2, ChevronDown, Download, ExternalLink, Loader2, Search } fr
 import { CUSTOMER_STATUSES, customerCanApprove, customerOrderStatus, customerOrderTitle, customerStatusLabels, customerStatusLabelsPt, customerDate, type CustomerOrder } from '@/lib/customer-orders';
 import { downloadCustomerReport, type ReportCompany } from '@/lib/customer-report-pdf';
 import { toast } from 'sonner';
-export function CustomerOrderList({orders,company,customerName,english=true,onDeliveryMethod,onLinkCustomer,onComment,onApprove,internal=false}: {
+import { Link } from 'react-router-dom';
+export function CustomerOrderList({orders,company,customerName,english=true,onDeliveryMethod,onLinkCustomer,onComment,onApprove,internal=false,orderHref,initialExpandedId,onOpenFile}: {
   orders:CustomerOrder[]; company:ReportCompany; customerName:string; english?:boolean; internal?:boolean;
   onDeliveryMethod?:(o:CustomerOrder,method:string)=>Promise<void>; onLinkCustomer?:(o:CustomerOrder)=>Promise<void>;
   /** Customer dashboard only: the signed-in customer comments on or approves their own quote. */
   onComment?:(o:CustomerOrder,body:string)=>Promise<void>; onApprove?:(o:CustomerOrder,purchaseOrder:string)=>Promise<void>;
+  orderHref?:(o:CustomerOrder)=>string; initialExpandedId?:string;
+  onOpenFile?:(o:CustomerOrder,key:string)=>void;
 }) {
-  const [filter,setFilter]=useState('all'), [search,setSearch]=useState(''), [expanded,setExpanded]=useState<string | null>(null), [busy,setBusy]=useState(false);
+  const [filter,setFilter]=useState('all'), [search,setSearch]=useState(''), [expanded,setExpanded]=useState<string | null>(initialExpandedId||null), [busy,setBusy]=useState(false);
   const [approving,setApproving]=useState<CustomerOrder|null>(null),[approvalOpen,setApprovalOpen]=useState(false),[purchaseOrder,setPurchaseOrder]=useState(''),[approvalBusy,setApprovalBusy]=useState(false);
   const approve=async()=>{ if(!approving||!onApprove)return; setApprovalBusy(true); try { await onApprove(approving,purchaseOrder.trim()); toast.success(english?`Quote ${approving.quote_numero} approved`:`Orçamento ${approving.quote_numero} aprovado`); setApprovalOpen(false); } catch(e) { toast.error((e instanceof Error&&e.message)||(english?'Unable to approve the quote. Please try again.':'Não foi possível aprovar o orçamento. Tente novamente.')); } finally { setApprovalBusy(false); } };
   const labels=english?customerStatusLabels:customerStatusLabelsPt;
@@ -37,12 +40,13 @@ export function CustomerOrderList({orders,company,customerName,english=true,onDe
       {o.descricao_problema&&<div><h3 className="font-semibold">{english?'Findings':companyUiText("Problemas")}</h3><p className="whitespace-pre-wrap break-words">{o.descricao_problema}</p></div>}
       {o.solucao_proposta&&<div><h3 className="font-semibold">{english?'Proposed Solution':companyUiText("Solução proposta")}</h3><p className="whitespace-pre-wrap break-words">{o.solucao_proposta}</p></div>}
       <div><h3 className="font-semibold">{english?'Technical Report':companyUiText("Laudo técnico")}</h3><p className="whitespace-pre-wrap break-words">{(english?o.laudo_tecnico_en:o.laudo_tecnico)||o.laudo_tecnico||o.laudo_tecnico_en||(english?'No technical report yet.':companyUiText("Laudo ainda não disponível."))}</p></div>
-      <CustomerOrderMedia order={o} english={english}/>
-      {supportsCustomerDocuments(company.nome)&&<CustomerOrderDocuments order={o}/>}
+      <CustomerOrderMedia order={o} english={english} onOpenFile={onOpenFile?key=>onOpenFile(o,key):undefined}/>
+      {supportsCustomerDocuments(company.nome)&&<CustomerOrderDocuments order={o} onOpenFile={onOpenFile?key=>onOpenFile(o,key):undefined}/>}
       {(onComment||o.comments)&&<CustomerOrderComments order={o} english={english} onComment={onComment} companyName={company.nome} staff={internal}/>}
       {onDeliveryMethod&&<div className="max-w-xs"><p className="text-sm font-medium mb-2">{english?'Delivery method':companyUiText("Método de entrega")}</p><Select value={o.delivery_method||'unspecified'} onValueChange={v=>void onDeliveryMethod(o,v).catch(()=>toast.error('Unable to update delivery method'))}><SelectTrigger aria-label="Delivery method"><SelectValue/></SelectTrigger><SelectContent><SelectItem value="unspecified">{english?'Not specified':companyUiText("Não definido")}</SelectItem><SelectItem value="shipping">{english?'Shipping':companyUiText("Envio")}</SelectItem><SelectItem value="pickup">{english?'Customer pickup':companyUiText("Retirada pelo cliente")}</SelectItem></SelectContent></Select></div>}
       <div className="flex flex-wrap gap-2">{internal&&<Button variant="outline" asChild><a href={`/visualizar-ordem-servico/${o.id}`} title="Open service order"><ExternalLink className="h-4 w-4 mr-2"/>{english?'Open Order':companyUiText("Abrir ordem")}</a></Button>}{onLinkCustomer&&!o.cliente_id&&!o.receipt_customer_id&&!o.quote_customer_id&&<Button variant="outline" title="Confirm customer ownership for portal access" onClick={()=>void onLinkCustomer(o).catch(()=>toast.error('Unable to link customer'))}>{english?'Confirm Customer Link':companyUiText("Confirmar vínculo do cliente")}</Button>}</div>
       </div>}
+      {orderHref&&<Button variant="link" className="px-0 mt-2" asChild><Link to={orderHref(o)} aria-label={`View service order details for ${customerOrderTitle(o,english)}`}>{english?'View service order details':'Ver detalhes da ordem de serviço'}</Link></Button>}
       </article>;
     })}</div>}
     <Dialog open={approvalOpen} onOpenChange={open=>{if(!open&&!approvalBusy)setApprovalOpen(false);}}><DialogContent>

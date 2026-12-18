@@ -1,5 +1,10 @@
 # Current tasks
 
+## Customer dashboard navigation
+- [x] Document, photo and signature previews and linked service details stay inside the customer dashboard with Home and Back to service details.
+- [x] 24 focused tests passed; running portal exercised on desktop/mobile with sample account data, Home without reauthentication, and unknown order rejection.
+- [ ] Real customer session verification awaits the owner (external Supabase).
+
 ## Income categories inside quotes
 - [x] Add category creation beside Service Type, using the active company's existing category save and selecting the result without leaving the quote.
 - [x] Focused category creation/failure tests passed; preview compilation verified.
