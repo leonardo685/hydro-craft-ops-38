@@ -1,0 +1,1 @@
+- Quote-only deliveries: `supportsQuoteDelivery`; `quoteDeliveryTarget` sends quotes with orders to the order so invoices get one record.
