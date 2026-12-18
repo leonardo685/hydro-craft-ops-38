@@ -1,0 +1,1 @@
+GRANT SELECT ON public.documentos_ordem TO service_role;
