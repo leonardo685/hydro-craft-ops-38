@@ -1,5 +1,10 @@
 # Current tasks
 
+## Customer technical documents — MEC HYDRO
+- [ ] Load all saved technical documents of authorized customer orders, with temporary links.
+- [ ] Show documents in each expanded job and staff dashboard preview; preserve Brazil.
+- [ ] Test isolation, document links and the running dashboard.
+
 ## Brazilian entry invoice corrections — requested 16 Dec
 - [x] Correct MH-091-26 to entry invoice 996232 in its receipt and linked quote; verified saved data.
 - [x] Created receipt 775 from MH-034-25's existing data, linked entry invoice 991308 and updated quote 0024/25; order status and values preserved (owner approved).

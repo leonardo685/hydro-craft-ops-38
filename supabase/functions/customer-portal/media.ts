@@ -1,7 +1,12 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 type Media={kind:'photo'|'video';url:string;caption:string;source:string};
 type PortalOrder={id:string;[key:string]:unknown};
-export type PortalAccount={company:{id:string};orders:PortalOrder[];[key:string]:unknown};
+export type PortalAccount={company:{id:string;nome?:string};orders:PortalOrder[];[key:string]:unknown};
+export function supportsPortalDocuments(name:string|undefined){return !!name?.trim().toUpperCase().includes('MEC HYDRO');}
+export function documentPath(value:string,orderId:string,companyId:string,base:string){
+  const path=storagePath(value,'documentos-tecnicos',base);
+  return path&&(path.startsWith(`${orderId}_`)||path.startsWith(`${companyId}/${orderId}/`))?path:null;
+}
 export function storagePath(value:string|null|undefined,bucket:string,base:string):string|null{
   if(!value)return null;
   try{
@@ -37,6 +42,7 @@ export async function enrichPortalMedia(admin:SupabaseClient,accounts:PortalAcco
         allRows(offset=>admin.from('follow_ups').select('id,ordem_servico_id,recebimento_id').eq('empresa_id',companyId).or(filters).order('id').range(offset,offset+499))
       ]);
       const updates=followUps.length?await allRows(offset=>admin.from('follow_up_updates').select('id,follow_up_id,titulo').eq('empresa_id',companyId).in('follow_up_id',followUps.map(f=>f.id)).eq('status','published').order('id').range(offset,offset+499)):[];
+      const documents=supportsPortalDocuments(account.company.nome)?await allRows(offset=>admin.from('documentos_ordem').select('id,empresa_id,ordem_servico_id,arquivo_url,nome_arquivo,tipo_arquivo,tamanho_bytes').eq('empresa_id',companyId).in('ordem_servico_id',batch).order('created_at').order('id').range(offset,offset+499)):[];
       const followMedia=updates.length?await allRows(offset=>admin.from('follow_up_media').select('id,update_id,storage_path,tipo,nome_arquivo').eq('empresa_id',companyId).in('update_id',updates.map(u=>u.id)).order('id').range(offset,offset+499)):[];
       const cache=new Map<string,Promise<string|null>>();
       const sign=(bucket:string,path:string|null)=>{
@@ -45,6 +51,7 @@ export async function enrichPortalMedia(admin:SupabaseClient,accounts:PortalAcco
       };
       for(const order of orders){
         const portal=account.orders.find(o=>o.id===order.id);if(!portal)continue;
+        if(supportsPortalDocuments(account.company.nome))portal.documents=await Promise.all(documents.filter(d=>d.empresa_id===companyId&&d.ordem_servico_id===order.id).map(async d=>({id:d.id,name:d.nome_arquivo,type:d.tipo_arquivo,size:d.tamanho_bytes,url:await sign('documentos-tecnicos',documentPath(d.arquivo_url,order.id,companyId,base))})));
         const media:Media[]=[];
         for(const photo of photos.filter(p=>photoBelongsToOrder(p,order))){const url=await sign('equipamentos',storagePath(photo.arquivo_url,'equipamentos',base));if(url)media.push({kind:'photo',url,caption:photo.legenda||'',source:'equipment'});}
         for(const test of tests.filter(t=>t.ordem_servico_id===order.id)){const url=await sign('videos-teste',storagePath(test.video_url,'videos-teste',base));if(url)media.push({kind:'video',url,caption:'',source:'test'});}

@@ -75,3 +75,8 @@ export function supportsIncomeReview(companyName: string | null | undefined): bo
 export function supportsOrderSupplierRequest(companyName: string | null | undefined): boolean {
   return !hasFiscalBilling(companyName);
 }
+
+/** All order-owned technical documents are shared with MEC HYDRO's customers. */
+export function supportsCustomerDocuments(companyName: string | null | undefined): boolean {
+  return !hasFiscalBilling(companyName);
+}

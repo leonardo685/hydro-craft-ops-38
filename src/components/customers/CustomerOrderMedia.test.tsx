@@ -3,6 +3,14 @@ import {describe,it,expect,vi} from 'vitest';
 import {CustomerOrderList} from './CustomerOrderList';
 vi.mock('@/lib/customer-report-pdf',()=>({downloadCustomerReport:vi.fn()}));
 describe('portal order media',()=>{
+ it('opens only the expanded job documents with secure links',()=>{
+  const first={id:'a',numero_ordem:'',quote_numero:'0040/26',equipamento:'Cylinder',status:'em_producao',documents:[{id:'d1',name:'Cylinder drawing.pdf',type:'application/pdf',size:1024,url:'https://signed/drawing.pdf'}]};
+  const second={...first,id:'b',quote_numero:'0041/26',documents:[{id:'d2',name:'Other drawing.pdf',type:'application/pdf',size:2048,url:'https://signed/other.pdf'}]};
+  render(<CustomerOrderList orders={[first,second]} company={{nome:'MEC HYDRO'}} customerName="Optimus"/>);
+  fireEvent.click(screen.getByRole('button',{name:'Quote 0040/26'}));
+  expect(screen.getByRole('link',{name:'Open document Cylinder drawing.pdf'})).toHaveAttribute('href','https://signed/drawing.pdf');
+  expect(screen.queryByRole('link',{name:'Open document Other drawing.pdf'})).not.toBeInTheDocument();
+ });
  it('shows only the expanded order media, signature and delivery evidence',()=>{
   const first={id:'a',numero_ordem:'',quote_numero:'0040/26',equipamento:'Cylinder',status:'em_producao',media:[{kind:'photo' as const,url:'https://media/photo1',caption:'Before repair',source:'equipment'},{kind:'video' as const,url:'https://media/video1',caption:'Pressure test',source:'test'}],delivery:{photo_url:'https://media/delivery1',signature_url:'https://media/signature1',signed_at:'2026-12-10T18:00:00Z',delivered_at:null}};
   const second={...first,id:'b',quote_numero:'0041/26',media:[{kind:'photo' as const,url:'https://media/other',caption:'Other equipment',source:'equipment'}]};

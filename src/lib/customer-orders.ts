@@ -11,6 +11,7 @@ export interface CustomerOrder {
   solucao_proposta?: string | null; empresa_id?: string | null;
   media?: {kind:'photo'|'video';url:string;caption:string;source:string}[];
   comments?: CustomerComment[];
+  documents?: {id:string;name:string;type:string;size:number|null;url:string|null}[];
   delivery?: {photo_url:string|null;signature_url:string|null;signed_at:string|null;delivered_at:string|null};
 }
 /** Customers know their work by the quote number; the order number is internal and shown to staff only. */
