@@ -24,3 +24,15 @@ Deno.test('Brazil remains unchanged and pagination does not omit quotes after 50
  const us:PortalAccount[]=[{...brazil[0],company:{id:'company',nome:'MEC HYDRO'},orders:[]}];
  await includeCustomerQuotes(admin as any,us,'https://project.supabase.co');assertEquals(pages,2);assertEquals(us[0].orders.length,500);
 });
+Deno.test('a delivery date saved on the invoice marks the quote delivered, with or without a work order',async()=>{
+ const q={id:'q71',empresa_id:'company',cliente_id:'customer',numero:'0071/26',ordem_servico_id:null,status:'finalizado',created_at:'2026-12-01',data_entrega:'2026-12-19'};
+ const rows=[q,{...q,id:'q1',numero:'0040/26'},{...q,id:'q2',numero:'0072/26',ordem_servico_id:'o1'},{...q,id:'q3',numero:'0073/26',data_entrega:null}];
+ const admin={from:()=>{const chain:any={select:()=>chain,eq:()=>chain,order:()=>chain,range:async()=>({data:rows,error:null})};return chain;},storage:{from:()=>({createSignedUrl:async()=>({data:null,error:null})})}};
+ const accounts:PortalAccount[]=[{company:{id:'company',nome:'MEC HYDRO'},customer:{id:'customer'},orders:[{id:'o1',data_entrada:'2026-12-01',work_order_id:'o1',quote_id:'q1',delivery:{photo_url:null,signature_url:null,signed_at:null,delivered_at:null}}]}];
+ await includeCustomerQuotes(admin as any,accounts,'https://project.supabase.co');
+ const by=(id:string)=>accounts[0].orders.find(o=>o.id===id)!;
+ for(const id of ['q71','o1','q2'])assertEquals(by(id).data_documento_entrega,'2026-12-19T12:00:00');
+ assertEquals((by('q71').delivery as any)?.delivered_at,'2026-12-19T12:00:00');
+ assertEquals((by('o1').delivery as any)?.delivered_at,'2026-12-19T12:00:00');
+ assertEquals(by('q3').data_documento_entrega,null);
+});

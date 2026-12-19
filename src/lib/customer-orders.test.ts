@@ -33,3 +33,13 @@ it('includes standalone and additional linked quotes once, without crossing cust
   expect(customerCanApprove(result.find(o=>o.id==='standalone')!)).toBe(true);
   expect(result.find(o=>o.id==='second')).toMatchObject({work_order_id:'o',documents:own.documents});
 });
+
+it('marks a quote delivered as soon as its invoice has a delivery date, with or without a work order',()=>{
+  const customers=[{id:'c',empresa_id:'us',nome:'Optimus Steel'}];
+  const quote={id:'q71',empresa_id:'us',cliente_id:'c',ordem_servico_id:null,numero:'0071/26',numero_pedido:null,status:'finalizado',created_at:'2026-12-01',data_entrega:'2026-12-19'};
+  const own={id:'o',numero_ordem:'MH-010-26',equipamento:'Cylinder',status:'finalizada',empresa_id:'us',cliente_id:'c',quote_id:'q1',data_entrada:'2026-12-01'};
+  const result=includeStaffCustomerQuotes([own],[quote,{...quote,id:'q1',numero:'0040/26'},{...quote,id:'q2',numero:'0072/26',ordem_servico_id:'o'},{...quote,id:'q3',numero:'0073/26',data_entrega:null}],customers);
+  for(const id of ['q71','o','q2'])expect(customerOrderStatus(result.find(o=>o.id===id)!)).toBe('delivered');
+  expect(result.find(o=>o.id==='q71')!.data_documento_entrega).toBe('2026-12-19T12:00:00');
+  expect(customerOrderStatus(result.find(o=>o.id==='q3')!)).not.toBe('delivered');
+});

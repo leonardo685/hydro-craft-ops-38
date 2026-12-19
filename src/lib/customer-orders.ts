@@ -67,18 +67,26 @@ export function customerDate(value?: string | null, english = true): string {
   return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(english ? 'en-US' : 'pt-BR');
 }
 
+/** A delivery date saved on the invoice is delivery evidence too, so a dated quote can never read as undelivered. */
+export function quoteDeliveredAt(q:{data_documento_entrega?:string|null;data_entrega?:string|null}):string|null {
+  return q.data_documento_entrega||(q.data_entrega?`${q.data_entrega.slice(0,10)}T12:00:00`:null);
+}
 /** Append every missing quote; resolve links only against customer/company-owned orders. */
-export function includeStaffCustomerQuotes(orders:CustomerOrder[],quotes:{id:string;empresa_id:string;cliente_id:string|null;ordem_servico_id:string|null;numero:string;numero_pedido:string|null;status:string;created_at:string|null;assunto_proposta?:string|null;data_documento_entrega?:string|null;data_assinatura_entrega?:string|null}[],customers:CustomerIdentity[]):CustomerOrder[] {
+export function includeStaffCustomerQuotes(orders:CustomerOrder[],quotes:{id:string;empresa_id:string;cliente_id:string|null;ordem_servico_id:string|null;numero:string;numero_pedido:string|null;status:string;created_at:string|null;assunto_proposta?:string|null;data_documento_entrega?:string|null;data_assinatura_entrega?:string|null;data_entrega?:string|null}[],customers:CustomerIdentity[]):CustomerOrder[] {
   const result=[...orders];
   for(const q of quotes) {
     if(!q.cliente_id)continue;
     const customer=customers.find(c=>c.id===q.cliente_id&&c.empresa_id===q.empresa_id);
-    if(!customer||result.some(o=>o.quote_id===q.id&&belongsToCustomer(o,customer,customers)))continue;
+    if(!customer)continue;
+    const delivered=quoteDeliveredAt(q);
+    const own=result.findIndex(o=>o.quote_id===q.id&&belongsToCustomer(o,customer,customers));
+    if(own>=0){if(delivered&&!result[own].data_documento_entrega)result[own]={...result[own],data_documento_entrega:delivered};continue;}
     const linked=orders.find(o=>o.id===q.ordem_servico_id&&belongsToCustomer(o,customer,customers));
     result.push({...linked,id:q.id,empresa_id:q.empresa_id,cliente_id:q.cliente_id,work_order_id:linked?.id||null,quote_id:q.id,
       numero_ordem:linked?.numero_ordem||'',equipamento:q.assunto_proposta||linked?.equipamento||'Quote',status:linked?.status||q.status,
       quote_customer_id:q.cliente_id,quote_numero:q.numero,quote_status:q.status,numero_pedido:q.numero_pedido,data_entrada:linked?.data_entrada||q.created_at,
-      ...(!linked?{documents:[],media:[],data_documento_entrega:q.data_documento_entrega,data_assinatura_entrega:q.data_assinatura_entrega}:{}),
+      ...(!linked?{documents:[],media:[],data_assinatura_entrega:q.data_assinatura_entrega}:{}),
+      data_documento_entrega:linked?.data_documento_entrega||delivered,
     });
   }
   return result.sort((a,b)=>(b.data_entrada||'').localeCompare(a.data_entrada||''));
