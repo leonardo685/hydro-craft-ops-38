@@ -1,3 +1,4 @@
+import { fetchStoredFile } from "@/lib/download-file";
 import { CompanyText, companyUiText, companyUiFormat } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -909,7 +910,6 @@ const NovaOrdemServico = () => {
             }
 
             // Dados técnicos - Carregar TODOS os dados do recebimento
-            console.log('Carregando dados técnicos do recebimento:', recebimentoData);
             setDadosTecnicos({
               tipoEquipamento: recebimentoData.tipo_equipamento || "",
               pressaoTrabalho: (recebimentoData as any).pressao_trabalho || "",
@@ -974,7 +974,6 @@ const NovaOrdemServico = () => {
             return true;
           } else if (ordem) {
             // Ordem criada diretamente (sem recebimento vinculado)
-            console.log('Carregando ordem sem recebimento:', ordem);
             setIsEdicao(true);
             setOrdemExistente(ordem);
             
@@ -1172,7 +1171,6 @@ const NovaOrdemServico = () => {
         r.id?.toString() === decodedId
       );
       
-      console.log('Recebimento encontrado:', recebimentoEncontrado);
       
       if (recebimentoEncontrado) {
         console.log('✅ Recebimento encontrado - MODO CRIAÇÃO');
@@ -1323,7 +1321,6 @@ const NovaOrdemServico = () => {
     
     console.log('=== HANDLESUBMIT CHAMADO ===');
     console.log('isEdicao:', isEdicao);
-    console.log('ordemExistente:', ordemExistente);
     console.log('Iniciando salvamento da análise...');
     console.log('Serviços pré-determinados:', servicosPreDeterminados);
     console.log('Serviços personalizados:', servicosPersonalizados);
@@ -1493,7 +1490,6 @@ const NovaOrdemServico = () => {
           if (recebimentoError) {
             console.error('❌ Erro ao atualizar recebimento:', recebimentoError);
           } else {
-            console.log('✅ Dados técnicos do recebimento atualizados com sucesso!', updatedRecebimento);
           }
         } else {
           console.warn('⚠️ Ordem sem recebimento vinculado - dados técnicos não salvos na tabela recebimentos');
@@ -1579,7 +1575,6 @@ const NovaOrdemServico = () => {
             if (recebimentoError) {
               console.error('❌ Erro ao atualizar recebimento:', recebimentoError);
             } else {
-              console.log('✅ Dados técnicos do recebimento atualizados com sucesso!', updatedRecebimento);
             }
           } else {
             // Criar nova ordem - usar o número do recebimento no formato MH-XXX-YY
@@ -1660,7 +1655,6 @@ const NovaOrdemServico = () => {
             if (recebimentoError) {
               console.error('❌ Erro ao atualizar recebimento:', recebimentoError);
             } else {
-              console.log('✅ Dados técnicos do recebimento atualizados com sucesso!', updatedRecebimento);
             }
           }
         }
@@ -3531,16 +3525,7 @@ const NovaOrdemServico = () => {
                           size="sm"
                           onClick={async () => {
                             try {
-                              const response = await fetch(
-                                `https://fmbfkufkxvyncadunlhh.supabase.co/functions/v1/download-file`,
-                                {
-                                  method: 'POST',
-                                  headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({ fileUrl: doc.arquivo_url, fileName: doc.nome_arquivo })
-                                }
-                              );
-                              if (!response.ok) throw new Error('Erro ao baixar');
-                              const blob = await response.blob();
+                              const blob = await fetchStoredFile(doc.arquivo_url, doc.nome_arquivo);
                               const url = window.URL.createObjectURL(blob);
                               const link = document.createElement('a');
                               link.href = url;

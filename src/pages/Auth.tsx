@@ -209,10 +209,8 @@ export default function Auth() {
       // 2. Chamar edge function para vincular usuário (usa service_role para bypass RLS)
       const { data: aceitarData, error: aceitarError } = await supabase.functions.invoke('aceitar-convite', {
         body: {
-          user_id: authData.user.id,
-          convite_id: convite.id,
-          empresa_id: convite.empresa_id,
-          role: convite.role
+          token: tokenInput.trim(),
+          user_id: authData.user.id
         }
       });
 

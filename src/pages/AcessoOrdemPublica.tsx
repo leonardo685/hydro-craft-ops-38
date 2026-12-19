@@ -287,7 +287,7 @@ export default function AcessoOrdemPublica() {
           p_user_agent: userAgent,
         });
 
-        toast.success(`${t('acessoOrdem.welcomeBack')} ${clienteExistente.nome}!`);
+        toast.success(`${t('acessoOrdem.welcomeBack')}!`);
         navigate(destinoFinal);
       } else {
         setTelefoneVerificado(telefoneFormatado);

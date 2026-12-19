@@ -1,102 +1,54 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { z } from 'npm:zod@3';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { companiesOf, serviceClient, signedIn } from '../_shared/auth.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-// Process base64 in chunks to prevent memory issues
-function processBase64Chunks(base64String: string, chunkSize = 32768) {
+// About 25 MB of audio, the transcription service's own limit.
+const Body = z.object({ audio: z.string().min(1).max(34_000_000).regex(/^[A-Za-z0-9+/=]+$/) });
+
+function decode(base64: string): Uint8Array {
   const chunks: Uint8Array[] = [];
-  let position = 0;
-  
-  while (position < base64String.length) {
-    const chunk = base64String.slice(position, position + chunkSize);
-    const binaryChunk = atob(chunk);
-    const bytes = new Uint8Array(binaryChunk.length);
-    
-    for (let i = 0; i < binaryChunk.length; i++) {
-      bytes[i] = binaryChunk.charCodeAt(i);
-    }
-    
+  const size = 32768; // multiple of 4, so every chunk decodes on its own
+  for (let i = 0; i < base64.length; i += size) {
+    const bin = atob(base64.slice(i, i + size));
+    const bytes = new Uint8Array(bin.length);
+    for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
     chunks.push(bytes);
-    position += chunkSize;
   }
-
-  const totalLength = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
-  const result = new Uint8Array(totalLength);
+  const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
   let offset = 0;
-
-  for (const chunk of chunks) {
-    result.set(chunk, offset);
-    offset += chunk.length;
-  }
-
-  return result;
+  for (const c of chunks) { out.set(c, offset); offset += c.length; }
+  return out;
 }
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
+/** Paid transcription: only for signed-in team members of a company. */
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const { audio } = await req.json();
-    
-    if (!audio) {
-      throw new Error('Nenhum áudio fornecido');
-    }
-
-    console.log('Processando áudio...');
-    
-    // Process audio in chunks
-    const binaryAudio = processBase64Chunks(audio);
-    
-    // Prepare form data
-    const formData = new FormData();
-    const blob = new Blob([binaryAudio], { type: 'audio/webm' });
-    formData.append('file', blob, 'audio.webm');
-    formData.append('model', 'whisper-1');
-    formData.append('language', 'pt');
+    const session = await signedIn(req);
+    if (!session) return json({ error: 'Unauthorized' }, 401);
+    if (!(await companiesOf(serviceClient(), session.user.id)).length) return json({ error: 'Forbidden' }, 403);
+    const parsed = Body.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Nenhum áudio válido fornecido' }, 400);
 
     const openAIKey = Deno.env.get('OPENAI_API_KEY');
-    
-    if (!openAIKey) {
-      throw new Error('OPENAI_API_KEY não configurada');
-    }
-
-    // Send to OpenAI
-    const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${openAIKey}`,
-      },
-      body: formData,
-    });
-
+    if (!openAIKey) return json({ error: 'Transcrição não configurada' }, 500);
+    const formData = new FormData();
+    formData.append('file', new Blob([decode(parsed.data.audio)], { type: 'audio/webm' }), 'audio.webm');
+    formData.append('model', 'whisper-1');
+    formData.append('language', 'pt');
+    const response = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${openAIKey}` }, body: formData });
     if (!response.ok) {
-      const errorText = await response.text();
-      console.error('Erro da API OpenAI:', errorText);
-      throw new Error(`Erro na API OpenAI: ${errorText}`);
+      console.error('Erro da API de transcrição:', response.status);
+      await response.body?.cancel();
+      return json({ error: 'Não foi possível transcrever o áudio' }, 502);
     }
-
     const result = await response.json();
-    console.log('Transcrição concluída:', result.text);
-
-    return new Response(
-      JSON.stringify({ text: result.text }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-
+    return json({ text: result.text });
   } catch (error) {
-    console.error('Erro na transcrição:', error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    console.error('Erro na transcrição:', error instanceof Error ? error.message : String(error));
+    return json({ error: 'Não foi possível transcrever o áudio' }, 500);
   }
 });

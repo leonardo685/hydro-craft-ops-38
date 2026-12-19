@@ -243,7 +243,6 @@ export default function Orcamentos() {
         return;
       }
 
-      console.log('Ordens de serviço carregadas:', data);
       setOrdensServico(data || []);
       setOrdensFiltered(data || []);
     } catch (error) {
@@ -315,7 +314,6 @@ export default function Orcamentos() {
         ordens_vinculadas: ordensPorOrcamento[orc.id] || []
       })) || [];
 
-      console.log('Orçamentos carregados:', orcamentosComOrdens);
       setOrcamentos(orcamentosComOrdens);
     } catch (error) {
       console.error('Erro ao carregar orçamentos:', error);

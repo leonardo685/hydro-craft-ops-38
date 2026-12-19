@@ -1,104 +1,49 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { z } from 'npm:zod@3';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { serviceClient, signedIn } from '../_shared/auth.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-serve(async (req) => {
-  // Handle CORS preflight requests
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+const Body = z.object({ fileUrl: z.string().url().max(2000), fileName: z.string().max(300).optional() });
 
+/**
+ * Downloads a stored file for a signed-in team member. Only this project's own storage is read, and only
+ * buckets that are already public: private files and any other web address are refused.
+ */
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', // Use service role for private bucket access
-    );
+    if (!(await signedIn(req))) return json({ error: 'Unauthorized' }, 401);
+    const parsed = Body.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Invalid request', details: parsed.error.flatten().fieldErrors }, 400);
 
-    const { fileUrl, fileName } = await req.json();
-    
-    if (!fileUrl) {
-      throw new Error('URL do arquivo não fornecida');
-    }
+    const target = new URL(parsed.data.fileUrl);
+    const project = new URL(Deno.env.get('SUPABASE_URL') || '');
+    const match = target.pathname.match(/^\/storage\/v1\/object\/(?:public\/)?([^/]+)\/(.+)$/);
+    if (target.origin !== project.origin || !match) return json({ error: 'File not available' }, 403);
+    const bucket = match[1];
+    const path = decodeURIComponent(match[2]);
+    if (path.split('/').includes('..')) return json({ error: 'File not available' }, 403);
 
-    console.log('Baixando arquivo:', fileUrl);
+    const admin = serviceClient();
+    const { data: info } = await admin.storage.getBucket(bucket);
+    if (!info?.public) return json({ error: 'File not available' }, 403);
 
-    // Check if it's a Supabase Storage URL and extract bucket/path
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
-    const isSupabaseStorageUrl = fileUrl.includes(supabaseUrl) && fileUrl.includes('/storage/v1/object/');
-    
-    let arrayBuffer: ArrayBuffer;
-    let contentType = 'application/octet-stream';
-
-    if (isSupabaseStorageUrl) {
-      // Parse Supabase storage URL to extract bucket and path
-      // Format: https://{project}.supabase.co/storage/v1/object/public/{bucket}/{path}
-      // or: https://{project}.supabase.co/storage/v1/object/{bucket}/{path}
-      const urlObj = new URL(fileUrl);
-      const pathMatch = urlObj.pathname.match(/\/storage\/v1\/object\/(?:public\/)?([^/]+)\/(.+)/);
-      
-      if (pathMatch) {
-        const bucket = pathMatch[1];
-        const filePath = decodeURIComponent(pathMatch[2]);
-        
-        console.log('Bucket:', bucket, 'Path:', filePath);
-        
-        // Download using Supabase Storage API (works for both public and private buckets)
-        const { data, error } = await supabaseClient.storage
-          .from(bucket)
-          .download(filePath);
-        
-        if (error) {
-          console.error('Erro Supabase Storage:', error);
-          throw new Error(`Erro ao baixar do storage: ${error.message}`);
-        }
-        
-        if (!data) {
-          throw new Error('Arquivo não encontrado no storage');
-        }
-        
-        arrayBuffer = await data.arrayBuffer();
-        contentType = data.type || 'application/octet-stream';
-        console.log('Arquivo baixado via Supabase Storage:', fileName);
-      } else {
-        throw new Error('URL de storage inválida');
-      }
-    } else {
-      // For external URLs, use regular fetch
-      const response = await fetch(fileUrl);
-      
-      if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Erro HTTP:', response.status, response.statusText, errorText);
-        throw new Error(`Erro ao baixar arquivo: ${response.status} ${response.statusText}`);
-      }
-
-      const blob = await response.blob();
-      arrayBuffer = await blob.arrayBuffer();
-      contentType = blob.type || 'application/octet-stream';
-      console.log('Arquivo baixado via fetch:', fileName);
-    }
-
-    // Retornar o arquivo com headers apropriados
-    return new Response(arrayBuffer, {
+    const { data, error } = await admin.storage.from(bucket).download(path);
+    if (error || !data) return json({ error: 'File not found' }, 404);
+    const bytes = await data.arrayBuffer();
+    const name = (parsed.data.fileName || 'download').replace(/[^\w.\- ]/g, '_');
+    return new Response(bytes, {
       headers: {
         ...corsHeaders,
-        'Content-Type': contentType,
-        'Content-Disposition': `attachment; filename="${fileName || 'download'}"`,
-        'Content-Length': arrayBuffer.byteLength.toString(),
+        'Content-Type': data.type || 'application/octet-stream',
+        'Content-Disposition': `attachment; filename="${name}"`,
+        'Content-Length': bytes.byteLength.toString(),
       },
     });
   } catch (error) {
-    console.error('Erro na edge function download-file:', error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    console.error('download-file failed:', error instanceof Error ? error.message : String(error));
+    return json({ error: 'Could not download the file' }, 500);
   }
 });

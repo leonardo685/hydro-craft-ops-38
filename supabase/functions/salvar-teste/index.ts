@@ -1,93 +1,69 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { z } from 'npm:zod@3';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { isMember, serviceClient, signedIn } from '../_shared/auth.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
-  }
+const text = z.union([z.string().max(5000), z.number()]).nullish();
+const flag = z.boolean().nullish();
+const Body = z.object({
+  ordemId: z.string().uuid(),
+  dadosTeste: z.object({
+    curso: text, qtdCiclos: text, pressaoMaximaTrabalho: text, tempoMinutos: text, pressaoAvanco: text, pressaoRetorno: text,
+    checkVazamentoPistao: flag, checkVazamentoVedacoesEstaticas: flag, checkVazamentoHaste: flag, testePerformancePR004: text,
+    espessuraCamada: text, checkOk: flag, observacao: text, dataHoraTeste: text, resultadoTeste: z.string().max(50).nullish(),
+    videoUrl: z.string().url().max(2000).nullish().or(z.literal('')),
+  }),
+});
 
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
+    const session = await signedIn(req);
+    if (!session) return json({ error: 'Unauthorized' }, 401);
+    const parsed = Body.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Invalid request', details: parsed.error.flatten().fieldErrors }, 400);
+    const { ordemId, dadosTeste: d } = parsed.data;
+    const admin = serviceClient();
 
-    const { ordemId, dadosTeste } = await req.json()
+    // The order must belong to a company the signed-in user is a member of.
+    const { data: ordem } = await admin.from('ordens_servico').select('id, empresa_id').eq('id', ordemId).maybeSingle();
+    if (!ordem || !(await isMember(admin, session.user.id, ordem.empresa_id))) return json({ error: 'Order not found' }, 404);
 
-    // Buscar empresa_id da ordem para preencher no teste (necessário para RLS)
-    const { data: ordemData, error: ordemError } = await supabaseClient
-      .from('ordens_servico')
-      .select('empresa_id')
-      .eq('id', ordemId)
-      .single()
-
-    if (ordemError) {
-      console.error('Erro ao buscar ordem:', ordemError)
-      throw ordemError
-    }
-
-    // Inserir dados do teste
-    const { error: insertError } = await supabaseClient
-      .from('testes_equipamentos')
-      .insert({
-        ordem_servico_id: ordemId,
-        empresa_id: ordemData?.empresa_id,
-        curso: dadosTeste.curso,
-        qtd_ciclos: dadosTeste.qtdCiclos,
-        pressao_maxima_trabalho: dadosTeste.pressaoMaximaTrabalho,
-        tempo_minutos: dadosTeste.tempoMinutos,
-        pressao_avanco: dadosTeste.pressaoAvanco,
-        pressao_retorno: dadosTeste.pressaoRetorno,
-        check_vazamento_pistao: dadosTeste.checkVazamentoPistao,
-        check_vazamento_vedacoes_estaticas: dadosTeste.checkVazamentoVedacoesEstaticas,
-        check_vazamento_haste: dadosTeste.checkVazamentoHaste,
-        teste_performance_pr004: dadosTeste.testePerformancePR004,
-        espessura_camada: dadosTeste.espessuraCamada,
-        check_ok: dadosTeste.checkOk,
-        observacao: dadosTeste.observacao,
-        data_hora_teste: dadosTeste.dataHoraTeste,
-        video_url: dadosTeste.videoUrl,
-        tipo_teste: 'Teste Final',
-        resultado_teste: dadosTeste.resultadoTeste || 'aprovado'
-      })
-
+    const { error: insertError } = await admin.from('testes_equipamentos').insert({
+      ordem_servico_id: ordem.id,
+      empresa_id: ordem.empresa_id,
+      curso: d.curso,
+      qtd_ciclos: d.qtdCiclos,
+      pressao_maxima_trabalho: d.pressaoMaximaTrabalho,
+      tempo_minutos: d.tempoMinutos,
+      pressao_avanco: d.pressaoAvanco,
+      pressao_retorno: d.pressaoRetorno,
+      check_vazamento_pistao: d.checkVazamentoPistao,
+      check_vazamento_vedacoes_estaticas: d.checkVazamentoVedacoesEstaticas,
+      check_vazamento_haste: d.checkVazamentoHaste,
+      teste_performance_pr004: d.testePerformancePR004,
+      espessura_camada: d.espessuraCamada,
+      check_ok: d.checkOk,
+      observacao: d.observacao,
+      data_hora_teste: d.dataHoraTeste,
+      video_url: d.videoUrl || null,
+      tipo_teste: 'Teste Final',
+      resultado_teste: d.resultadoTeste || 'aprovado',
+    });
     if (insertError) {
-      console.error('Erro ao inserir teste:', insertError)
-      throw insertError
+      console.error('Erro ao inserir teste:', insertError.message);
+      return json({ error: 'Could not save the test' }, 500);
     }
-
-    // Atualizar status da ordem para em_teste
-    const { error: updateError } = await supabaseClient
-      .from('ordens_servico')
-      .update({ status: 'em_teste' })
-      .eq('id', ordemId)
-
+    const { error: updateError } = await admin.from('ordens_servico').update({ status: 'em_teste' }).eq('id', ordem.id).eq('empresa_id', ordem.empresa_id);
     if (updateError) {
-      console.error('Erro ao atualizar ordem:', updateError)
-      throw updateError
+      console.error('Erro ao atualizar ordem:', updateError.message);
+      return json({ error: 'Could not update the order' }, 500);
     }
-
-    return new Response(
-      JSON.stringify({ success: true }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
-      }
-    )
-
+    return json({ success: true });
   } catch (error) {
-    console.error('Error:', error)
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
-      }
-    )
+    console.error('salvar-teste failed:', error instanceof Error ? error.message : String(error));
+    return json({ error: 'Could not save the test' }, 500);
   }
-})
+});

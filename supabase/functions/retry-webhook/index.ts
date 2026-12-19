@@ -1,115 +1,42 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from 'npm:zod@3';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { isMember, serviceClient, signedIn } from '../_shared/auth.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { headers: corsHeaders });
-  }
+const Body = z.object({ empresa_id: z.string().uuid() }).passthrough();
 
+/** Resends a notification to the company's own saved webhook. The destination is never taken from the request. */
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const bodyData = await req.json();
-    
-    console.log(`🔄 Retrying webhook - Tipo: ${bodyData.tipo}`);
+    const session = await signedIn(req);
+    if (!session) return json({ error: 'Unauthorized' }, 401);
+    const parsed = Body.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Invalid request', details: parsed.error.flatten().fieldErrors }, 400);
+    const admin = serviceClient();
+    if (!(await isMember(admin, session.user.id, parsed.data.empresa_id))) return json({ error: 'Forbidden' }, 403);
 
-    // Buscar webhook da empresa se empresa_id for fornecido
-    let webhookUrl = bodyData.webhook_url;
-    
-    if (!webhookUrl && bodyData.empresa_id) {
-      console.log('📡 Buscando webhook da empresa:', bodyData.empresa_id);
-      
-      const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-      const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-      const supabase = createClient(supabaseUrl, supabaseServiceKey);
-      
-      const { data: empresa, error } = await supabase
-        .from('empresas')
-        .select('configuracoes')
-        .eq('id', bodyData.empresa_id)
-        .single();
-      
-      if (error) {
-        console.error('❌ Erro ao buscar empresa:', error);
-        throw new Error(`Erro ao buscar empresa: ${error.message}`);
-      }
-      
-      const config = empresa?.configuracoes as { webhook_url?: string } | null;
-      webhookUrl = config?.webhook_url;
-      
-      if (!webhookUrl) {
-        console.warn('⚠️ Webhook não configurado para esta empresa');
-        return new Response(
-          JSON.stringify({ 
-            success: false, 
-            error: 'Webhook não configurado para esta empresa' 
-          }),
-          { 
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-            status: 400 
-          }
-        );
-      }
-      
-      console.log('✅ Webhook encontrado:', webhookUrl);
-    }
-    
-    if (!webhookUrl) {
-      throw new Error('URL do webhook não fornecida e empresa_id não especificado');
+    const { data: empresa } = await admin.from('empresas').select('configuracoes').eq('id', parsed.data.empresa_id).maybeSingle();
+    const saved = (empresa?.configuracoes as { webhook_url?: string } | null)?.webhook_url;
+    let destination: URL | null = null;
+    try { destination = saved ? new URL(saved) : null; } catch { destination = null; }
+    if (!destination || destination.protocol !== 'https:') {
+      return json({ success: false, error: 'Webhook não configurado para esta empresa' }, 400);
     }
 
-    // Substituir campos vazios/null/undefined por "."
-    const sanitizePayload = (obj: any): any => {
-      const sanitized: any = {};
-      for (const [key, value] of Object.entries(obj)) {
-        // Não incluir campos internos no payload
-        if (key === 'empresa_id' || key === 'webhook_url') continue;
-        sanitized[key] = (value === null || value === undefined || value === '') 
-          ? '.' 
-          : value;
-      }
-      return sanitized;
-    };
-
-    const payload = sanitizePayload(bodyData);
-    
-    console.log('📦 Payload sanitizado:', payload);
-    console.log('🌐 Enviando para webhook:', webhookUrl);
-    
-    const response = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload)
-    });
-
-    if (!response.ok) {
-      throw new Error(`Webhook failed with status: ${response.status}`);
+    const payload: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(parsed.data)) {
+      if (key === 'empresa_id' || key === 'webhook_url') continue;
+      payload[key] = value === null || value === undefined || value === '' ? '.' : value;
     }
-
-    const result = await response.text();
-    console.log(`✅ Webhook sent successfully`);
-
-    return new Response(
-      JSON.stringify({ success: true, result, payload }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
-      }
-    );
-
+    const response = await fetch(destination, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), redirect: 'manual' });
+    if (!response.ok) return json({ success: false, error: `Webhook failed with status: ${response.status}` }, 502);
+    await response.body?.cancel();
+    return json({ success: true });
   } catch (error) {
-    console.error('❌ Error retrying webhook:', error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
-      }
-    );
+    console.error('retry-webhook failed:', error instanceof Error ? error.message : String(error));
+    return json({ error: 'Could not resend the notification' }, 500);
   }
 });

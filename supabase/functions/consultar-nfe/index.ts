@@ -1,6 +1,6 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { companiesOf, serviceClient, signedIn } from '../_shared/auth.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -112,9 +112,17 @@ serve(async (req) => {
   }
 
   try {
-    const { chaveAcesso } = await req.json();
+    // Only signed-in team members of a company may look up invoices or use the paid invoice service.
+    const session = await signedIn(req);
+    const unauthorized = (status: number) => new Response(JSON.stringify({ error: 'Unauthorized' }), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    if (!session) return unauthorized(401);
+    const supabase = serviceClient();
+    const empresasDoUsuario = await companiesOf(supabase, session.user.id);
+    if (!empresasDoUsuario.length) return unauthorized(403);
+
+    const { chaveAcesso } = await req.json().catch(() => ({}));
     
-    if (!chaveAcesso || chaveAcesso.length !== 44) {
+    if (typeof chaveAcesso !== 'string' || !/^\d{44}$/.test(chaveAcesso)) {
       return new Response(
         JSON.stringify({ error: 'Chave de acesso inválida' }), 
         { 
@@ -124,22 +132,17 @@ serve(async (req) => {
       );
     }
 
-    console.log('Consultando NFe:', chaveAcesso);
-
-    // Inicializar cliente Supabase
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
     // Verificar se já existe no banco local
-    const { data: notaExistente } = await supabase
+    const { data: notasExistentes } = await supabase
       .from('notas_fiscais')
       .select(`
         *,
         itens_nfe (*)
       `)
       .eq('chave_acesso', chaveAcesso)
-      .maybeSingle();
+      .limit(20);
+    // A stored invoice is returned only when it belongs to one of the caller's companies (or to none).
+    const notaExistente = (notasExistentes || []).find((n: { empresa_id: string | null }) => !n.empresa_id || empresasDoUsuario.includes(n.empresa_id)) || null;
 
     if (notaExistente) {
       console.log('NFe encontrada no cache local');
@@ -224,12 +227,7 @@ serve(async (req) => {
       
       // Parsear o XML
       dadosNFe = parseNFeXml(xmlContent, chaveAcesso);
-      console.log('Dados parseados:', JSON.stringify({
-        numero: dadosNFe.numero,
-        emitente: dadosNFe.nome_emitente,
-        cliente: dadosNFe.cliente_nome,
-        itens: dadosNFe.itens?.length
-      }));
+      console.log('Dados parseados:', JSON.stringify({ itens: dadosNFe.itens?.length }));
 
     } catch (apiError) {
       console.error('Erro na API Meu Danfe:', apiError.message);
@@ -333,8 +331,7 @@ serve(async (req) => {
     console.error('Erro na consulta NFe:', error);
     return new Response(
       JSON.stringify({ 
-        error: 'Erro interno do servidor',
-        details: error.message 
+        error: 'Erro interno do servidor'
       }),
       {
         status: 500,

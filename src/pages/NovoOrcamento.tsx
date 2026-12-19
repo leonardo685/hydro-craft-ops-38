@@ -559,13 +559,6 @@ export default function NovoOrcamento() {
         }
         hydratedEditIdRef.current = orcamentoEdicao.id;
         loadedUpdatedAtRef.current = orcamentoEdicao.updated_at || loadedUpdatedAtRef.current;
-        console.log('📥 Orçamento recebido para edição:', {
-          id: orcamentoEdicao.id,
-          numero: orcamentoEdicao.numero,
-          cliente_id: orcamentoEdicao.cliente_id,
-          cliente_nome: orcamentoEdicao.cliente_nome,
-          objetoCompleto: orcamentoEdicao
-        });
         
         // VALIDAÇÃO CRÍTICA: Verificar se o ID existe
         if (!orcamentoEdicao.id) {
@@ -592,14 +585,6 @@ export default function NovoOrcamento() {
           return nomeCliente === nomeOrcamento;
         });
         
-        console.log('🔍 Debug - Edição de Orçamento:', {
-          orcamentoId: orcamentoEdicao.id,
-          clienteNomeBanco: orcamentoEdicao.cliente_nome,
-          clienteIdBanco: orcamentoEdicao.cliente_id,
-          clienteEncontrado: clienteEncontrado?.nome,
-          clienteIdEncontrado: clienteEncontrado?.id,
-          clienteIdFinal: orcamentoEdicao.cliente_id || clienteEncontrado?.id || ''
-        });
         
         setDadosOrcamento({
           id: orcamentoEdicao.id || '',

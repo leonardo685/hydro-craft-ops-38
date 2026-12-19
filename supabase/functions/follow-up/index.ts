@@ -5,6 +5,7 @@ import { sendSmtp } from '../_shared/smtp.ts';
 import { LOGO_BASE64 } from '../_shared/logo.ts';
 import { initialEmail, updateEmail, isUsCompany, statusLabel, SIGNATURE, type ServiceInfo } from './content.ts';
 import { corsHeaders } from './cors.ts';
+import { safeOrigin } from '../_shared/origin.ts';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
@@ -21,10 +22,8 @@ const Body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('resend'), notificationId: z.string().uuid(), origin }),
 ]);
 
-const appOrigin = (o?: string) => {
-  try { const u = new URL(o || ''); if (u.protocol === 'https:' || u.hostname === 'localhost') return u.origin; } catch { /* default */ }
-  return 'https://fixzys.lovable.app';
-};
+/** Customer links only ever point at the app's own addresses. */
+const appOrigin = (o?: string) => safeOrigin(o);
 
 async function serviceInfo(f: any, o?: string): Promise<ServiceInfo & { empresaNome: string }> {
   const { data: emp } = await admin.from('empresas').select('nome, razao_social').eq('id', f.empresa_id).single();

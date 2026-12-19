@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import Stripe from 'npm:stripe@18.0.0';
+import { safeOrigin } from '../_shared/origin.ts';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -38,7 +39,8 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => null);
     const orcamentoId = body?.orcamento_id;
-    const origin = typeof body?.origin === 'string' ? body.origin : req.headers.get('origin') || '';
+    // Buyers always return to the app's own address, whatever the request says.
+    const origin = safeOrigin(typeof body?.origin === 'string' ? body.origin : req.headers.get('origin'));
     const clienteEmail = typeof body?.cliente_email === 'string' && body.cliente_email.includes('@')
       ? body.cliente_email
       : undefined;

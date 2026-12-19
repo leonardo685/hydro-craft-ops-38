@@ -1,3 +1,4 @@
+import { fetchStoredFile } from "@/lib/download-file";
 import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -262,25 +263,7 @@ export default function Faturamento({ defaultTab = "faturamento" }: { defaultTab
 
   const handleDownloadPdf = async (url: string, filename: string) => {
     try {
-      const response = await fetch(
-        `https://fmbfkufkxvyncadunlhh.supabase.co/functions/v1/download-file`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            fileUrl: url,
-            fileName: filename
-          })
-        }
-      );
-      
-      if (!response.ok) {
-        throw new Error('Erro ao baixar arquivo');
-      }
-      
-      const blob = await response.blob();
+      const blob = await fetchStoredFile(url, filename);
       const downloadUrl = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = downloadUrl;

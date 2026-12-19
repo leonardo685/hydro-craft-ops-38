@@ -123,12 +123,10 @@ export function EnviarQRCodeClienteModal({
     try {
       const { data, error } = await supabase.functions.invoke("enviar-qrcode-cliente", {
         body: {
+          empresaId: empresaAtual?.id,
           numeroOrdem,
-          clienteNome,
           emails: emailsSelecionados,
-          link,
-          empresaNome: empresaAtual?.razao_social || empresaAtual?.nome || "MEC HYDRO",
-          qrBase64: qrDataUrl.split(",")[1],
+          origin: window.location.origin,
         },
       });
 

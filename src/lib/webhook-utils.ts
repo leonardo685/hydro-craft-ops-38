@@ -43,7 +43,6 @@ export const enviarWebhook = async (
 
   const payloadSanitizado = sanitizePayload(payloadCompleto);
   
-  console.log('📤 Payload para envio (webhook centralizado):', payloadSanitizado);
 
   for (let tentativa = 1; tentativa <= maxTentativas; tentativa++) {
     try {

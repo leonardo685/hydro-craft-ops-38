@@ -1,111 +1,50 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { z } from 'npm:zod@3';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { isMember, serviceClient, signedIn } from '../_shared/auth.ts';
+import { looksLikeVideo, safeFileName, videoContentType } from '../_shared/video.ts';
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-serve(async (req) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
-  }
+// About 50 MB of video sent as text; larger files go through the resumable upload in the app.
+const Body = z.object({
+  testeId: z.string().uuid(),
+  videoContent: z.string().min(16).max(70_000_000).regex(/^[A-Za-z0-9+/=]+$/),
+  fileName: z.string().max(200).optional(),
+});
 
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const supabaseClient = createClient(
-      Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
-    )
+    const session = await signedIn(req);
+    if (!session) return json({ error: 'Unauthorized' }, 401);
+    const parsed = Body.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Invalid request', details: parsed.error.flatten().fieldErrors }, 400);
+    const admin = serviceClient();
 
-    const { testeId, videoContent, fileName } = await req.json()
+    // The test must belong to a company the signed-in user is a member of.
+    const { data: teste } = await admin.from('testes_equipamentos').select('id, ordem_servico_id, empresa_id').eq('id', parsed.data.testeId).maybeSingle();
+    if (!teste || !(await isMember(admin, session.user.id, teste.empresa_id))) return json({ error: 'Test not found' }, 404);
 
-    if (!testeId || !videoContent) {
-      throw new Error('testeId e videoContent são obrigatórios')
-    }
+    let bytes: Uint8Array;
+    try { bytes = Uint8Array.from(atob(parsed.data.videoContent), (c) => c.charCodeAt(0)); } catch { return json({ error: 'Invalid video' }, 400); }
+    if (!looksLikeVideo(bytes)) return json({ error: 'Only video files are accepted' }, 400);
 
-    console.log('Iniciando upload para teste:', testeId)
-
-    // Buscar informações do teste
-    const { data: teste, error: testeError } = await supabaseClient
-      .from('testes_equipamentos')
-      .select('ordem_servico_id')
-      .eq('id', testeId)
-      .single()
-
-    if (testeError) {
-      console.error('Erro ao buscar teste:', testeError)
-      throw testeError
-    }
-
-    console.log('Teste encontrado, ordem_servico_id:', teste.ordem_servico_id)
-
-    // Decodificar o vídeo de base64
-    const binaryString = atob(videoContent)
-    const bytes = new Uint8Array(binaryString.length)
-    for (let i = 0; i < binaryString.length; i++) {
-      bytes[i] = binaryString.charCodeAt(i)
-    }
-
-    const finalFileName = fileName || `video_${Date.now()}.mp4`
-    const storagePath = `teste_${teste.ordem_servico_id}_${Date.now()}_${finalFileName}`
-
-    console.log('Fazendo upload para:', storagePath)
-
-    const { data: uploadData, error: uploadError } = await supabaseClient.storage
-      .from('videos-teste')
-      .upload(storagePath, bytes, {
-        contentType: 'video/mp4',
-        upsert: false
-      })
-
+    const storagePath = `teste_${teste.ordem_servico_id}_${Date.now()}_${safeFileName(parsed.data.fileName || '')}`;
+    const { error: uploadError } = await admin.storage.from('videos-teste').upload(storagePath, bytes, { contentType: videoContentType(bytes), upsert: false });
     if (uploadError) {
-      console.error('Erro no upload:', uploadError)
-      throw uploadError
+      console.error('Erro no upload:', uploadError.message);
+      return json({ error: 'Could not store the video' }, 500);
     }
-
-    console.log('Upload concluído:', uploadData)
-
-    // Obter URL pública do vídeo
-    const { data: urlData } = supabaseClient.storage
-      .from('videos-teste')
-      .getPublicUrl(storagePath)
-    
-    const videoUrl = urlData.publicUrl
-    console.log('URL pública:', videoUrl)
-
-    // Atualizar teste com URL do vídeo
-    const { error: updateError } = await supabaseClient
-      .from('testes_equipamentos')
-      .update({ video_url: videoUrl })
-      .eq('id', testeId)
-
+    const videoUrl = admin.storage.from('videos-teste').getPublicUrl(storagePath).data.publicUrl;
+    const { error: updateError } = await admin.from('testes_equipamentos').update({ video_url: videoUrl }).eq('id', teste.id).eq('empresa_id', teste.empresa_id);
     if (updateError) {
-      console.error('Erro ao atualizar teste:', updateError)
-      throw updateError
+      await admin.storage.from('videos-teste').remove([storagePath]);
+      return json({ error: 'Could not attach the video to the test' }, 500);
     }
-
-    console.log('Teste atualizado com sucesso')
-
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        videoUrl,
-        storagePath 
-      }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 200 
-      }
-    )
-
+    return json({ success: true, videoUrl, storagePath });
   } catch (error) {
-    console.error('Error:', error)
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { 
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        status: 500 
-      }
-    )
+    console.error('upload-video-from-url failed:', error instanceof Error ? error.message : String(error));
+    return json({ error: 'Could not upload the video' }, 500);
   }
-})
+});

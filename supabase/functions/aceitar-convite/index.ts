@@ -1,113 +1,69 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from 'npm:zod@3';
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
+import { serviceClient, signedIn } from '../_shared/auth.ts';
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
-interface AceitarConviteRequest {
-  user_id: string;
-  convite_id: string;
-  empresa_id: string;
-  role: string;
-}
+// The invitation's secret code is the only thing the caller chooses; company and role always come from the invitation.
+const Body = z.object({ token: z.string().trim().min(16).max(200), user_id: z.string().uuid().optional() });
+const NEW_ACCOUNT_WINDOW_MS = 15 * 60 * 1000;
 
-serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
-
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    const supabaseAdmin = createClient(
-      Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
-      { auth: { autoRefreshToken: false, persistSession: false } }
-    );
+    const parsed = Body.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Dados incompletos', details: parsed.error.flatten().fieldErrors }, 400);
+    const admin = serviceClient();
 
-    const { user_id, convite_id, empresa_id, role }: AceitarConviteRequest = await req.json();
+    const { data: convite } = await admin.from('convites_empresa')
+      .select('id, empresa_id, role, email, expires_at, used')
+      .eq('token', parsed.data.token).eq('used', false).gt('expires_at', new Date().toISOString()).maybeSingle();
+    if (!convite) return json({ error: 'Convite inválido, expirado ou já utilizado' }, 400);
 
-    if (!user_id || !convite_id || !empresa_id || !role) {
-      return new Response(
-        JSON.stringify({ error: "Dados incompletos" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+    // Who is accepting: the signed-in user, or (when sign-up still awaits email confirmation) the account just created with this invitation.
+    const session = await signedIn(req);
+    let userId = session?.user.id ?? null;
+    let userEmail = session?.user.email ?? null;
+    if (!userId) {
+      if (!parsed.data.user_id) return json({ error: 'Unauthorized' }, 401);
+      const { data: found } = await admin.auth.admin.getUserById(parsed.data.user_id);
+      const candidate = found?.user;
+      const fresh = candidate && Date.now() - Date.parse(candidate.created_at) < NEW_ACCOUNT_WINDOW_MS;
+      if (!candidate || !fresh) return json({ error: 'Unauthorized' }, 401);
+      const { data: memberships } = await admin.from('user_empresas').select('empresa_id').eq('user_id', candidate.id).limit(1);
+      if (memberships?.length) return json({ error: 'Unauthorized' }, 401);
+      userId = candidate.id;
+      userEmail = candidate.email ?? null;
+    }
+    if (convite.email && convite.email.trim().toLowerCase() !== (userEmail || '').trim().toLowerCase()) {
+      return json({ error: 'Este convite foi emitido para outro e-mail' }, 403);
     }
 
-    // Verificar se o convite é válido
-    const { data: convite, error: conviteError } = await supabaseAdmin
-      .from("convites_empresa")
-      .select("*")
-      .eq("id", convite_id)
-      .eq("used", false)
-      .single();
+    // Claim the invitation first, so it can never be used twice.
+    const { data: claimed } = await admin.from('convites_empresa')
+      .update({ used: true, used_at: new Date().toISOString(), used_by: userId })
+      .eq('id', convite.id).eq('used', false).select('id');
+    if (!claimed?.length) return json({ error: 'Convite inválido ou já utilizado' }, 400);
 
-    if (conviteError || !convite) {
-      return new Response(
-        JSON.stringify({ error: "Convite inválido ou já utilizado" }),
-        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    // 1. Vincular usuário à empresa
-    const { error: vinculoError } = await supabaseAdmin
-      .from("user_empresas")
-      .insert({
-        user_id,
-        empresa_id,
-        is_owner: false
-      });
-
+    const release = () => admin.from('convites_empresa').update({ used: false, used_at: null, used_by: null }).eq('id', convite.id);
+    const { error: vinculoError } = await admin.from('user_empresas')
+      .upsert({ user_id: userId, empresa_id: convite.empresa_id, is_owner: false }, { onConflict: 'user_id,empresa_id', ignoreDuplicates: true });
     if (vinculoError) {
-      console.error("Erro ao vincular usuário à empresa:", vinculoError);
-      return new Response(
-        JSON.stringify({ error: "Erro ao vincular usuário à empresa", details: vinculoError.message }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      console.error('Erro ao vincular usuário à empresa:', vinculoError.message);
+      await release();
+      return json({ error: 'Erro ao vincular usuário à empresa' }, 500);
     }
-
-    // 2. Atribuir role ao usuário
-    const { error: roleError } = await supabaseAdmin
-      .from("user_roles")
-      .insert({
-        user_id,
-        role
-      });
-
+    const { error: roleError } = await admin.from('user_roles')
+      .upsert({ user_id: userId, role: convite.role }, { onConflict: 'user_id,role', ignoreDuplicates: true });
     if (roleError) {
-      console.error("Erro ao atribuir role:", roleError);
-      return new Response(
-        JSON.stringify({ error: "Erro ao atribuir role", details: roleError.message }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      console.error('Erro ao atribuir role:', roleError.message);
+      await release();
+      return json({ error: 'Erro ao atribuir role' }, 500);
     }
-
-    // 3. Marcar convite como usado
-    const { error: updateError } = await supabaseAdmin
-      .from("convites_empresa")
-      .update({
-        used: true,
-        used_at: new Date().toISOString(),
-        used_by: user_id
-      })
-      .eq("id", convite_id);
-
-    if (updateError) {
-      console.error("Erro ao marcar convite como usado:", updateError);
-    }
-
-    console.log(`Convite aceito com sucesso. User: ${user_id}, Empresa: ${empresa_id}, Role: ${role}`);
-
-    return new Response(
-      JSON.stringify({ success: true, message: "Convite aceito com sucesso" }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-
+    return json({ success: true, message: 'Convite aceito com sucesso' });
   } catch (error) {
-    console.error("Erro ao aceitar convite:", error);
-    return new Response(
-      JSON.stringify({ error: "Erro interno", details: error.message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    console.error('Erro ao aceitar convite:', error instanceof Error ? error.message : String(error));
+    return json({ error: 'Erro interno' }, 500);
   }
 });

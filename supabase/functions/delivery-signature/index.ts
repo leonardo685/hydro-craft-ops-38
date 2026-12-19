@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { sendSmtp } from '../_shared/smtp.ts';
+import { safeOrigin } from '../_shared/origin.ts';
 import { createSigningToken, hashSigningToken, normalizePhone, phonesMatch, validFullName } from './validation.ts';
 
 const corsHeaders = {
@@ -131,9 +132,12 @@ function receiptData(context: Awaited<ReturnType<typeof loadSigningContext>>, si
   };
 }
 
-async function signedSignatureUrl(admin: ReturnType<typeof serviceClient>, path: string | null) {
+/** The image link never outlives the signing link that granted it. */
+async function signedSignatureUrl(admin: ReturnType<typeof serviceClient>, path: string | null, linkExpiresAt: string) {
   if (!path) return null;
-  const { data, error } = await admin.storage.from('delivery-signatures').createSignedUrl(path, 600);
+  const seconds = Math.min(600, Math.floor((new Date(linkExpiresAt).getTime() - Date.now()) / 1000));
+  if (seconds < 1) return null;
+  const { data, error } = await admin.storage.from('delivery-signatures').createSignedUrl(path, seconds);
   if (error) throw error;
   return data.signedUrl;
 }
@@ -176,8 +180,8 @@ async function sendLink(req: Request, body: z.infer<typeof SendSchema>) {
   const companyName = company?.razao_social || company?.nome || '';
   if (!company || !isMecHydro(`${company.nome} ${company.razao_social || ''}`)) return json({ error: 'Assinatura remota disponível apenas na MEC HYDRO.' }, 403);
 
-  const origin = new URL(body.origin);
-  if (!['https:', 'http:'].includes(origin.protocol)) return json({ error: 'Origem do link inválida.' }, 400);
+  // The signing page is always on the app's own address, whatever the request says.
+  const origin = safeOrigin(body.origin);
   const gmailUser = Deno.env.get('GMAIL_USER');
   const gmailPassword = Deno.env.get('GMAIL_APP_PASSWORD')?.replace(/\s+/g, '');
   if (!gmailUser || !gmailPassword) return json({ error: 'Gmail não configurado.' }, 500);
@@ -200,7 +204,7 @@ async function sendLink(req: Request, body: z.infer<typeof SendSchema>) {
   });
   if (insertError) return json({ error: 'Não foi possível criar o link de assinatura.' }, 500);
 
-  const link = `${origin.origin}/assinatura-entrega/${token}`;
+  const link = `${origin}/assinatura-entrega/${token}`;
   const customMessage = body.mensagem?.trim();
   const html = `<div style="font-family:Arial,sans-serif;max-width:600px;color:#222;line-height:1.5">
     <h2 style="color:#111">Delivery signature — ${esc(order.numero_ordem)}</h2>
@@ -235,7 +239,7 @@ Deno.serve(async req => {
 
     if (body.action === 'access') {
       const receipt = receiptData(context, identity.signerName);
-      const signatureUrl = await signedSignatureUrl(context.admin, context.order.assinatura_entrega_path);
+      const signatureUrl = await signedSignatureUrl(context.admin, context.order.assinatura_entrega_path, context.link.expires_at);
       return json({
         success: true,
         recognized: identity.recognized,
@@ -269,7 +273,7 @@ Deno.serve(async req => {
       await context.admin.storage.from('delivery-signatures').remove([path]);
       return json({ error: completeError?.message || 'Não foi possível concluir a assinatura.' }, 409);
     }
-    const signatureUrl = await signedSignatureUrl(context.admin, path);
+    const signatureUrl = await signedSignatureUrl(context.admin, path, context.link.expires_at);
     return json({ success: true, signedAt: (completed as { signed_at: string }).signed_at, signatureUrl, signerName: identity.signerName });
   } catch (error) {
     console.error('Delivery signature error', error instanceof Error ? error.message : String(error));
