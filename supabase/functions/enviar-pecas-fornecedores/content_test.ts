@@ -14,3 +14,7 @@ Deno.test('order parts come from the saved order by position and never carry pri
 Deno.test('automatic order request is limited to MEC HYDRO, not the Brazilian company',()=>{
   assertEquals(supportsOrderRequest('Mec Hydro Hydraulics'),true);assertEquals(supportsOrderRequest('Mec Hidro'),false);
 });
+Deno.test('supplier request asks price and delivery time with quantities and units',()=>{
+  const html=partsEmail([{descricao:'Rod seal',quantidade:3,unidade:'sets'}],'Need by Friday',true);
+  assertStringIncludes(html,'unit pricing');assertStringIncludes(html,'delivery time');assertStringIncludes(html,'3 sets');assertStringIncludes(html,'Need by Friday');
+});

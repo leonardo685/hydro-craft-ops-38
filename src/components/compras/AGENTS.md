@@ -1,0 +1,2 @@
+- Save RFQs through the security-invoker `salvar_cotacao_compra` transaction, retaining item/invitation IDs and responses on edits, to prevent partial saves.
+- Explicit email sends use `enviar-pecas-fornecedores` from company-scoped saved RFQs with separate recipients and individual response links, to prevent internal-price and recipient leaks.

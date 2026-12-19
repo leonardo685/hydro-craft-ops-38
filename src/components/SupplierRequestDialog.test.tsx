@@ -35,6 +35,15 @@ describe('supplier question when an order with parts is saved', () => {
     expect(onDecide).toHaveBeenCalledWith({ partIndexes: [0, 2], recipients: [{ fornecedorId: 's1', email: 'sales@hercules.com' }], mensagem: '' });
     expect(mocks.calls).toContainEqual({ table: 'fornecedores', method: 'eq', args: ['empresa_id', 'company'] });
   });
+  it('selects all parts and only suppliers with saved emails', async () => {
+    show(vi.fn(), ['rod seal']);
+    fireEvent.click(screen.getByRole('button', {name:'Select all parts / clear'}));
+    expect(screen.getByRole('checkbox', {name:'Select part Rod seal'})).toBeChecked();
+    await screen.findByRole('checkbox', {name:'Select supplier Hercules'});
+    fireEvent.click(screen.getByRole('button', {name:'Select all suppliers / clear'}));
+    expect(screen.getByRole('checkbox', {name:'Select supplier Hercules'})).toBeChecked();
+    expect(screen.getByRole('checkbox', {name:'Select supplier No Contact'})).not.toBeChecked();
+  });
   it('leaves a part already requested unticked and lets the order be saved without sending', () => {
     const onDecide = show(vi.fn(), ['rod seal']);
     expect(screen.getByRole('checkbox', { name: 'Select part Rod seal' })).not.toBeChecked();

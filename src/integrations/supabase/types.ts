@@ -3943,6 +3943,17 @@ export type Database = {
         }
         Returns: string
       }
+      salvar_cotacao_compra: {
+        Args: {
+          p_empresa_id: string
+          p_fornecedores: string[]
+          p_id: string
+          p_itens: Json
+          p_observacoes: string
+          p_prazo: string
+        }
+        Returns: string
+      }
       user_belongs_to_empresa: {
         Args: { _empresa_id: string }
         Returns: boolean

@@ -53,6 +53,7 @@ export function SupplierRequestDialog({ companyId, english: en, parts, alreadyRe
 
         <fieldset className="space-y-2">
           <legend className="font-semibold mb-2">{text('Parts', 'Peças')} ({selected.length})</legend>
+          <Button size="sm" variant="outline" onClick={() => setSelected(parts.every(p=>selected.includes(p.index))?[]:parts.map(p=>p.index))}>{text('Select all parts / clear','Selecionar todas as peças / limpar')}</Button>
           {parts.map(part => {
             const requested = !pending.includes(part);
             return (
@@ -74,6 +75,11 @@ export function SupplierRequestDialog({ companyId, english: en, parts, alreadyRe
               <Link to="/suppliers" target="_blank" rel="noopener">{text('Manage suppliers', 'Cadastrar / editar fornecedores')}</Link>
             </Button>
           </div>
+          <Button size="sm" variant="outline" disabled={!suppliers.data?.length} onClick={() => {
+            const available = (suppliers.data || []).filter(s => supplierEmails(s).length);
+            const all = available.every(s => s.id in recipients);
+            setRecipients(all ? {} : Object.fromEntries(available.map(s => [s.id, supplierEmails(s).length === 1 ? supplierEmails(s)[0] : ''])));
+          }}>{text('Select all suppliers / clear','Selecionar todos os fornecedores / limpar')}</Button>
           {suppliers.isLoading && <p className="text-sm text-muted-foreground">{text('Loading…', 'Carregando…')}</p>}
           {suppliers.isError && (
             <div className="space-y-2">

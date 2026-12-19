@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Plus, FileText, Eye, Download } from "lucide-react";
+import { Plus, FileText, Eye, Download, Pencil, Trash2, Mail } from "lucide-react";
 import { useEmpresa } from "@/contexts/EmpresaContext";
 import { format } from "date-fns";
 import { NovaCotacaoModal } from "./NovaCotacaoModal";
@@ -13,6 +13,9 @@ import { CompararCotacaoModal } from "./CompararCotacaoModal";
 import jsPDF from "jspdf";
 import { addLogoToPDF } from "@/lib/pdf-logo-utils";
 import { toast } from "sonner";
+import { hasFiscalBilling } from "@/lib/company-features";
+import { SendQuotationDialog } from "./SendQuotationDialog";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 
 interface CotacaoRow {
   id: string;
@@ -31,12 +34,28 @@ export function CotacoesTab() {
   const [cotacoes, setCotacoes] = useState<CotacaoRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [novaOpen, setNovaOpen] = useState(false);
+  const en = !hasFiscalBilling(empresaAtual?.nome);
+  const text = (english: string, portuguese: string) => en ? english : portuguese;
+  const [editId, setEditId] = useState<string | null>(null);
+  const [sendId, setSendId] = useState<string | null>(null);
+  const [deleteQuote, setDeleteQuote] = useState<CotacaoRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const remove = async () => {
+    if (!deleteQuote || !empresaAtual?.id) return;
+    setDeleting(true);
+    try {
+      const {data,error} = await supabase.from("cotacoes").delete().eq("empresa_id",empresaAtual.id).eq("id",deleteQuote.id).select("id").single();
+      if(error || !data) throw error || new Error("Quotation unavailable");
+      toast.success(text("Quotation deleted", "Cotação excluída"));setDeleteQuote(null);await carregar();
+    } catch(error:any) { toast.error(text("Unable to delete: ", "Não foi possível excluir: ")+error.message); }
+    finally {setDeleting(false);}
+  };
   const [verId, setVerId] = useState<string | null>(null);
 
   const baixarPdf = async (cotacaoId: string) => {
     try {
       const [cRes, iRes, fRes] = await Promise.all([
-        supabase.from("cotacoes").select("*").eq("id", cotacaoId).single(),
+        supabase.from("cotacoes").select("*").eq("empresa_id", empresaAtual!.id).eq("id", cotacaoId).single(),
         supabase.from("cotacao_itens").select("*").eq("cotacao_id", cotacaoId).order("created_at"),
         supabase.from("cotacao_fornecedores").select("*").eq("cotacao_id", cotacaoId),
       ]);
@@ -286,7 +305,10 @@ export function CotacoesTab() {
                       <Badge variant={c.status === "finalizada" ? "default" : "outline"}>{c.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <Button size="sm" variant="outline" onClick={() => setSendId(c.id)}><Mail className="h-4 w-4 mr-1" />{text("Send email", "Enviar e-mail")}</Button>
+                        <Button size="sm" variant="outline" onClick={() => {setEditId(c.id);setNovaOpen(true);}}><Pencil className="h-4 w-4 mr-1" />{text("Edit", "Editar")}</Button>
+                        <Button size="sm" variant="outline" className="text-destructive" onClick={() => setDeleteQuote(c)}><Trash2 className="h-4 w-4 mr-1" />{text("Delete", "Excluir")}</Button>
                         <Button size="sm" variant="outline" onClick={() => setVerId(c.id)}>
                           <Eye className="h-4 w-4 mr-1" />  <CompanyText text={"Comparar"} />
                         </Button>
@@ -303,7 +325,9 @@ export function CotacoesTab() {
         </CardContent>
       </Card>
 
-      <NovaCotacaoModal open={novaOpen} onOpenChange={setNovaOpen} onCreated={carregar} />
+      <NovaCotacaoModal key={editId || "new"} cotacaoId={editId} open={novaOpen} onOpenChange={v => { setNovaOpen(v); if(!v)setEditId(null); }} onCreated={carregar} />
+      <SendQuotationDialog id={sendId} onClose={() => setSendId(null)} />
+      <AlertDialog open={!!deleteQuote} onOpenChange={v => {if(!v&&!deleting)setDeleteQuote(null);}}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{text("Delete quotation", "Excluir cotação")} {deleteQuote?.numero}?</AlertDialogTitle><AlertDialogDescription>{text("This permanently deletes its items, supplier responses and response links. Existing service orders and purchases are not changed. This cannot be undone.", "Exclui permanentemente itens, respostas e links. Ordens e compras existentes não são alteradas. Não pode ser desfeito.")}</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={deleting}>{text("Cancel", "Cancelar")}</AlertDialogCancel><AlertDialogAction disabled={deleting} onClick={e=>{e.preventDefault();void remove();}}>{deleting?text("Deleting…", "Excluindo…"):text("Delete quotation", "Excluir cotação")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
       <CompararCotacaoModal cotacaoId={verId} open={!!verId} onOpenChange={(v) => !v && setVerId(null)} />
     </div>
   );

@@ -157,7 +157,7 @@
 - [ ] Real customer session and approval/email check awaits the owner; no live quote changed for testing.
 
 ## Purchasing quotation management — 19 Dec
-- [ ] Select all parts and suppliers, create/edit saved RFQs, and confirm deletion.
-- [ ] Generate supplier-specific emails asking for price and delivery time, with explicit send and retry reporting.
-- [ ] Test selection, editing, deletion and email privacy; check the running screen.
+- [x] Select all parts and suppliers, create/edit saved RFQs atomically, and confirm deletion.
+- [x] Generate supplier-specific emails asking for price and delivery time, with explicit send and failed-recipient retry reporting; deployed.
+- [x] 13 app tests, 5 service tests, service typecheck and running Purchasing screen checks passed with sample data; invalid authentication refused.
 - [ ] Real supplier mailbox delivery awaits a signed-in owner session; no live email sent for tests.

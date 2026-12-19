@@ -12,15 +12,20 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEmpresa } from "@/contexts/EmpresaContext";
 import { toast } from "sonner";
+import { hasFiscalBilling } from "@/lib/company-features";
+import { hasPendingEnglishTranslation, hasFailedEnglishTranslation } from "@/lib/automatic-english";
+import { toggleAllSelection } from "@/lib/purchasing-selection";
 import { Plus, Trash2, Search } from "lucide-react";
 
 interface Props {
+  cotacaoId?: string | null;
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onCreated?: () => void;
 }
 
 interface ItemForm {
+  id?: string;
   descricao: string;
   quantidade: number;
   unidade: string;
@@ -45,8 +50,10 @@ interface OrdemRow {
   pecas: { descricao: string; quantidade: number; unidade: string }[];
 }
 
-export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
+export function NovaCotacaoModal({ open, onOpenChange, onCreated, cotacaoId }: Props) {
   const { empresaAtual } = useEmpresa();
+  const en = !hasFiscalBilling(empresaAtual?.nome);
+  const text = (english: string, portuguese: string) => en ? english : portuguese;
   const [observacoes, setObservacoes] = useState("");
   const [prazoResposta, setPrazoResposta] = useState("");
   const [itens, setItens] = useState<ItemForm[]>([]);
@@ -60,6 +67,7 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
 
   useEffect(() => {
     if (!open || !empresaAtual?.id) return;
+    reset();
     (async () => {
       const [forn, comp, cotados] = await Promise.all([
         supabase
@@ -108,8 +116,16 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
       });
       ords.sort((a, b) => a.numero_ordem.localeCompare(b.numero_ordem));
       setOrdens(ords);
+      if (cotacaoId) {
+        const { data: cot, error } = await supabase.from("cotacoes").select("id,observacoes,prazo_resposta,cotacao_itens(*),cotacao_fornecedores!cotacao_fornecedores_cotacao_id_fkey(fornecedor_id)").eq("empresa_id", empresaAtual.id).eq("id", cotacaoId).single();
+        if (error || !cot) { toast.error(text("Unable to load quotation", "Não foi possível carregar cotação")); onOpenChange(false); return; }
+        setObservacoes(cot.observacoes || "");
+        setPrazoResposta(cot.prazo_resposta?.slice(0,10) || "");
+        setItens(cot.cotacao_itens as ItemForm[]);
+        setSelecionados(new Set(cot.cotacao_fornecedores.map(f => f.fornecedor_id).filter(Boolean)));
+      }
     })();
-  }, [open, empresaAtual?.id]);
+  }, [open, empresaAtual?.id, cotacaoId]);
 
   const reset = () => {
     setObservacoes("");
@@ -174,61 +190,27 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
 
   const handleSalvar = async () => {
     if (!empresaAtual?.id) return;
+    if (hasPendingEnglishTranslation() || hasFailedEnglishTranslation()) return toast.error(text("Wait for text translation to finish or retry the field", "Aguarde a tradução ou tente novamente"));
+    if (itens.some(i => !Number.isFinite(i.quantidade) || i.quantidade <= 0)) return toast.error(text("Quantities must be greater than zero", "As quantidades devem ser maiores que zero"));
     if (itens.length === 0) return toast.error(companyUiText("Adicione pelo menos um item"));
+    if (selecionados.size > 30 || itens.length > 200) return toast.error(text("Choose up to 30 suppliers and 200 items", "Escolha até 30 fornecedores e 200 itens"));
     if (selecionados.size === 0) return toast.error(companyUiText("Selecione pelo menos um fornecedor"));
     if (itens.some((i) => !i.descricao.trim())) return toast.error(companyUiText("Preencha a descrição de todos os itens"));
 
     setSaving(true);
     try {
-      const { data: numero } = await supabase.rpc("gerar_proximo_numero_cotacao", {
-        p_empresa_id: empresaAtual.id,
+      const { error } = await supabase.rpc("salvar_cotacao_compra", {
+        p_empresa_id: empresaAtual.id, p_id: cotacaoId || null,
+        p_observacoes: observacoes || null, p_prazo: prazoResposta || null,
+        p_itens: itens.map(i => ({ ...i })) as any, p_fornecedores: [...selecionados],
       });
-      const { data: user } = await supabase.auth.getUser();
-
-      const { data: cot, error: e1 } = await supabase
-        .from("cotacoes")
-        .insert({
-          empresa_id: empresaAtual.id,
-          numero: numero as string,
-          status: "aberta",
-          observacoes: observacoes || null,
-          prazo_resposta: prazoResposta || null,
-          criado_por: user.user?.id,
-        })
-        .select("id")
-        .single();
-      if (e1) throw e1;
-
-      const { error: e2 } = await supabase.from("cotacao_itens").insert(
-        itens.map((i) => ({
-          cotacao_id: cot!.id,
-          descricao: i.descricao,
-          quantidade: i.quantidade,
-          unidade: i.unidade,
-          ordem_servico_id: i.ordem_servico_id || null,
-        }))
-      );
-      if (e2) throw e2;
-
-      const fornsSel = fornecedores.filter((f) => selecionados.has(f.id));
-      const { error: e3 } = await supabase.from("cotacao_fornecedores").insert(
-        fornsSel.map((f) => ({
-          cotacao_id: cot!.id,
-          fornecedor_id: f.id,
-          fornecedor_nome: f.nome,
-          fornecedor_email: f.email_cotacao || f.email || null,
-          fornecedor_whatsapp: f.whatsapp || f.telefone || null,
-          prazo_pagamento_dias: f.prazo_pagamento_padrao_dias || 28,
-        }))
-      );
-      if (e3) throw e3;
-
-      toast.success(companyUiFormat("Cotação {{0}} criada", [numero]));
+      if (error) throw error;
+      toast.success(text(cotacaoId ? "Quotation saved" : "Quotation created", cotacaoId ? "Cotação salva" : "Cotação criada"));
       reset();
       onOpenChange(false);
       onCreated?.();
     } catch (err: any) {
-      toast.error("Erro ao criar cotação: " + err.message);
+      toast.error(text("Unable to save quotation: ", "Erro ao salvar cotação: ") + err.message);
     } finally {
       setSaving(false);
     }
@@ -242,7 +224,8 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle><CompanyText text={"Nova Cotação"} /></DialogTitle>
+          <DialogTitle>{text(cotacaoId ? "Edit quotation" : "New quotation", cotacaoId ? "Editar cotação" : "Nova Cotação")}</DialogTitle>
+          {cotacaoId && <p className="text-sm text-muted-foreground">{text("Edits do not email suppliers or change service orders. Removing an item or supplier removes its responses. Send the updated request separately.", "Editar não envia e-mails nem altera ordens. Remover item ou fornecedor remove suas respostas. Envie o pedido atualizado separadamente.")}</p>}
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto pr-4 -mr-2">
@@ -256,6 +239,7 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
               <div className="md:col-span-2">
                 <Label><CompanyText text={"Observações"} /></Label>
                 <Textarea
+                  maxLength={3000}
                   value={observacoes}
                   onChange={(e) => setObservacoes(e.target.value)}
                   placeholder={companyUiText("Informações adicionais ao fornecedor (entrega, qualidade, etc.)")}
@@ -280,6 +264,11 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
                     ))}
                   </SelectContent>
                 </Select>
+                {ordemSelecionada && <Button size="sm" variant="outline" className="mt-2" onClick={() => {
+                  const parts = ordens.find(o => o.id === ordemSelecionada)?.pecas || [];
+                  const all = parts.every(p => isPecaSelecionada(ordemSelecionada, p.descricao));
+                  setItens(prev => all ? prev.filter(i => i.ordem_servico_id !== ordemSelecionada) : [...prev, ...parts.filter(p => !isPecaSelecionada(ordemSelecionada,p.descricao)).map(p => ({...p,ordem_servico_id:ordemSelecionada}))]);
+                }}>{text("Select all parts / clear", "Selecionar todas as peças / limpar")}</Button>}
                 {ordemSelecionada && (
                   <div className="mt-3 border rounded-md divide-y">
                     {(ordens.find((o) => o.id === ordemSelecionada)?.pecas || []).length === 0 ? (
@@ -341,6 +330,8 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
                     <div className="col-span-7">
                       <Label className="text-xs"><CompanyText text={"Descrição"} /></Label>
                       <Input
+                        aria-label={text("Item description", "Descrição do item")}
+                        maxLength={2000}
                         value={it.descricao}
                         onChange={(e) => {
                           const v = e.target.value;
@@ -382,6 +373,7 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <Label className="text-base"><CompanyText text={"Fornecedores ("} />{selecionados.size}  <CompanyText text={"selecionados)"} /></Label>
+                <Button size="sm" variant="outline" disabled={!fornFiltrados.length} onClick={() => setSelecionados(prev => toggleAllSelection(prev, fornFiltrados.map(f => f.id)))}>{text("Select all suppliers / clear", "Selecionar todos os fornecedores / limpar")}</Button>
                 <div className="relative w-56">
                   <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -430,7 +422,7 @@ export function NovaCotacaoModal({ open, onOpenChange, onCreated }: Props) {
             <CompanyText text={"Cancelar"} />
           </Button>
           <Button onClick={handleSalvar} disabled={saving}>
-            {saving ? companyUiText("Criando...") : companyUiText("Criar cotação")}
+            {saving ? text("Saving…", "Salvando…") : text(cotacaoId ? "Save quotation" : "Create quotation", cotacaoId ? "Salvar cotação" : "Criar cotação")}
           </Button>
         </DialogFooter>
       </DialogContent>
