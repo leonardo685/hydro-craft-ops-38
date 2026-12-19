@@ -150,3 +150,7 @@
 ## Delivery by quote number (MEC HYDRO)
 - [x] Quote number field on the QR screen; photo, signature, emailed signing link and receipt saved on quotes without a service order and shown on the invoice.
 - [ ] (blocked: no signed-in test session on this Supabase) Confirm a real quote delivery, remote signature and invoice PDF with the owner.
+
+## All customer quotes — MEC HYDRO
+- [ ] Include every company/customer-owned quote, with or without a work order, in customer and staff dashboard views.
+- [ ] Keep linked order details, documents and Home navigation; test standalone and linked quotes plus customer isolation.
