@@ -155,3 +155,9 @@
 - [x] Include every company/customer-owned quote, with or without a work order, in customer and staff dashboard views; customer service deployed.
 - [x] Keep linked order details, documents and Home navigation; 28 app tests, 12 service tests and desktop/mobile browser checks passed with sample sessions.
 - [ ] Real customer session and approval/email check awaits the owner; no live quote changed for testing.
+
+## Purchasing quotation management — 19 Dec
+- [ ] Select all parts and suppliers, create/edit saved RFQs, and confirm deletion.
+- [ ] Generate supplier-specific emails asking for price and delivery time, with explicit send and retry reporting.
+- [ ] Test selection, editing, deletion and email privacy; check the running screen.
+- [ ] Real supplier mailbox delivery awaits a signed-in owner session; no live email sent for tests.
