@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CustomerOrderList } from '@/components/customers/CustomerOrderList';
-import { companyLanguage } from '@/lib/company-features';
+import { companyLanguage, supportsCustomerDocuments } from '@/lib/company-features';
 import { customerOrderFiles, type CustomerComment, type CustomerOrder } from '@/lib/customer-orders';
 import { type ReportCompany } from '@/lib/customer-report-pdf';
 import { portalCall, portalPasswordError } from '@/lib/customer-portal-link';
@@ -105,12 +105,12 @@ export default function CustomerPortal(){
 
   const patchOrders=(change:(o:CustomerOrder)=>CustomerOrder)=>setAccounts(prev=>prev.map(a=>`${a.company.id}:${a.customer.id}`===(params.get('account')||selected)?{...a,orders:a.orders.map(change)}:a));
   const comment=async(o:CustomerOrder,body:string)=>{
-    const result=await portalCall<{comment:CustomerComment}>({action:'comment',ordem_id:o.id,body});
+    const result=await portalCall<{comment:CustomerComment}>({action:'comment',ordem_id:o.work_order_id||o.id,body});
     if(result.error||!result.data?.comment)throw new Error(result.error||'');
-    const saved=result.data.comment;patchOrders(x=>x.id===o.id?{...x,comments:[...(x.comments||[]),saved]}:x);
+    const saved=result.data.comment;patchOrders(x=>(x.work_order_id||x.id)===(o.work_order_id||o.id)?{...x,comments:[...(x.comments||[]),saved]}:x);
   };
   const approve=async(o:CustomerOrder,purchaseOrder:string)=>{
-    const result=await portalCall<{quote_numero:string;numero_pedido:string|null}>({action:'approve',ordem_id:o.id,numero_pedido:purchaseOrder});
+    const result=await portalCall<{quote_numero:string;numero_pedido:string|null}>({action:'approve',...(o.quote_id&&supportsCustomerDocuments(account?.company.nome||'')?{quote_id:o.quote_id}:{ordem_id:o.work_order_id||o.id}),numero_pedido:purchaseOrder});
     if(result.error||!result.data)throw new Error(result.error||'');
     const saved=result.data;
     // Every order under the same quote is approved together.

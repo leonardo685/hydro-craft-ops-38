@@ -152,5 +152,6 @@
 - [ ] (blocked: no signed-in test session on this Supabase) Confirm a real quote delivery, remote signature and invoice PDF with the owner.
 
 ## All customer quotes — MEC HYDRO
-- [ ] Include every company/customer-owned quote, with or without a work order, in customer and staff dashboard views.
-- [ ] Keep linked order details, documents and Home navigation; test standalone and linked quotes plus customer isolation.
+- [x] Include every company/customer-owned quote, with or without a work order, in customer and staff dashboard views; customer service deployed.
+- [x] Keep linked order details, documents and Home navigation; 28 app tests, 12 service tests and desktop/mobile browser checks passed with sample sessions.
+- [ ] Real customer session and approval/email check awaits the owner; no live quote changed for testing.

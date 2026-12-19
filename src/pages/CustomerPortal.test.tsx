@@ -76,3 +76,15 @@ it('refuses details outside the verified report even when their ID is put in the
   fireEvent.click(screen.getByRole('link',{name:/^Home$/}));
   expect(await screen.findByText('No orders found.')).toBeInTheDocument();
 });
+
+it('shows standalone quotes without a nonexistent work-order link and approves by the exact saved quote',async()=>{
+  mocks.user={id:'u1'};
+  mocks.orders=[{id:'q71',quote_id:'q71',work_order_id:null,numero_ordem:'',quote_numero:'0071/26',quote_status:'pendente',status:'pendente',equipamento:'Sensor',documents:[]}];
+  show('/customer-portal');
+  fireEvent.click(await screen.findByRole('button',{name:'Quote 0071/26'}));
+  expect(screen.queryByRole('link',{name:'View service order details for Quote 0071/26'})).toBeNull();
+  expect(screen.queryByLabelText('Add a comment')).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:'Approve quote 0071/26'}));
+  fireEvent.click(screen.getByRole('button',{name:'Confirm approval'}));
+  await waitFor(()=>expect(mocks.calls).toContainEqual({action:'approve',quote_id:'q71',numero_pedido:''}));
+});

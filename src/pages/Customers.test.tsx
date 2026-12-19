@@ -17,7 +17,7 @@ const rows: Record<string, Record<string, unknown>[]> = {
     descricao_problema: null, solucao_proposta: null,
   }],
   recebimentos: [],
-  orcamentos: [{ id: 'q1', cliente_id: 'c1', ordem_servico_id: 'o1', numero: '0040/26', numero_pedido: null, status: 'aprovado', created_at: '2026-12-01' }],
+  orcamentos: [{ id: 'q1', empresa_id: companyId, cliente_id: 'c1', ordem_servico_id: 'o1', numero: '0040/26', numero_pedido: null, status: 'aprovado', created_at: '2026-12-01' }],
   customer_portal_comments: [],
   documentos_ordem: [{
     id: 'd1', empresa_id: companyId, ordem_servico_id: 'o1',
@@ -58,3 +58,15 @@ describe('staff customer documents', () => {
     expect(calls).toContainEqual({ table: 'documentos_ordem', field: 'empresa_id', value: companyId });
   });
 });
+
+ it('shows a standalone customer quote without pretending it has a work order',async()=>{
+  rows.orcamentos.push({id:'q71',empresa_id:companyId,cliente_id:'c1',ordem_servico_id:null,numero:'0071/26',status:'finalizado',created_at:'2026-12-18',assunto_proposta:'Sensor'});
+  try {
+   render(<MemoryRouter initialEntries={['/customers/c1']}><Routes><Route path="/customers/:id" element={<Customers/>}/></Routes></MemoryRouter>);
+   fireEvent.click(await screen.findByRole('button',{name:'Quote 0071/26'}));
+   expect(screen.getByText('Sensor')).toBeInTheDocument();
+   expect(screen.queryByRole('link',{name:'Open Order'})).toBeNull();
+   expect(screen.queryByLabelText('Add a comment')).toBeNull();
+   expect(calls).toContainEqual({table:'orcamentos',field:'empresa_id',value:companyId});
+  } finally {rows.orcamentos.pop();}
+ });

@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import { CustomerOrderList } from '@/components/customers/CustomerOrderList';
 import { CustomerDashboardTools, CustomerPortalLogins } from '@/components/customers/CustomerDashboardTools';
 import { OpenInvoicesReport } from '@/components/customers/OpenInvoicesReport';
-import { belongsToCustomer, type CustomerComment, type CustomerOrder } from '@/lib/customer-orders';
+import { belongsToCustomer, includeStaffCustomerQuotes, type CustomerComment, type CustomerOrder } from '@/lib/customer-orders';
 import { supportsCustomerDocuments } from '@/lib/company-features';
 import { portalCall } from '@/lib/customer-portal-link';
 import type { Database } from '@/integrations/supabase/types';
@@ -38,12 +38,13 @@ export default function Customers(){
         allRows(offset=>supabase.from('clientes').select('*').eq('empresa_id',companyId).order('id').range(offset,offset+499)),
         allRows(offset=>supabase.from('ordens_servico').select('id,empresa_id,cliente_id,cliente_nome,recebimento_id,orcamento_id,numero_ordem,equipamento,numero_serie,status,data_entrada,data_analise,data_finalizacao,data_documento_entrega,data_assinatura_entrega,tempo_estimado,delivery_method,laudo_tecnico,laudo_tecnico_en,descricao_problema,solucao_proposta').eq('empresa_id',companyId).order('id').range(offset,offset+499)),
         allRows(offset=>supabase.from('recebimentos').select('id,cliente_id').eq('empresa_id',companyId).order('id').range(offset,offset+499)),
-        allRows(offset=>supabase.from('orcamentos').select('id,cliente_id,ordem_servico_id,numero,numero_pedido,status,created_at').eq('empresa_id',companyId).order('created_at',{ascending:false}).order('id').range(offset,offset+499)),
+        allRows(offset=>supabase.from('orcamentos').select('id,empresa_id,cliente_id,ordem_servico_id,numero,numero_pedido,status,created_at,assunto_proposta,data_documento_entrega,data_assinatura_entrega').eq('empresa_id',companyId).order('created_at',{ascending:false}).order('id').range(offset,offset+499)),
         allRows(offset=>supabase.from('customer_portal_comments').select('id,ordem_servico_id,body,author_email,created_at,from_staff').eq('empresa_id',companyId).order('created_at').order('id').range(offset,offset+499)),
         showDocuments?allRows(offset=>supabase.from('documentos_ordem').select('id,empresa_id,ordem_servico_id,arquivo_url,nome_arquivo,tipo_arquivo,tamanho_bytes').eq('empresa_id',companyId).order('created_at').order('id').range(offset,offset+499)):Promise.resolve([])
       ]);
       setCustomers(cs.sort((a,b)=>a.nome.localeCompare(b.nome)));
-      setOrders(os.map(o=>{const r=rs.find(r=>r.id===o.recebimento_id);const q=qs.find(q=>q.id===o.orcamento_id)||qs.find(q=>q.ordem_servico_id===o.id);return {...o,receipt_customer_id:r?.cliente_id,quote_customer_id:q?.cliente_id,quote_status:q?.status,quote_numero:q?.numero,numero_pedido:q?.numero_pedido,comments:ms.filter(m=>m.ordem_servico_id===o.id),documents:showDocuments?ds.filter(d=>d.empresa_id===companyId&&d.ordem_servico_id===o.id).map(d=>({id:d.id,name:d.nome_arquivo,type:d.tipo_arquivo,size:d.tamanho_bytes,url:d.arquivo_url})):undefined};}).sort((a,b)=>(b.data_entrada||'').localeCompare(a.data_entrada||'')));
+      const loaded=os.map(o=>{const r=rs.find(r=>r.id===o.recebimento_id);const q=qs.find(q=>q.id===o.orcamento_id)||qs.find(q=>q.ordem_servico_id===o.id);return {...o,work_order_id:o.id,quote_id:q?.id,receipt_customer_id:r?.cliente_id,quote_customer_id:q?.cliente_id,quote_status:q?.status,quote_numero:q?.numero,numero_pedido:q?.numero_pedido,comments:ms.filter(m=>m.ordem_servico_id===o.id),documents:showDocuments?ds.filter(d=>d.empresa_id===companyId&&d.ordem_servico_id===o.id).map(d=>({id:d.id,name:d.nome_arquivo,type:d.tipo_arquivo,size:d.tamanho_bytes,url:d.arquivo_url})):undefined};});
+      setOrders(showDocuments?includeStaffCustomerQuotes(loaded,qs,cs):loaded.sort((a,b)=>(b.data_entrada||'').localeCompare(a.data_entrada||'')));
     } catch {setError(true);toast.error(english?'Unable to load customers':'Não foi possível carregar os clientes');}finally{setLoading(false);}
   };
   useEffect(()=>{void load();},[empresaAtual?.id]);
@@ -70,13 +71,13 @@ export default function Customers(){
   const loadAccess=async()=>{if(!customer||!empresaAtual?.id)return;setAccessLoading(true);try{const {data,error}=await supabase.from('customer_portal_access').select('*').eq('empresa_id',empresaAtual.id).eq('cliente_id',customer.id).order('email');if(error)throw error;setAccess(data||[]);}catch{toast.error('Unable to load customer access');}finally{setAccessLoading(false);}};
   const grant=async()=>{if(!customer||!empresaAtual?.id)return;const normalized=email.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)){toast.error('Invalid email');return;}setBusy(true);try{const {error}=await supabase.from('customer_portal_access').upsert({empresa_id:empresaAtual.id,cliente_id:customer.id,email:normalized,ativo:true},{onConflict:'empresa_id,cliente_id,email'});if(error)throw error;setEmail('');await loadAccess();toast.success('Customer access enabled');}catch{toast.error('Unable to enable customer access');}finally{setBusy(false);}};
   const revoke=async(a:Access)=>{if(!empresaAtual?.id)return;setBusy(true);try{const {error}=await supabase.from('customer_portal_access').update({ativo:false}).eq('id',a.id).eq('empresa_id',empresaAtual.id).eq('cliente_id',a.cliente_id);if(error)throw error;await loadAccess();}catch{toast.error('Unable to revoke access');}finally{setBusy(false);}};
-  const updateOrder=async(o:CustomerOrder,changes:{delivery_method?:string|null;cliente_id?:string})=>{if(!empresaAtual?.id)return;const {error}=await supabase.from('ordens_servico').update(changes).eq('id',o.id).eq('empresa_id',empresaAtual.id);if(error)throw error;setOrders(prev=>prev.map(row=>row.id===o.id?{...row,...changes}:row));};
+  const updateOrder=async(o:CustomerOrder,changes:{delivery_method?:string|null;cliente_id?:string})=>{if(!empresaAtual?.id)return;const {error}=await supabase.from('ordens_servico').update(changes).eq('id',o.work_order_id||o.id).eq('empresa_id',empresaAtual.id);if(error)throw error;setOrders(prev=>prev.map(row=>(row.work_order_id||row.id)===(o.work_order_id||o.id)?{...row,...changes}:row));};
   const reply=async(o:CustomerOrder,body:string)=>{
     if(!customer||!empresaAtual?.id)throw new Error('');
-    const result=await portalCall<{comment:CustomerComment}>({action:'reply',empresa_id:empresaAtual.id,cliente_id:customer.id,ordem_id:o.id,body});
+    const result=await portalCall<{comment:CustomerComment}>({action:'reply',empresa_id:empresaAtual.id,cliente_id:customer.id,ordem_id:o.work_order_id||o.id,body});
     if(result.error||!result.data?.comment)throw new Error(result.status===404?(english?"This job is not on the customer's dashboard yet, so it cannot receive comments.":'Este serviço ainda não aparece no dashboard do cliente e não pode receber comentários.'):result.error||'');
     const saved=result.data.comment;
-    setOrders(prev=>prev.map(row=>row.id===o.id?{...row,comments:[...(row.comments||[]),saved]}:row));
+    setOrders(prev=>prev.map(row=>(row.work_order_id||row.id)===(o.work_order_id||o.id)?{...row,comments:[...(row.comments||[]),saved]}:row));
     return saved;
   };
   return <AppLayout><div className="max-w-6xl mx-auto space-y-7">

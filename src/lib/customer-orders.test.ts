@@ -22,3 +22,14 @@ describe('customer ownership',()=>{
   it('includes receipt-linked orders',()=>expect(belongsToCustomer({...order,receipt_customer_id:'c'},customer,[customer])).toBe(true));
   it('rejects ambiguous legacy customer names',()=>expect(belongsToCustomer({...order,cliente_nome:customer.nome},customer,[customer,{...customer,id:'duplicate'}])).toBe(false));
 });
+
+import {includeStaffCustomerQuotes,customerCanApprove} from './customer-orders';
+it('includes standalone and additional linked quotes once, without crossing customer or company ownership',()=>{
+  const own={...order,data_entrada:'2026-12-01',cliente_id:'c',quote_id:'q1',quote_numero:'0040/26',work_order_id:'o',documents:[{id:'d',name:'Drawing.pdf',url:'https://example.com/d',type:'pdf',size:1}]};
+  const quote={id:'q1',empresa_id:'us',cliente_id:'c',ordem_servico_id:'o',numero:'0040/26',numero_pedido:null,status:'pendente',created_at:'2026-12-01'};
+  const result=includeStaffCustomerQuotes([own],[quote,{...quote,id:'standalone',numero:'0071/26',ordem_servico_id:null},{...quote,id:'second',numero:'0072/26'},{...quote,id:'foreign',empresa_id:'other'},{...quote,id:'other-customer',cliente_id:'other',ordem_servico_id:'o'}],[{id:'c',empresa_id:'us',nome:'Optimus Steel'}]);
+  expect(result.map(o=>o.id)).toEqual(['o','standalone','second']);
+  expect(result.find(o=>o.id==='standalone')).toMatchObject({work_order_id:null,quote_id:'standalone',quote_numero:'0071/26',documents:[]});
+  expect(customerCanApprove(result.find(o=>o.id==='standalone')!)).toBe(true);
+  expect(result.find(o=>o.id==='second')).toMatchObject({work_order_id:'o',documents:own.documents});
+});

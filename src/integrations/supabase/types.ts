@@ -3828,6 +3828,10 @@ export type Database = {
         Args: { p_email: string; p_numero_pedido: string; p_ordem_id: string }
         Returns: Json
       }
+      customer_portal_approve_saved_quote: {
+        Args: { p_email: string; p_numero_pedido: string; p_quote_id: string }
+        Returns: Json
+      }
       customer_portal_auth_user: { Args: { p_email: string }; Returns: string }
       customer_portal_order_scope: {
         Args: { p_email: string; p_ordem_id: string }

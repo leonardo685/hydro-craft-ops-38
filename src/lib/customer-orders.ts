@@ -12,6 +12,7 @@ export function customerOrderFiles(order:CustomerOrder):CustomerFile[] {
 export interface CustomerComment { id: string; body: string; author_email: string; created_at: string; from_staff?: boolean }
 export interface CustomerOrder {
   id: string; numero_ordem: string; equipamento: string; status: string;
+  quote_id?: string | null; work_order_id?: string | null;
   cliente_id?: string | null; cliente_nome?: string; receipt_customer_id?: string | null;
   quote_customer_id?: string | null; quote_status?: string | null; quote_numero?: string | null;
   numero_pedido?: string | null; numero_serie?: string | null; data_entrada?: string | null;
@@ -26,7 +27,7 @@ export interface CustomerOrder {
 }
 /** Customers know their work by the quote number; the order number is internal and shown to staff only. */
 export function customerOrderTitle(o: CustomerOrder, english = true, internal = false): string {
-  if (internal) return !o.numero_ordem || o.numero_ordem.startsWith('OS-') ? '—' : o.numero_ordem;
+  if (internal && o.work_order_id !== null) return !o.numero_ordem || o.numero_ordem.startsWith('OS-') ? '—' : o.numero_ordem;
   return o.quote_numero ? `${english ? 'Quote' : 'Orçamento'} ${o.quote_numero}` : english ? 'Quote not issued yet' : 'Orçamento ainda não emitido';
 }
 /** A customer may approve only a quote that exists and is still waiting for their answer. */
@@ -64,4 +65,21 @@ export function customerDate(value?: string | null, english = true): string {
   if (!value) return '—';
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(english ? 'en-US' : 'pt-BR');
+}
+
+/** Append every missing quote; resolve links only against customer/company-owned orders. */
+export function includeStaffCustomerQuotes(orders:CustomerOrder[],quotes:{id:string;empresa_id:string;cliente_id:string|null;ordem_servico_id:string|null;numero:string;numero_pedido:string|null;status:string;created_at:string|null;assunto_proposta?:string|null;data_documento_entrega?:string|null;data_assinatura_entrega?:string|null}[],customers:CustomerIdentity[]):CustomerOrder[] {
+  const result=[...orders];
+  for(const q of quotes) {
+    if(!q.cliente_id)continue;
+    const customer=customers.find(c=>c.id===q.cliente_id&&c.empresa_id===q.empresa_id);
+    if(!customer||result.some(o=>o.quote_id===q.id&&belongsToCustomer(o,customer,customers)))continue;
+    const linked=orders.find(o=>o.id===q.ordem_servico_id&&belongsToCustomer(o,customer,customers));
+    result.push({...linked,id:q.id,empresa_id:q.empresa_id,cliente_id:q.cliente_id,work_order_id:linked?.id||null,quote_id:q.id,
+      numero_ordem:linked?.numero_ordem||'',equipamento:q.assunto_proposta||linked?.equipamento||'Quote',status:linked?.status||q.status,
+      quote_customer_id:q.cliente_id,quote_numero:q.numero,quote_status:q.status,numero_pedido:q.numero_pedido,data_entrada:linked?.data_entrada||q.created_at,
+      ...(!linked?{documents:[],media:[],data_documento_entrega:q.data_documento_entrega,data_assinatura_entrega:q.data_assinatura_entrega}:{}),
+    });
+  }
+  return result.sort((a,b)=>(b.data_entrada||'').localeCompare(a.data_entrada||''));
 }

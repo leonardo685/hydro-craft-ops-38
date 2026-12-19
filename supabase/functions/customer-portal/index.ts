@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { enrichPortalMedia, type PortalAccount } from './media.ts';
+import { includeCustomerQuotes } from './quotes.ts';
 import { verifiedPortalEmail, portalReportArgs } from './access.ts';
 import { signLinkToken, verifyLinkToken, safeOrigin, isEnglishCompany, esc, loginAlertRecipient, createMailToken, hashMailToken } from './links.ts';
 import { sendSmtp } from '../_shared/smtp.ts';
@@ -22,7 +23,7 @@ const Body=z.discriminatedUnion('action',[
   z.object({action:z.literal('reset'),code,password}),
   z.object({action:z.literal('claim'),token}),
   z.object({action:z.literal('comment'),ordem_id:uuid,body:z.string().trim().min(1).max(2000)}),
-  z.object({action:z.literal('approve'),ordem_id:uuid,numero_pedido:z.string().trim().max(60).optional()}),
+  z.object({action:z.literal('approve'),ordem_id:uuid.optional(),quote_id:uuid.optional(),numero_pedido:z.string().trim().max(60).optional()}),
 ]);
 type Admin=SupabaseClient;
 const env=(name:string)=>Deno.env.get(name)||'';
@@ -138,6 +139,7 @@ async function report(admin:Admin,req:Request,url:string,login:boolean){
   try { await enrichPortalMedia(admin,accounts,url); }
   catch { for(const account of accounts)account.media_unavailable=true; console.error('Customer portal media unavailable'); }
   try { await attachComments(admin,accounts); } catch { console.error('Customer portal comments unavailable'); }
+  await includeCustomerQuotes(admin,accounts,url);
   hideInternalNumbers(accounts);
   if(login&&accounts.length) await background(notifyLogins(admin,accounts,userEmail).catch(()=>{}));
   return json({accounts});
@@ -164,6 +166,7 @@ Deno.serve(async req=>{
         const accounts=(data||[]) as PortalAccount[];
         try { await enrichPortalMedia(admin,accounts,url); } catch { for(const a of accounts)a.media_unavailable=true; }
         try { await attachComments(admin,accounts); } catch { console.error('Customer portal comments unavailable'); }
+        await includeCustomerQuotes(admin,accounts,url);
         hideInternalNumbers(accounts);
         return json({accounts});
       }
@@ -222,12 +225,14 @@ Deno.serve(async req=>{
     }
 
     if(body.action==='comment'||body.action==='approve'){
+      if(body.action==='approve'&&!body.quote_id&&!body.ordem_id)return json({error:'Choose a quote.'},400);
       // Only the verified signed-in email decides which order may be touched; the database checks ownership again.
       const client=createClient(url,env('SUPABASE_ANON_KEY'),{auth:{persistSession:false}});
       const userEmail=await verifiedPortalEmail(client.auth,req.headers.get('Authorization'));
       if(!userEmail) return json({error:'Please sign in.'},401);
       const {data,error}=body.action==='comment'
         ?await admin.rpc('customer_portal_add_comment',{p_email:userEmail,p_ordem_id:body.ordem_id,p_body:body.body})
+        :body.quote_id?await admin.rpc('customer_portal_approve_saved_quote',{p_email:userEmail,p_quote_id:body.quote_id,p_numero_pedido:body.numero_pedido||''})
         :await admin.rpc('customer_portal_approve_quote',{p_email:userEmail,p_ordem_id:body.ordem_id,p_numero_pedido:body.numero_pedido||''});
       if(error||!data){
         if(error?.code==='42501') return json({error:'This order is not available for your account.'},403);
