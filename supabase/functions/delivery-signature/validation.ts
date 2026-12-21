@@ -26,3 +26,9 @@ export function createSigningToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
 }
+
+/** A storage link may never outlive the signing capability that granted it. */
+export function signatureUrlLifetime(linkExpiresAt: string, now = Date.now()): number {
+  const seconds = Math.min(600, Math.floor((Date.parse(linkExpiresAt) - now) / 1000));
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : 0;
+}

@@ -161,3 +161,9 @@
 - [x] Generate supplier-specific emails asking for price and delivery time, with explicit send and failed-recipient retry reporting; deployed.
 - [x] 13 app tests, 5 service tests, service typecheck and running Purchasing screen checks passed with sample data; invalid authentication refused.
 - [ ] Real supplier mailbox delivery awaits a signed-in owner session; no live email sent for tests.
+
+## Selected security findings — 19 Dec
+- [x] Verify the 63 selected findings and group their affected functions, database rules and browser logs.
+- [x] Protect backend actions, invitation roles, payment records, reconciliation, document downloads and application links.
+- [x] Test and deploy the safe changes; 52 selected findings marked fixed. 13 app tests, 14 backend tests, thirteen function typechecks, ten database checks, stranger role-probe check, invitation browser check and four live denied requests passed.
+- [ ] (awaits owner approval) Resolve sharing-policy findings: public QR follow-ups, saved-only email recipients/messages, instant file-link revocation, public company contact information, public visit history and trust of undo history. Eleven selected findings stay active; do not restrict these user-facing features without approval.

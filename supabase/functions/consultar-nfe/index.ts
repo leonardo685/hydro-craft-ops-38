@@ -1,5 +1,3 @@
-import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { companiesOf, serviceClient, signedIn } from '../_shared/auth.ts';
 
 const corsHeaders = {
@@ -105,7 +103,7 @@ function parseNFeXml(xml: string, chaveAcesso: string): DadosNFe {
   };
 }
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -120,7 +118,10 @@ serve(async (req) => {
     const empresasDoUsuario = await companiesOf(supabase, session.user.id);
     if (!empresasDoUsuario.length) return unauthorized(403);
 
-    const { chaveAcesso } = await req.json().catch(() => ({}));
+    const { chaveAcesso, empresaId } = await req.json().catch(() => ({}));
+    const active = await session.client.rpc('get_user_empresa_id');
+    const empresa = empresaId || active.data;
+    if (typeof empresa !== 'string' || !empresasDoUsuario.includes(empresa)) return unauthorized(403);
     
     if (typeof chaveAcesso !== 'string' || !/^\d{44}$/.test(chaveAcesso)) {
       return new Response(
@@ -140,9 +141,10 @@ serve(async (req) => {
         itens_nfe (*)
       `)
       .eq('chave_acesso', chaveAcesso)
+      .eq('empresa_id', empresa)
       .limit(20);
-    // A stored invoice is returned only when it belongs to one of the caller's companies (or to none).
-    const notaExistente = (notasExistentes || []).find((n: { empresa_id: string | null }) => !n.empresa_id || empresasDoUsuario.includes(n.empresa_id)) || null;
+    // Only the active company's own cache is ever returned.
+    const notaExistente = (notasExistentes || []).find((n: { empresa_id: string | null }) => n.empresa_id === empresa) || null;
 
     if (notaExistente) {
       console.log('NFe encontrada no cache local');
@@ -230,7 +232,8 @@ serve(async (req) => {
       console.log('Dados parseados:', JSON.stringify({ itens: dadosNFe.itens?.length }));
 
     } catch (apiError) {
-      console.error('Erro na API Meu Danfe:', apiError.message);
+      const apiMessage = apiError instanceof Error ? apiError.message : 'Falha no serviço de notas';
+      console.error('Erro na API Meu Danfe:', apiMessage);
       
       // Fallback: extrair dados básicos da chave de acesso
       const aamm = chaveAcesso.substring(2, 6);
@@ -262,7 +265,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({
           success: false,
-          error: `Erro ao consultar NFe: ${apiError.message}`,
+          error: `Erro ao consultar NFe: ${apiMessage}`,
           dados: dadosNFe,
           source: 'fallback'
         }),
@@ -276,6 +279,7 @@ serve(async (req) => {
     const { data: notaCriada, error: insertError } = await supabase
       .from('notas_fiscais')
       .insert({
+        empresa_id: empresa,
         chave_acesso: dadosNFe.chave_acesso,
         cnpj_emitente: dadosNFe.cnpj_emitente,
         nome_emitente: dadosNFe.nome_emitente,
@@ -298,6 +302,7 @@ serve(async (req) => {
     if (notaCriada && dadosNFe.itens && dadosNFe.itens.length > 0) {
       // Salvar itens
       const itensParaInserir = dadosNFe.itens.map(item => ({
+        empresa_id: empresa,
         nota_fiscal_id: notaCriada.id,
         codigo: item.codigo,
         descricao: item.descricao,

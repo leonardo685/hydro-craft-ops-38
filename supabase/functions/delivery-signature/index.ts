@@ -2,7 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { sendSmtp } from '../_shared/smtp.ts';
 import { safeOrigin } from '../_shared/origin.ts';
-import { createSigningToken, hashSigningToken, normalizePhone, phonesMatch, validFullName } from './validation.ts';
+import { createSigningToken, hashSigningToken, normalizePhone, phonesMatch, validFullName, signatureUrlLifetime } from './validation.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -135,7 +135,7 @@ function receiptData(context: Awaited<ReturnType<typeof loadSigningContext>>, si
 /** The image link never outlives the signing link that granted it. */
 async function signedSignatureUrl(admin: ReturnType<typeof serviceClient>, path: string | null, linkExpiresAt: string) {
   if (!path) return null;
-  const seconds = Math.min(600, Math.floor((new Date(linkExpiresAt).getTime() - Date.now()) / 1000));
+  const seconds = signatureUrlLifetime(linkExpiresAt);
   if (seconds < 1) return null;
   const { data, error } = await admin.storage.from('delivery-signatures').createSignedUrl(path, seconds);
   if (error) throw error;

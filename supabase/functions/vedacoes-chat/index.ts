@@ -4,6 +4,7 @@ import { z } from 'npm:zod@3';
 import { streamResponse, GatewayError } from 'npm:@lovable.dev/ai-gateway@0.2.1';
 import type {} from '../_shared/ai-gateway/models.d.ts';
 import catalog from './catalog.json' with { type: 'json' };
+import { untrustedHistory } from './history.ts';
 
 type Row = [string, number, number | null, number | null, number | null, string, number | null];
 type Style = { s: string; p: number; d: string; img?: string };
@@ -80,7 +81,7 @@ Deno.serve(async (req) => {
     if (!member) return json({ error: 'Forbidden' }, 403);
 
     // deno-lint-ignore no-explicit-any
-    const input: any[] = messages.map((m) => ({ role: m.role, content: m.content }));
+    const input: any[] = untrustedHistory(messages);
     const cards: unknown[] = [];
     let text = '';
     for (let step = 0; step < 8; step++) {

@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
     const openAIKey = Deno.env.get('OPENAI_API_KEY');
     if (!openAIKey) return json({ error: 'Transcrição não configurada' }, 500);
     const formData = new FormData();
-    formData.append('file', new Blob([decode(parsed.data.audio)], { type: 'audio/webm' }), 'audio.webm');
+    formData.append('file', new Blob([new Uint8Array(decode(parsed.data.audio)).buffer], { type: 'audio/webm' }), 'audio.webm');
     formData.append('model', 'whisper-1');
     formData.append('language', 'pt');
     const response = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${openAIKey}` }, body: formData });

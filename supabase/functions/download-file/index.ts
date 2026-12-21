@@ -9,12 +9,13 @@ const Body = z.object({ fileUrl: z.string().url().max(2000), fileName: z.string(
 
 /**
  * Downloads a stored file for a signed-in team member. Only this project's own storage is read, and only
- * buckets that are already public: private files and any other web address are refused.
+ * files the caller is allowed to read: private storage uses their own session and its access rules.
  */
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
-    if (!(await signedIn(req))) return json({ error: 'Unauthorized' }, 401);
+    const session = await signedIn(req);
+    if (!session) return json({ error: 'Unauthorized' }, 401);
     const parsed = Body.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ error: 'Invalid request', details: parsed.error.flatten().fieldErrors }, 400);
 
@@ -28,9 +29,11 @@ Deno.serve(async (req) => {
 
     const admin = serviceClient();
     const { data: info } = await admin.storage.getBucket(bucket);
-    if (!info?.public) return json({ error: 'File not available' }, 403);
+    if (!info) return json({ error: 'File not available' }, 403);
 
-    const { data, error } = await admin.storage.from(bucket).download(path);
+    // Public buckets need no private access. For private buckets, Storage enforces the caller's own policies.
+    const reader = info.public ? admin : session.client;
+    const { data, error } = await reader.storage.from(bucket).download(path);
     if (error || !data) return json({ error: 'File not found' }, 404);
     const bytes = await data.arrayBuffer();
     const name = (parsed.data.fileName || 'download').replace(/[^\w.\- ]/g, '_');

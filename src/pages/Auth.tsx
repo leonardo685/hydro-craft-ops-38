@@ -108,10 +108,10 @@ export default function Auth() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (user) {
+    if (user && activeTab !== "convite") {
       navigate(redirectTo);
     }
-  }, [user, navigate, redirectTo]);
+  }, [user, activeTab, navigate, redirectTo]);
 
   const verificarConvite = async (token: string) => {
     if (!token.trim()) {
@@ -123,19 +123,9 @@ export default function Auth() {
     setConvite(null);
 
     try {
-      const { data, error } = await supabase
-        .from('convites_empresa')
-        .select(`
-          id,
-          empresa_id,
-          role,
-          email,
-          empresa:empresas(nome)
-        `)
-        .eq('token', token.trim())
-        .eq('used', false)
-        .gt('expires_at', new Date().toISOString())
-        .single();
+      const { data: rows, error } = await supabase.rpc('get_convite_by_token', { p_token: token.trim() });
+      const row = rows?.[0];
+      const data = row ? { ...row, empresa: { nome: row.empresa_nome } } : null;
 
       if (error || !data) {
         toast.error(companyUiText("Convite inválido, expirado ou já utilizado."));
