@@ -50,4 +50,4 @@
 - App-origin allowlisting for links and redirects lives in `supabase/functions/_shared/origin.ts`; never redirect to a caller-supplied origin.
 - Check edge functions from a `/tmp` copy; `deno check --node-modules-dir=auto` here rewrites `node_modules`.
 - Duplicate incomes: AI findings never write the ledger; remove only via `corrigir_entrada_duplicada`.
-- Security rules for public links, customer/supplier emails, dashboard files and undo history: `supabase/functions/AGENTS.md`.
+- Link, email and file security rules: `supabase/functions/AGENTS.md`.
