@@ -18,3 +18,13 @@ Deno.test('supplier request asks price and delivery time with quantities and uni
   const html=partsEmail([{descricao:'Rod seal',quantidade:3,unidade:'sets'}],'Need by Friday',true);
   assertStringIncludes(html,'unit pricing');assertStringIncludes(html,'delivery time');assertStringIncludes(html,'3 sets');assertStringIncludes(html,'Need by Friday');
 });
+import { schema } from './schema.ts';
+Deno.test('a saved quotation is sent with supplier ids only, while order and quote requests still need recipients',()=>{
+  const id='11111111-1111-4111-8111-111111111111';
+  const sent=schema.safeParse({empresaId:id,cotacaoId:id,supplierIds:[id]});
+  assertEquals(sent.success,true);assertEquals(sent.success&&sent.data.recipients,[]);
+  assertEquals(schema.safeParse({empresaId:id,cotacaoId:id}).success,false);
+  assertEquals(schema.safeParse({empresaId:id,ordemId:id,partIndexes:[0]}).success,false);
+  assertEquals(schema.safeParse({empresaId:id,orcamentoId:id,itemIds:[id],recipients:[]}).success,false);
+  assertEquals(schema.safeParse({empresaId:id,ordemId:id,partIndexes:[0],recipients:[{fornecedorId:id,email:'Sales@Vendor.com'}]}).success,true);
+});

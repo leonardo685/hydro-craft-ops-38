@@ -26,7 +26,8 @@ Deno.serve(async (req) => {
     let userId = session?.user.id ?? null;
     let userEmail = session?.user.email ?? null;
     if (!userId) {
-      if (!parsed.data.user_id || !convite.email) return json({ error: 'Unauthorized' }, 401);
+      // Open invitations (no email) rely on the secret code alone; the account must still be brand new and unlinked.
+      if (!parsed.data.user_id) return json({ error: 'Unauthorized' }, 401);
       const { data: found } = await admin.auth.admin.getUserById(parsed.data.user_id);
       const candidate = found?.user;
       const fresh = candidate && Date.now() - Date.parse(candidate.created_at) < NEW_ACCOUNT_WINDOW_MS;

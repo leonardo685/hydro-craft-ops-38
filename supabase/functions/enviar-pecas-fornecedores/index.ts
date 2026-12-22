@@ -4,7 +4,7 @@ import { z } from 'npm:zod@3';
 import { safeOrigin } from '../_shared/origin.ts';
 import { sendSmtp } from '../_shared/smtp.ts';
 import { partsEmail, savedEmails, esc, orderParts, supportsOrderRequest } from './content.ts';
-const schema=z.object({empresaId:z.string().uuid(),cotacaoId:z.string().uuid().optional(),supplierIds:z.array(z.string().uuid()).min(1).max(30).transform(v=>[...new Set(v)]).optional(),orcamentoId:z.string().uuid().optional(),itemIds:z.array(z.string().uuid()).min(1).max(200).transform(v=>[...new Set(v)]).optional(),ordemId:z.string().uuid().optional(),partIndexes:z.array(z.number().int().min(0).max(999)).min(1).max(200).transform(v=>[...new Set(v)]).optional(),recipients:z.array(z.object({fornecedorId:z.string().uuid(),email:z.string().email().max(254).transform(v=>v.toLowerCase())})).min(1).max(30).default([]),mensagem:z.string().max(3000).default('')}).refine(b=>b.cotacaoId?!!b.supplierIds&&!b.ordemId&&!b.orcamentoId:b.ordemId?b.recipients.length>0&&!!b.partIndexes&&!b.orcamentoId&&!b.itemIds:b.recipients.length>0&&!!b.orcamentoId&&!!b.itemIds,{message:'Send either a quote with its items or an order with its parts'});
+import { schema } from './schema.ts';
 Deno.serve(async req=>{
   const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
   if(req.method==='OPTIONS')return new Response('ok',{headers:corsHeaders});

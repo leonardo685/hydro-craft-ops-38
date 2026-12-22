@@ -134,6 +134,30 @@ Deno.test({
         { empresa_id: OWN, user_id: USER, menu_item: 'recebimentos', can_access: true },
         { empresa_id: OWN, user_id: USER, menu_item: 'precos', can_access: false },
       ]);
+
+      // Open invitation (no email) from the sign-up screen, before any session exists: only a brand-new, unlinked account is accepted.
+      const openInvite = (created: string, linked: boolean) => {
+        const written: string[] = [];
+        route = async (r) => {
+          const url = new URL(r.url);
+          if (url.pathname.includes('/auth/v1/admin/users/')) return Response.json({ id: OTHER, email: 'new@example.com', created_at: created });
+          const table = url.pathname.split('/').pop()!;
+          if (table === 'convites_empresa' && r.method === 'GET') return Response.json({ id: TARGET, empresa_id: OWN, email: null, role: 'operador', expires_at: '2099-01-01T00:00:00Z', used: false });
+          if (table === 'user_empresas' && r.method === 'GET') return Response.json(linked ? [{ empresa_id: OTHER }] : []);
+          written.push(table);
+          return Response.json(table === 'convites_empresa' ? [{ id: TARGET }] : []);
+        };
+        return written;
+      };
+      let written = openInvite(new Date().toISOString(), false);
+      assertEquals((await handler(request({ token: 'a'.repeat(64), user_id: OTHER }))).status, 200);
+      assert(written.includes('user_empresas') && written.includes('user_roles'));
+      written = openInvite('2020-01-01T00:00:00Z', false);
+      assertEquals((await handler(request({ token: 'a'.repeat(64), user_id: OTHER }))).status, 401);
+      written = openInvite(new Date().toISOString(), true);
+      assertEquals((await handler(request({ token: 'a'.repeat(64), user_id: OTHER }))).status, 401);
+      assertEquals(written.length, 0);
+      assertEquals((await handler(request({ token: 'a'.repeat(64) }))).status, 401);
     } finally {
       serve.restore(); fetchMock.restore();
       names.forEach((n, i) => before[i] === undefined ? Deno.env.delete(n) : Deno.env.set(n, before[i]!));
