@@ -131,46 +131,16 @@ export default function Convite() {
         return;
       }
 
-      // 2. Vincular usuário à empresa
-      const { error: vinculoError } = await supabase
-        .from('user_empresas')
-        .insert({
-          user_id: authData.user.id,
-          empresa_id: convite.empresa_id,
-          is_owner: false
-        });
+      // 2. Vincular à empresa pelo serviço de convites: empresa, função e permissões vêm sempre do convite salvo.
+      const { data: aceitarData, error: aceitarError } = await supabase.functions.invoke('aceitar-convite', {
+        body: { token: token || '', user_id: authData.user.id }
+      });
 
-      if (vinculoError) {
-        console.error('Erro ao vincular usuário à empresa:', vinculoError);
-        // Não impede o sucesso, o trigger handle_new_user pode ter criado
-      }
-
-      // 3. Atribuir role ao usuário
-      const roleToInsert: { user_id: string; role: 'admin' | 'gestor' | 'operador' } = {
-        user_id: authData.user.id,
-        role: convite.role as 'admin' | 'gestor' | 'operador'
-      };
-      
-      const { error: roleError } = await supabase
-        .from('user_roles')
-        .insert(roleToInsert);
-
-      if (roleError) {
-        console.error('Erro ao atribuir role:', roleError);
-      }
-
-      // 4. Marcar convite como usado
-      const { error: updateError } = await supabase
-        .from('convites_empresa')
-        .update({
-          used: true,
-          used_at: new Date().toISOString(),
-          used_by: authData.user.id
-        })
-        .eq('id', convite.id);
-
-      if (updateError) {
-        console.error('Erro ao marcar convite como usado:', updateError);
+      if (aceitarError || aceitarData?.error) {
+        toast.error(typeof aceitarData?.error === 'string'
+          ? aceitarData.error
+          : companyUiText("Erro ao vincular conta. Entre em contato com o administrador."));
+        return;
       }
 
       setSuccess(true);
