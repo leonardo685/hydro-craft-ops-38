@@ -50,8 +50,4 @@
 - App-origin allowlisting for links and redirects lives in `supabase/functions/_shared/origin.ts`; never redirect to a caller-supplied origin.
 - Check edge functions from a `/tmp` copy; `deno check --node-modules-dir=auto` here rewrites `node_modules`.
 - Duplicate incomes: AI findings never write the ledger; remove only via `corrigir_entrada_duplicada`.
-
-- Public Follow Up data needs the `k` key from `_shared/follow-key.ts` (HMAC of company + order number); build order links with `publicOrderQuery`/`followUpKey` in `src/lib/follow-up.ts` so the key survives every public redirect, since order numbers are guessable.
-- Customer emails (Follow Up, delivery signature) accept only recipients from `_shared/contacts.ts` (saved customer contacts) and fixed text; supplier emails carry no request text, so no endpoint can mail arbitrary people or content in the company's name.
-- Customer dashboard files are served as tickets (`customer-portal/files.ts`) that the function re-checks on each GET before redirecting to a one-minute storage link; never return long-lived signed URLs from the portal.
-- `acoes_reversiveis` rows are validated and author-stamped by the `validar_acao_reversivel` trigger and immutable except the undo mark; app-file buckets are listable only by company staff.
+- Security rules for public links, customer/supplier emails, dashboard files and undo history: `supabase/functions/AGENTS.md`.
