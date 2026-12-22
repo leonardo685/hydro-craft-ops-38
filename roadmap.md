@@ -170,7 +170,9 @@
 - [x] Verify the 63 selected findings and group their affected functions, database rules and browser logs.
 - [x] Protect backend actions, invitation roles, payment records, reconciliation, document downloads and application links.
 - [x] Test and deploy the safe changes; 52 selected findings marked fixed. 13 app tests, 14 backend tests, thirteen function typechecks, ten database checks, stranger role-probe check, invitation browser check and four live denied requests passed.
-- [ ] (awaits owner approval) Resolve sharing-policy findings: public QR follow-ups, saved-only email recipients/messages, instant file-link revocation, public company contact information, public visit history and trust of undo history. Eleven selected findings stay active; do not restrict these user-facing features without approval.
+- [x] Sharing-policy findings resolved on 22 Dec after the owner selected them: keyed Follow Up links, saved-contact-only customer emails with fixed text, no free text in supplier emails, dashboard files re-checked on every open, gated company info, append-only visit log, validated undo history, staff-only file listing. 49 backend tests, 239 app tests, live denied requests, a rolled-back database rule test and a browser check of the public page passed.
+- [ ] Leaked-password protection must be switched on by the owner in the Supabase dashboard (Authentication settings); it cannot be changed from here.
+- [ ] Labels and QR codes printed before 22 Dec show no Service Updates until reprinted; real customer email delivery with the new links awaits a signed-in owner session.
 
 ## Employee access without prices and per-user permissions — 22 Dec
 - [x] Per-user permissions saved per company, changed only by the company owner (support@mechydro.com for MEC HYDRO); roles and membership limited to the same company.
