@@ -25,7 +25,7 @@ const tidy = (s: string) => s.replace(/\s+/g, ' ').trim();
 
 function quantity(text: string): number {
   const m = text.match(/(?:qtd|qtde|quantidade|qty|quantity)\.?\s*:?\s*(\d{1,4})/i)
-    || text.match(/(?<![\d.,×x])\b(\d{1,4})\s*(?:un|und|unid|unidades?|units?|pcs|pçs?)\b/i)
+    || text.match(/(?<![\d.,×x])\b(\d{1,4})\s*(?:peças?|pecas?|pieces?|un|und|unid|unidades?|units?|pcs|pçs?)\b/i)
     || text.match(/^(\d{1,4})\s*x\s+(?=\p{L})/iu);
   const n = m ? parseInt(m[1], 10) : 1;
   return n > 0 ? n : 1;
@@ -89,6 +89,18 @@ export function parseOrderText(raw: string): OrderText {
     }
     const bullet = line.match(/^[•·*\-–]\s*(\S.*)$/);
     const content = tidy(bullet ? bullet[1] : line);
+    // Technical dimensions after a part list belong to the order, not the last seal.
+    DIM.lastIndex = 0;
+    if (DIM.test(content)) {
+      const rest = tidy(takeDims(content));
+      if (/\p{L}{2}/u.test(rest)) {
+        if (mode === 'obs') obs.push(rest);
+        else out.ignoradas.push(rest);
+      }
+      if (mode === 'machining') closeMachining();
+      mode = mode === 'obs' ? 'obs' : null;
+      continue;
+    }
     if (mode === 'machining' && machining) { machining.details.push(content.replace(/[.;]$/, '')); continue; }
     if (mode === 'part' && out.pecas.length) { out.pecas[out.pecas.length - 1].peca += ` ${content}`; continue; }
     const rest = tidy(takeDims(content));

@@ -21,12 +21,14 @@ async function toEnglish(result: OrderText): Promise<OrderText> {
     if (error || typeof data?.text !== "string" || !data.text.trim()) throw new Error("Translation failed");
     return data.text as string;
   };
-  const [pecas, usinagem, observacoes] = await Promise.all([
+  const [pecas, usinagem, observacoes, ignoradas] = await Promise.all([
     Promise.all(result.pecas.map(async p => ({ ...p, peca: await one(p.peca, "part description") }))),
     Promise.all(result.usinagem.map(async u => ({ ...u, nome: await one(u.nome, "machining service description") }))),
     one(result.observacoes, "observations notes"),
+    Promise.all(result.ignoradas.map(text => one(text, "observations notes"))),
   ]);
-  return { ...result, pecas, usinagem, observacoes };
+  if (localStorage.getItem("empresa_atual_id") !== empresaId) throw new Error("Company changed");
+  return { ...result, pecas, usinagem, observacoes, ignoradas };
 }
 
 export function PasteOrderTextDialog({ onApply }: { onApply: (result: OrderText) => void }) {
@@ -79,7 +81,7 @@ export function PasteOrderTextDialog({ onApply }: { onApply: (result: OrderText)
 
           <div className="space-y-2">
             <Label htmlFor="order-paste-text">{en ? "Text" : "Texto"}</Label>
-            <Textarea id="order-paste-text" translate="no" rows={9} maxLength={MAX} value={text}
+            <Textarea id="order-paste-text" translate="no" rows={9} maxLength={MAX} value={text} disabled={busy}
               onChange={(e) => { setText(e.target.value); setError(""); }}
               placeholder={en ? "Paste the text here…" : "Cole o texto aqui…"} />
           </div>
@@ -118,11 +120,11 @@ export function PasteOrderTextDialog({ onApply }: { onApply: (result: OrderText)
               )}
               {parsed.ignoradas.length > 0 && (
                 <div className="text-muted-foreground">
-                  <p className="font-semibold">{en ? "Not used" : "Não usado"}</p>
+                  <p className="font-semibold">{en ? "Also kept in observations" : "Também guardado nas observações"}</p>
                   <ul className="mt-1 space-y-1">{parsed.ignoradas.map((l, i) => <li key={i} className="break-words">{l}</li>)}</ul>
                 </div>
               )}
-              {en && <p className="text-xs text-muted-foreground">Descriptions are translated to English when the order is filled; codes and measures stay as written.</p>}
+              <p className="text-xs text-muted-foreground">{en ? "Found dimensions replace the corresponding fields. Parts and machining are added; existing items are kept. Check quantities before saving. Descriptions are translated to English; codes and measures stay as written." : "As medidas encontradas substituem os campos correspondentes. Peças e usinagem são adicionadas, mantendo os itens existentes. Confira as quantidades antes de salvar."}</p>
             </div>
           )}
 

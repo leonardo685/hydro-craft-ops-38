@@ -149,7 +149,7 @@ const NovaOrdemServico = () => {
     setDadosTecnicos(prev => ({ ...prev, camisa: r.camisa || prev.camisa, hasteComprimento: r.haste || prev.hasteComprimento, curso: r.curso || prev.curso }));
     setPecasUtilizadas(prev => mergeParts(prev, r.pecas));
     setUsinagemAdicional(prev => mergeMachining(prev, r.usinagem));
-    setFormData(prev => ({ ...prev, observacoes: mergeNotes(prev.observacoes, r.observacoes) }));
+    setFormData(prev => ({ ...prev, observacoes: mergeNotes(prev.observacoes, [...r.ignoradas, r.observacoes].filter(Boolean).join('\n')) }));
   };
 
   
@@ -2293,6 +2293,13 @@ const NovaOrdemServico = () => {
                   rows={5}
                   className="mt-2"
                 />
+              </div>
+
+              <div>
+                <Label htmlFor="observacoes">{t('novaAnalise.additionalObservations')}</Label>
+                <Textarea id="observacoes" value={formData.observacoes}
+                  onChange={(e) => setFormData(prev => ({ ...prev, observacoes: e.target.value }))}
+                  rows={4} />
               </div>
 
 

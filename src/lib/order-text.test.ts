@@ -33,9 +33,9 @@ describe('parseOrderText', () => {
     expect(r.curso).toBe('1409 mm');
   });
 
-  it('lists the four seals, one of each, keeping the description', () => {
+  it('lists the four seals, with the quantity stated in the text', () => {
     expect(r.pecas).toEqual([
-      { quantidade: 1, peca: 'MPSA-080-PDE – Vedação do êmbolo, 5 peças. Medidas: 80 × 60 × 72,62 × 35 × 54,04 mm.' },
+      { quantidade: 5, peca: 'MPSA-080-PDE – Vedação do êmbolo, 5 peças. Medidas: 80 × 60 × 72,62 × 35 × 54,04 mm.' },
       { quantidade: 1, peca: 'MSWN-60X68.6X5 – Raspador nitrílico.' },
       { quantidade: 1, peca: 'MOR-96X3 – O-ring nitrílico 70 Shore A. Interno: 96 mm. Externo: 102 mm. Seção: 3 mm.' },
       { quantidade: 1, peca: 'MSMR-60X75X22.5 – Vedação da haste.' },

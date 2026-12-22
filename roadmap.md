@@ -177,3 +177,7 @@
 - [x] Employee access (receiving and orders, no prices) in the permissions screen and in invitations; price screens closed for users without prices.
 - [ ] Quote totals and the ledger remain readable through the data service for a technical user without prices, because order and delivery screens read those records; closing it needs those screens reworked (awaits owner decision).
 - [ ] Real sign-in as an invited employee awaits the owner; no account was created for tests.
+
+## Preencher ordem com texto colado
+- [x] Colar e conferir texto em Nova Ordem Direta e Nova Análise, preservando informações e idioma da empresa.
+- [x] Nove testes passaram; conferência nas duas telas com sessão e tradução simuladas, sem criar ordem real. O exemplo preenche medidas, quatro vedações, usinagem e observações. Tradução real e salvamento em conta real não foram exercitados.

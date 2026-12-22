@@ -757,7 +757,7 @@ const NovaOrdemDireta = () => {
     setDadosTecnicos(prev => ({ ...prev, camisa: r.camisa || prev.camisa, hasteComprimento: r.haste || prev.hasteComprimento, curso: r.curso || prev.curso }));
     setPecasUtilizadas(prev => mergeParts(prev, r.pecas));
     setUsinagemAdicional(prev => mergeMachining(prev, r.usinagem));
-    setFormData(prev => ({ ...prev, observacoes: mergeNotes(prev.observacoes, r.observacoes) }));
+    setFormData(prev => ({ ...prev, observacoes: mergeNotes(prev.observacoes, [...r.ignoradas, r.observacoes].filter(Boolean).join('\n')) }));
   };
 
   const handleSave = async () => {
