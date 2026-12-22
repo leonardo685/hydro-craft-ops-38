@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { supabasePublico as supabase, setOrdemPublica } from "@/integrations/supabase/ordemPublicaClient";
+import { publicOrderQuery } from "@/lib/follow-up";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -105,7 +106,7 @@ export default function AcessoOrdemPublica() {
   const [searchParams] = useSearchParams();
   // Empresa do QR Code: o mesmo número de ordem pode existir em empresas diferentes
   const empresaId = searchParams.get('e');
-  const queryEmpresa = empresaId ? `?e=${empresaId}` : '';
+  const queryEmpresa = publicOrderQuery(empresaId, searchParams.get('k'));
 
   const { t, language, setCompanyLanguage } = useLanguage();
   const [loading, setLoading] = useState(false);

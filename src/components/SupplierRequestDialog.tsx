@@ -10,7 +10,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 
 type Props = {
   companyId: string;
@@ -26,7 +25,6 @@ export function SupplierRequestDialog({ companyId, english: en, parts, alreadyRe
   const pending = pendingParts(parts, alreadyRequested);
   const [selected, setSelected] = useState<number[]>(() => pending.map(p => p.index));
   const [recipients, setRecipients] = useState<Record<string, string>>({});
-  const [note, setNote] = useState('');
   const suppliers = useQuery({
     queryKey: ['order-supplier-request', companyId],
     queryFn: async () => {
@@ -120,18 +118,12 @@ export function SupplierRequestDialog({ companyId, english: en, parts, alreadyRe
           {chosen.length > 30 && <p className="text-sm text-destructive">{text('Select up to 30 suppliers', 'Selecione até 30 fornecedores')}</p>}
         </section>
 
-        <div>
-          <Label htmlFor="order-supplier-note">{text('Message (optional)', 'Mensagem (opcional)')}</Label>
-          <Textarea id="order-supplier-note" maxLength={3000} value={note} onChange={e => setNote(e.target.value)} />
-        </div>
-
         <DialogFooter className="gap-2">
           <Button variant="ghost" onClick={() => onDecide(undefined)}>{text('Cancel', 'Cancelar')}</Button>
           <Button variant="outline" onClick={() => onDecide(null)}>{text('Save without sending', 'Salvar sem enviar')}</Button>
           <Button disabled={!ready} onClick={() => onDecide({
             partIndexes: [...selected].sort((a, b) => a - b),
             recipients: Object.entries(recipients).map(([fornecedorId, email]) => ({ fornecedorId, email })),
-            mensagem: note,
           })}>{text('Save and send', 'Salvar e enviar')}</Button>
         </DialogFooter>
       </DialogContent>

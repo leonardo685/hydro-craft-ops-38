@@ -3,7 +3,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Mail, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { invokeDeliverySignature } from '@/lib/delivery-signature-api';
@@ -23,16 +22,15 @@ interface Props {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function EnviarAssinaturaEntregaModal({ open, onOpenChange, ordemId, orcamentoId, numeroOrdem, clienteId, clienteNome }: Props) {
-  const { clientes } = useClientes();
+  const { clientes, adicionarEmail } = useClientes();
   const [email, setEmail] = useState('');
-  const [mensagem, setMensagem] = useState('');
   const [sending, setSending] = useState(false);
   const listId = useId();
   const customer = useMemo(() => clientes.find(item => (clienteId && item.id === clienteId) || (!clienteId && item.nome === clienteNome)), [clientes, clienteId, clienteNome]);
   const emails = useMemo(() => [...new Set([customer?.email, ...(customer?.emails_adicionais || [])].filter((value): value is string => Boolean(value)))], [customer]);
 
   useEffect(() => {
-    if (open) { setEmail(''); setMensagem(''); }
+    if (open) setEmail('');
   }, [open, ordemId, orcamentoId]);
 
   const send = async () => {
@@ -40,7 +38,9 @@ export function EnviarAssinaturaEntregaModal({ open, onOpenChange, ordemId, orca
     if (!EMAIL_RE.test(normalized)) return toast.error('Enter a valid customer email');
     setSending(true);
     try {
-      const data = await invokeDeliverySignature<{ success?: boolean }>({ action: 'send', ...(ordemId ? { ordemId } : { orcamentoId }), emails: [normalized], origin: window.location.origin, mensagem: mensagem.trim() });
+      // The link is only sent to contacts saved on the customer, so a new address is saved there first.
+      if (customer && !emails.some(item => item.trim().toLowerCase() === normalized)) await adicionarEmail(customer.id, normalized);
+      const data = await invokeDeliverySignature<{ success?: boolean }>({ action: 'send', ...(ordemId ? { ordemId } : { orcamentoId }), emails: [normalized], origin: window.location.origin });
       if (!data?.success) throw new Error('The email was not sent');
       toast.success(`Signature link sent to ${normalized}`);
       onOpenChange(false);
@@ -62,11 +62,7 @@ export function EnviarAssinaturaEntregaModal({ open, onOpenChange, ordemId, orca
           <Label htmlFor={`${listId}-email`}>Customer email</Label>
           <Input id={`${listId}-email`} type="email" inputMode="email" autoComplete="email" placeholder="customer@email.com" list={listId} value={email} onChange={event => setEmail(event.target.value)} disabled={sending} />
           <datalist id={listId}>{emails.map(item => <option key={item} value={item} />)}</datalist>
-          {emails.length > 0 && <p className="text-xs text-muted-foreground">Choose a saved email or type another one.</p>}
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor={`${listId}-message`}>Message (optional)</Label>
-          <Textarea id={`${listId}-message`} rows={4} value={mensagem} onChange={event => setMensagem(event.target.value)} placeholder="Please sign the delivery receipt using this secure link." disabled={sending} />
+          <p className="text-xs text-muted-foreground">{customer ? 'Choose a saved email or type another one; a new email is saved on the customer.' : 'Register this customer with an email first; the link is only sent to saved customer contacts.'}</p>
         </div>
         <Button className="w-full" disabled={sending || !email.trim()} onClick={() => void send()} title="Email secure signature link">
           {sending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}

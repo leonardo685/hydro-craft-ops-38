@@ -1,10 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
+import { supportsFollowUp } from "@/lib/company-features";
 
 export type FollowUpAction =
   | { action: "activate"; empresaId: string; ordemId?: string; recebimentoId?: number; emails: string[] }
   | { action: "settings"; followUpId: string; emails: string[]; ativo: boolean }
   | { action: "publish"; updateId: string }
-  | { action: "resend"; notificationId: string };
+  | { action: "resend"; notificationId: string }
+  | { action: "key"; empresaId: string; numeroOrdem: string };
 
 export async function callFollowUp<T = any>(body: FollowUpAction): Promise<T> {
   const { data, error } = await supabase.functions.invoke("follow-up", {
@@ -17,6 +19,33 @@ export async function callFollowUp<T = any>(body: FollowUpAction): Promise<T> {
   }
   if ((data as any)?.error) throw new Error((data as any).error);
   return data as T;
+}
+
+/** Query string of the public order pages: company plus the Follow Up access key carried by the customer's link. */
+export function publicOrderQuery(empresaId?: string | null, key?: string | null): string {
+  const q = new URLSearchParams();
+  if (empresaId) q.set("e", empresaId);
+  if (key) q.set("k", key);
+  const text = q.toString();
+  return text ? `?${text}` : "";
+}
+
+const keys = new Map<string, Promise<string | null>>();
+/** Access key for one order's public page; only company members can obtain it. Null when unavailable. */
+export function followUpKey(empresaId: string, numeroOrdem: string): Promise<string | null> {
+  const id = `${empresaId}:${numeroOrdem}`;
+  if (!keys.has(id)) {
+    keys.set(id, callFollowUp<{ key?: string }>({ action: "key", empresaId, numeroOrdem })
+      .then((r) => r?.key || null)
+      .catch(() => { keys.delete(id); return null; }));
+  }
+  return keys.get(id)!;
+}
+
+/** Link printed on labels, QR codes and emails. MEC HYDRO links carry the key that opens Service Updates. */
+export async function publicOrderLink(empresa: { id: string; nome?: string | null } | null | undefined, numeroOrdem: string): Promise<string> {
+  const key = empresa?.id && supportsFollowUp(empresa.nome) ? await followUpKey(empresa.id, numeroOrdem) : null;
+  return `${window.location.origin}/ordem/${encodeURIComponent(numeroOrdem)}${publicOrderQuery(empresa?.id, key)}`;
 }
 
 /** Notification state shown to staff; "sending" for over 10 minutes means delivery is unknown. */

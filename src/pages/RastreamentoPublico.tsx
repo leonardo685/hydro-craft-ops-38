@@ -2,6 +2,7 @@ import { ServiceUpdates } from "@/components/followup/ServiceUpdates";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { supabasePublico as supabase, setOrdemPublica } from "@/integrations/supabase/ordemPublicaClient";
+import { publicOrderQuery } from "@/lib/follow-up";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -46,7 +47,7 @@ export default function RastreamentoPublico() {
   const [searchParams] = useSearchParams();
   // Empresa do QR Code: o mesmo número de ordem pode existir em empresas diferentes
   const empresaIdParam = searchParams.get("e");
-  const queryEmpresa = empresaIdParam ? `?e=${empresaIdParam}` : "";
+  const queryEmpresa = publicOrderQuery(empresaIdParam, searchParams.get("k"));
   const { t, language, setCompanyLanguage } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [dados, setDados] = useState<DadosRastreio | null>(null);

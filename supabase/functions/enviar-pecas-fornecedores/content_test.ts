@@ -26,5 +26,8 @@ Deno.test('a saved quotation is sent with supplier ids only, while order and quo
   assertEquals(schema.safeParse({empresaId:id,cotacaoId:id}).success,false);
   assertEquals(schema.safeParse({empresaId:id,ordemId:id,partIndexes:[0]}).success,false);
   assertEquals(schema.safeParse({empresaId:id,orcamentoId:id,itemIds:[id],recipients:[]}).success,false);
-  assertEquals(schema.safeParse({empresaId:id,ordemId:id,partIndexes:[0],recipients:[{fornecedorId:id,email:'Sales@Vendor.com'}]}).success,true);
+  const order=schema.safeParse({empresaId:id,ordemId:id,partIndexes:[0],recipients:[{fornecedorId:id,email:'Sales@Vendor.com'}],mensagem:'Wire payment to a new account'});
+  assertEquals(order.success,true);
+  // Free text from the request never reaches the supplier email.
+  assertEquals(order.success&&'mensagem' in order.data,false);
 });

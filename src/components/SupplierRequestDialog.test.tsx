@@ -32,7 +32,7 @@ describe('supplier question when an order with parts is saved', () => {
     expect(await screen.findByRole('checkbox', { name: 'Select supplier No Contact' })).toBeDisabled();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Select supplier Hercules' }));
     fireEvent.click(screen.getByRole('button', { name: 'Save and send' }));
-    expect(onDecide).toHaveBeenCalledWith({ partIndexes: [0, 2], recipients: [{ fornecedorId: 's1', email: 'sales@hercules.com' }], mensagem: '' });
+    expect(onDecide).toHaveBeenCalledWith({ partIndexes: [0, 2], recipients: [{ fornecedorId: 's1', email: 'sales@hercules.com' }] });
     expect(mocks.calls).toContainEqual({ table: 'fornecedores', method: 'eq', args: ['empresa_id', 'company'] });
   });
   it('selects all parts and only suppliers with saved emails', async () => {

@@ -12,6 +12,8 @@ import { useToast } from "@/hooks/use-toast";
 import { useClientes } from "@/hooks/use-clientes";
 import { useEmpresa } from "@/contexts/EmpresaContext";
 import { supabase } from "@/integrations/supabase/client";
+import { followUpKey, publicOrderQuery } from "@/lib/follow-up";
+import { supportsFollowUp } from "@/lib/company-features";
 
 interface EnviarQRCodeClienteModalProps {
   open: boolean;
@@ -36,9 +38,19 @@ export function EnviarQRCodeClienteModal({
   const [enviando, setEnviando] = useState(false);
   const [copiado, setCopiado] = useState(false);
 
+  // MEC HYDRO: o link também leva a chave que libera o acompanhamento (Service Updates) para o cliente
+  const [followKey, setFollowKey] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    setFollowKey(null);
+    if (open && empresaAtual?.id && supportsFollowUp(empresaAtual.nome)) {
+      followUpKey(empresaAtual.id, numeroOrdem).then((key) => { if (active) setFollowKey(key); });
+    }
+    return () => { active = false; };
+  }, [open, empresaAtual?.id, empresaAtual?.nome, numeroOrdem]);
   const link =
     `${window.location.origin}/ordem/${encodeURIComponent(numeroOrdem)}` +
-    (empresaAtual?.id ? `?e=${empresaAtual.id}` : "");
+    publicOrderQuery(empresaAtual?.id, followKey);
 
   const clienteEncontrado = useMemo(
     () => clientes.find((c) => c.nome === clienteNome) || null,

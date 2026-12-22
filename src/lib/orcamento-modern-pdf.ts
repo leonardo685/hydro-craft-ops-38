@@ -8,7 +8,7 @@ import { addLogoToPDF } from "@/lib/pdf-logo-utils";
 import { translateTerm } from "@/i18n/dynamicTerms";
 import { invoiceDeliveryPhotos, invoiceDeliveryRecords, invoiceSignedDeliveryOrders, quoteDeliveryRecord, type DeliveryOrder } from "@/lib/invoice-delivery-photos";
 import { deliverySignatureURL } from '@/lib/delivery-signature';
-import { showsClientTaxId, showsOrderReference, usesShippingOrder } from "@/lib/company-features";
+import { showsClientTaxId, showsOrderReference, supportsFollowUp, usesShippingOrder } from "@/lib/company-features";
 
 type Lang = "pt-BR" | "en" | "es";
 
@@ -139,6 +139,11 @@ async function referenceOrderQR(orcamento: any, empresa: any) {
   const url = new URL(`/ordem/${encodeURIComponent(data[0].numero_ordem)}`, window.location.origin);
   url.searchParams.set("e", empresa.id);
   url.searchParams.set("ordemId", data[0].id);
+  if (supportsFollowUp(empresa.nome)) {
+    const { followUpKey } = await import("@/lib/follow-up");
+    const key = await followUpKey(empresa.id, data[0].numero_ordem);
+    if (key) url.searchParams.set("k", key);
+  }
   const image = await QRCode.toDataURL(url.toString(), {
     width: 600, margin: 4, errorCorrectionLevel: "M",
   });

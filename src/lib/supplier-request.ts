@@ -1,6 +1,6 @@
 /** Parts of a service order that can be sent to a supplier, keeping their position in the saved list. */
 export type RequestablePart = { index: number; descricao: string; quantidade: number };
-export type SupplierChoice = { partIndexes: number[]; recipients: { fornecedorId: string; email: string }[]; mensagem: string };
+export type SupplierChoice = { partIndexes: number[]; recipients: { fornecedorId: string; email: string }[] };
 
 const key = (text: string) => text.trim().toLowerCase();
 

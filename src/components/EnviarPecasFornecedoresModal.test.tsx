@@ -17,7 +17,7 @@ describe('supplier parts selection',()=>{
     expect(screen.getByRole('button',{name:/^Send parts$/})).toBeDisabled();
     fireEvent.change(screen.getByRole('combobox',{name:'Email recipient'}),{target:{value:'orders@vendor.com'}});
     fireEvent.click(screen.getByRole('button',{name:/^Send parts$/}));
-    await waitFor(()=>expect(mocks.invoke).toHaveBeenCalledWith('enviar-pecas-fornecedores',{body:{empresaId:'company',orcamentoId:'quote1',itemIds:['part1'],recipients:[{fornecedorId:'supplier1',email:'orders@vendor.com'}],mensagem:''}}));
+    await waitFor(()=>expect(mocks.invoke).toHaveBeenCalledWith('enviar-pecas-fornecedores',{body:{empresaId:'company',orcamentoId:'quote1',itemIds:['part1'],recipients:[{fornecedorId:'supplier1',email:'orders@vendor.com'}]}}));
     expect(mocks.calls.filter(c=>c.method==='eq'&&c.args[0]==='empresa_id')).toHaveLength(2);
     expect(mocks.calls).toContainEqual({table:'itens_orcamento',method:'eq',args:['orcamento_id','quote1']});
   });

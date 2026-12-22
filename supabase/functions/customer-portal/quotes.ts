@@ -1,12 +1,12 @@
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
-import { storagePath, supportsPortalDocuments, type PortalAccount } from './media.ts';
+import { storagePath, supportsPortalDocuments, type PortalAccount, type FileLink } from './media.ts';
 
 function stampDelivery(order:PortalAccount['orders'][number],delivered:string) {
   const delivery=order.delivery as {delivered_at?:string|null}|undefined;
   if(delivery&&!delivery.delivered_at)order.delivery={...delivery,delivered_at:delivered};
 }
 /** Expand only company/customer accounts already authorized by the verified report. */
-export async function includeCustomerQuotes(admin:SupabaseClient,accounts:PortalAccount[],base:string) {
+export async function includeCustomerQuotes(admin:SupabaseClient,accounts:PortalAccount[],base:string,link:FileLink) {
   for(const account of accounts) {
     const customerId=(account.customer as {id?:string}|undefined)?.id;
     if(!customerId||!supportsPortalDocuments(account.company?.nome))continue;
@@ -33,11 +33,7 @@ export async function includeCustomerQuotes(admin:SupabaseClient,accounts:Portal
       };
       if(linked&&delivered)stampDelivery(card,delivered);
       if(!linked) {
-        const sign=async(bucket:string,path:string|null)=>{
-          if(!path)return null;
-          const {data,error}=await admin.storage.from(bucket).createSignedUrl(path,3600);
-          return error?null:data?.signedUrl||null;
-        };
+        const sign=(bucket:string,path:string|null)=>link(bucket,path,account);
         const photo=storagePath(q.documento_entrega_url,'equipamentos',base),signature=q.assinatura_entrega_path;
         card.delivery={
           photo_url:await sign('equipamentos',photo?.startsWith(`entregas/quote-${String(q.numero).replace(/[^A-Za-z0-9]+/g,'-')}_`)?photo:null),

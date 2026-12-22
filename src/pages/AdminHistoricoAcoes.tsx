@@ -19,6 +19,7 @@ import { History, RotateCcw, ShieldAlert } from "lucide-react";
 
 interface Acao {
   id: string;
+  empresa_id: string | null;
   tipo: string;
   descricao: string;
   user_nome: string | null;
@@ -73,6 +74,7 @@ export default function AdminHistoricoAcoes() {
     setDesfazendo(true);
     try {
       if (acao.tipo === "orcamento_aprovado") {
+        if (!acao.empresa_id || !acao.entidade_principal_id) throw new Error("Registro de ação incompleto");
         const prev = acao.estado_anterior || {};
         const orcPrev = prev.orcamento || {};
         const osPrev = prev.ordem_servico;
@@ -88,7 +90,8 @@ export default function AdminHistoricoAcoes() {
             numero_pedido: orcPrev.numero_pedido ?? null,
             descricao: orcPrev.descricao ?? null,
           })
-          .eq("id", acao.entidade_principal_id!);
+          .eq("id", acao.entidade_principal_id!)
+          .eq("empresa_id", acao.empresa_id!);
         if (errOrc) throw errOrc;
 
         if (osPrev?.id) {
@@ -99,7 +102,8 @@ export default function AdminHistoricoAcoes() {
               orcamento_id: osPrev.orcamento_id ?? null,
               valor_estimado: osPrev.valor_estimado ?? null,
             })
-            .eq("id", osPrev.id);
+            .eq("id", osPrev.id)
+            .eq("empresa_id", acao.empresa_id!);
           if (errOs) throw errOs;
         }
       } else {

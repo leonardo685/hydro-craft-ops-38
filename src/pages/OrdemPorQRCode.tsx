@@ -2,6 +2,7 @@ import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { useEffect } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { supabasePublico as supabase, setOrdemPublica } from "@/integrations/supabase/ordemPublicaClient";
+import { publicOrderQuery } from "@/lib/follow-up";
 import { toast } from "sonner";
 
 // Função para verificar se uma ordem está finalizada (tem laudo, fotos ou nota de retorno)
@@ -71,8 +72,9 @@ export default function OrdemPorQRCode() {
         return;
       }
 
-      const sufixoEmpresa = empresaId ? `&e=${empresaId}` : "";
-      const queryEmpresa = empresaId ? `?e=${empresaId}` : "";
+      // Keeps the company and the Follow Up key of the scanned link on the next page
+      const queryEmpresa = publicOrderQuery(empresaId, searchParams.get("k"));
+      const sufixoEmpresa = queryEmpresa.replace("?", "&");
 
       try {
         // Buscar TODAS as ordens de serviço com este número (pode haver duplicatas)

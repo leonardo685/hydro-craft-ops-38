@@ -6,6 +6,8 @@ import { LOGO_BASE64 } from '../_shared/logo.ts';
 import { initialEmail, updateEmail, isUsCompany, statusLabel, SIGNATURE, type ServiceInfo } from './content.ts';
 import { corsHeaders } from './cors.ts';
 import { safeOrigin } from '../_shared/origin.ts';
+import { followKey, validFollowKey } from '../_shared/follow-key.ts';
+import { customerContacts, unsavedRecipients } from '../_shared/contacts.ts';
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
@@ -15,7 +17,8 @@ const emails = z.array(z.string().email()).max(20).transform((l) => [...new Set(
 const origin = z.string().url().max(200).optional();
 
 const Body = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('public'), numeroOrdem: z.string().min(1).max(50), empresaId: z.string().uuid().nullable().optional() }),
+  z.object({ action: z.literal('public'), numeroOrdem: z.string().min(1).max(50), empresaId: z.string().uuid().nullable().optional(), key: z.string().max(64).nullable().optional() }),
+  z.object({ action: z.literal('key'), empresaId: z.string().uuid(), numeroOrdem: z.string().min(1).max(50) }),
   z.object({ action: z.literal('activate'), empresaId: z.string().uuid(), ordemId: z.string().uuid().optional(), recebimentoId: z.number().int().optional(), emails: emails.refine((l) => l.length > 0), origin }),
   z.object({ action: z.literal('settings'), followUpId: z.string().uuid(), emails, ativo: z.boolean() }),
   z.object({ action: z.literal('publish'), updateId: z.string().uuid(), origin }),
@@ -40,7 +43,7 @@ async function serviceInfo(f: any, o?: string): Promise<ServiceInfo & { empresaN
     serie: ord?.numero_serie || rec?.numero_serie || null,
     recebido: rec?.data_entrada || ord?.data_entrada || null,
     status: statusLabel(ord?.status || (rec ? 'recebido' : null)),
-    link: `${appOrigin(o)}/ordem/${encodeURIComponent(numero)}?e=${f.empresa_id}`,
+    link: `${appOrigin(o)}/ordem/${encodeURIComponent(numero)}?e=${f.empresa_id}${numero ? `&k=${await followKey(f.empresa_id, numero)}` : ''}`,
   };
 }
 
@@ -138,7 +141,11 @@ Deno.serve(async (req) => {
     const parsed = Body.safeParse(await req.json());
     if (!parsed.success) return json({ error: 'Invalid request', details: parsed.error.flatten().fieldErrors }, 400);
     const b = parsed.data;
-    if (b.action === 'public') return json(await publicUpdates(b.numeroOrdem, b.empresaId));
+    if (b.action === 'public') {
+      // Order numbers are guessable: updates and photos open only with the key carried by the customer's own link.
+      if (!(await validFollowKey(b.key, b.empresaId, b.numeroOrdem))) return json({ updates: [], photos: [], locked: true });
+      return json(await publicUpdates(b.numeroOrdem, b.empresaId));
+    }
 
     const authorization = req.headers.get('Authorization');
     if (!authorization) return json({ error: 'Unauthorized' }, 401);
@@ -152,21 +159,33 @@ Deno.serve(async (req) => {
       return isUsCompany(e?.nome);
     };
 
+    if (b.action === 'key') {
+      if (!(await memberOf(client, b.empresaId))) return json({ error: 'Not found' }, 404);
+      return json({ key: await followKey(b.empresaId, b.numeroOrdem) });
+    }
+
+    /** Follow Up emails go only to contacts saved on the customer's record (or already saved on this follow-up). */
+    const notSaved = async (requested: string[], empresaId: string, clienteId: string | null | undefined, clienteNome: string | null | undefined, current: string[] | null | undefined) =>
+      unsavedRecipients(requested, [...(await customerContacts(admin, empresaId, clienteId, clienteNome)), ...(current || [])]);
+    const refused = (list: string[]) => json({ error: `Save ${list.join(', ')} on the customer's record before sending Follow Up emails to it.` }, 400);
+
     if (b.action === 'activate') {
       if (!b.ordemId && !b.recebimentoId) return json({ error: 'Service is required' }, 400);
       if (!(await companyOk(b.empresaId))) return json({ error: 'Follow Up is not available for this company' }, 403);
       let ordem: any = null, rec: any = null;
-      if (b.ordemId) ordem = (await admin.from('ordens_servico').select('id, recebimento_id').eq('id', b.ordemId).eq('empresa_id', b.empresaId).maybeSingle()).data;
+      if (b.ordemId) ordem = (await admin.from('ordens_servico').select('id, recebimento_id, cliente_id, cliente_nome').eq('id', b.ordemId).eq('empresa_id', b.empresaId).maybeSingle()).data;
       const recId = b.recebimentoId ?? ordem?.recebimento_id;
-      if (recId) rec = (await admin.from('recebimentos').select('id, cliente_id').eq('id', recId).eq('empresa_id', b.empresaId).maybeSingle()).data;
+      if (recId) rec = (await admin.from('recebimentos').select('id, cliente_id, cliente_nome').eq('id', recId).eq('empresa_id', b.empresaId).maybeSingle()).data;
       if (b.ordemId && !ordem) return json({ error: 'Service order not found' }, 404);
       if (b.recebimentoId && !rec) return json({ error: 'Receiving not found' }, 404);
-      if (!ordem && rec) ordem = (await admin.from('ordens_servico').select('id').eq('recebimento_id', rec.id).eq('empresa_id', b.empresaId).limit(1).maybeSingle()).data;
+      if (!ordem && rec) ordem = (await admin.from('ordens_servico').select('id, cliente_id, cliente_nome').eq('recebimento_id', rec.id).eq('empresa_id', b.empresaId).limit(1).maybeSingle()).data;
 
       let existing: any = null;
       if (ordem) existing = (await admin.from('follow_ups').select('*').eq('ordem_servico_id', ordem.id).maybeSingle()).data;
       if (!existing && rec) existing = (await admin.from('follow_ups').select('*').eq('recebimento_id', rec.id).maybeSingle()).data;
-      const values = { empresa_id: b.empresaId, ordem_servico_id: ordem?.id ?? existing?.ordem_servico_id ?? null, recebimento_id: rec?.id ?? existing?.recebimento_id ?? null, cliente_id: rec?.cliente_id ?? existing?.cliente_id ?? null, ativo: true, destinatarios: b.emails };
+      const outside = await notSaved(b.emails, b.empresaId, rec?.cliente_id ?? ordem?.cliente_id ?? existing?.cliente_id, rec?.cliente_nome ?? ordem?.cliente_nome, existing?.destinatarios);
+      if (outside.length) return refused(outside);
+      const values = { empresa_id: b.empresaId, ordem_servico_id: ordem?.id ?? existing?.ordem_servico_id ?? null, recebimento_id: rec?.id ?? existing?.recebimento_id ?? null, cliente_id: rec?.cliente_id ?? ordem?.cliente_id ?? existing?.cliente_id ?? null, ativo: true, destinatarios: b.emails };
       const { data: f, error } = existing
         ? await admin.from('follow_ups').update(values).eq('id', existing.id).select().single()
         : await admin.from('follow_ups').insert({ ...values, created_by: auth.user.id }).select().single();
@@ -178,9 +197,14 @@ Deno.serve(async (req) => {
     }
 
     if (b.action === 'settings') {
-      const { data: f } = await admin.from('follow_ups').select('empresa_id').eq('id', b.followUpId).single();
+      const { data: f } = await admin.from('follow_ups').select('empresa_id, cliente_id, ordem_servico_id, recebimento_id, destinatarios').eq('id', b.followUpId).single();
       if (!f || !(await companyOk(f.empresa_id))) return json({ error: 'Not found' }, 404);
       if (b.ativo && !b.emails.length) return json({ error: 'Select at least one recipient' }, 400);
+      let nome: string | null = null;
+      if (!f.cliente_id && f.ordem_servico_id) nome = (await admin.from('ordens_servico').select('cliente_nome').eq('id', f.ordem_servico_id).eq('empresa_id', f.empresa_id).maybeSingle()).data?.cliente_nome ?? null;
+      if (!f.cliente_id && !nome && f.recebimento_id) nome = (await admin.from('recebimentos').select('cliente_nome').eq('id', f.recebimento_id).eq('empresa_id', f.empresa_id).maybeSingle()).data?.cliente_nome ?? null;
+      const outside = await notSaved(b.emails, f.empresa_id, f.cliente_id, nome, f.destinatarios);
+      if (outside.length) return refused(outside);
       await admin.from('follow_ups').update({ destinatarios: b.emails, ativo: b.ativo }).eq('id', b.followUpId);
       return json({ ok: true });
     }

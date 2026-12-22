@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.validar_acao_reversivel() FROM PUBLIC, anon, authenticated;

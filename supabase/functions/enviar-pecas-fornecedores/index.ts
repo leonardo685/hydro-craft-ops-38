@@ -60,13 +60,13 @@ Deno.serve(async req=>{
       const login=Deno.env.get('GMAIL_USER'),password=Deno.env.get('GMAIL_APP_PASSWORD')?.replace(/\s+/g,'');if(!login||!password)return json({error:'Email service not configured'},503);
       const number=await client.rpc('gerar_proximo_numero_cotacao',{p_empresa_id:b.empresaId});
       if(number.error||!number.data)return json({error:'Unable to record the supplier request'},500);
-      const request=await client.from('cotacoes').insert({empresa_id:b.empresaId,numero:number.data as string,status:'aberta',observacoes:b.mensagem||null,criado_por:user.user.id}).select('id,numero').single();
+      const request=await client.from('cotacoes').insert({empresa_id:b.empresaId,numero:number.data as string,status:'aberta',observacoes:null,criado_por:user.user.id}).select('id,numero').single();
       if(request.error||!request.data)return json({error:'Unable to record the supplier request'},500);
       const lines=await client.from('cotacao_itens').insert(parts.map(p=>({cotacao_id:request.data.id,descricao:p.descricao,quantidade:p.quantidade,unidade:'un',ordem_servico_id:b.ordemId})));
       const invited=lines.error?null:await client.from('cotacao_fornecedores').insert(b.recipients.map(r=>{const s=suppliers.data!.find(x=>x.id===r.fornecedorId)!;return {cotacao_id:request.data.id,fornecedor_id:s.id,fornecedor_nome:s.nome,fornecedor_email:r.email,fornecedor_whatsapp:s.whatsapp||s.telefone||null,prazo_pagamento_dias:s.prazo_pagamento_padrao_dias||28};})).select('id,fornecedor_id');
       if(!invited||invited.error){await client.from('cotacoes').delete().eq('empresa_id',b.empresaId).eq('id',request.data.id);return json({error:'Unable to record the supplier request'},500);}
       const companyName=company.data.nome.replace(/[\r\n<>]/g,' ');
-      const html=partsEmail(parts,b.mensagem,true)+`<p>${esc(companyName)}</p>`;
+      const html=partsEmail(parts,'',true)+`<p>${esc(companyName)}</p>`;
       const subject=`Parts quotation - ${request.data.numero.replace(/[\r\n]/g,' ')} - ${companyName}`;
       const results=[];
       for(const r of b.recipients){try{await sendSmtp(login,password,`${companyName} <${login}>`,[r.email],subject,html,[]);results.push({...r,sent:true});}catch{results.push({...r,sent:false});}}
@@ -86,7 +86,7 @@ Deno.serve(async req=>{
     const login=Deno.env.get('GMAIL_USER'),password=Deno.env.get('GMAIL_APP_PASSWORD')?.replace(/\s+/g,'');if(!login||!password)return json({error:'Email service not configured'},503);
     const companyName=company.data.nome.replace(/[\r\n<>]/g,' ');
     const english=/mec\s*hydro/i.test(companyName);
-    const html=partsEmail(items.data.map(p=>({...p,descricao:p.descricao||'',quantidade:Number(p.quantidade)})),b.mensagem,english)+`<p>${esc(companyName)}</p>`;
+    const html=partsEmail(items.data.map(p=>({...p,descricao:p.descricao||'',quantidade:Number(p.quantidade)})),'',english)+`<p>${esc(companyName)}</p>`;
     const subject=`${english?'Parts quotation':'Cotação de peças'} - ${quote.data.numero.replace(/[\r\n]/g,' ')} - ${companyName}`;
     const results=[];
     for(const r of b.recipients){try{await sendSmtp(login,password,`${companyName} <${login}>`,[r.email],subject,html,[]);results.push({...r,sent:true});}catch{results.push({...r,sent:false});}}

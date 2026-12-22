@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { supabasePublico } from "@/integrations/supabase/ordemPublicaClient";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -10,13 +11,15 @@ export function ServiceUpdates({ numeroOrdem, empresaId }: { numeroOrdem?: strin
   const [updates, setUpdates] = useState<Update[]>([]);
   const [photos, setPhotos] = useState<{ url: string; legenda: string | null }[]>([]);
   const [zoom, setZoom] = useState<string | null>(null);
+  // The customer's own link carries the key; without it the server returns nothing.
+  const key = useSearchParams()[0].get("k");
 
   useEffect(() => {
     if (!numeroOrdem) return;
-    supabasePublico.functions.invoke("follow-up", { body: { action: "public", numeroOrdem, empresaId: empresaId || null } })
+    supabasePublico.functions.invoke("follow-up", { body: { action: "public", numeroOrdem, empresaId: empresaId || null, key } })
       .then(({ data }) => { setUpdates((data as any)?.updates || []); setPhotos((data as any)?.photos || []); })
       .catch(() => { setUpdates([]); setPhotos([]); });
-  }, [numeroOrdem, empresaId]);
+  }, [numeroOrdem, empresaId, key]);
 
   if (!updates.length && !photos.length) return null;
   return (

@@ -2,6 +2,8 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 type Media={kind:'photo'|'video';url:string;caption:string;source:string};
 type PortalOrder={id:string;[key:string]:unknown};
 export type PortalAccount={company:{id:string;nome?:string};orders:PortalOrder[];[key:string]:unknown};
+/** Turns an authorized bucket/path into the address the dashboard may use; see files.ts. */
+export type FileLink=(bucket:string,path:string|null,account:PortalAccount)=>Promise<string|null>;
 export function supportsPortalDocuments(name:string|undefined){return !!name?.trim().toUpperCase().includes('MEC HYDRO');}
 export function documentPath(value:string,orderId:string,companyId:string,base:string){
   const path=storagePath(value,'documentos-tecnicos',base);
@@ -25,7 +27,7 @@ async function allRows<T>(query:(offset:number)=>PromiseLike<{data:T[]|null;erro
   const rows:T[]=[];for(let offset=0;;offset+=500){const {data,error}=await query(offset);if(error)throw error;rows.push(...(data||[]));if(!data||data.length<500)return rows;}
 }
 /** Start only with orders from the verified-email report. No caller-supplied scope is used. */
-export async function enrichPortalMedia(admin:SupabaseClient,accounts:PortalAccount[],base:string){
+export async function enrichPortalMedia(admin:SupabaseClient,accounts:PortalAccount[],base:string,link:FileLink){
   for(const account of accounts){
     if(!account.company?.id||!account.orders?.length)continue;
     const companyId=account.company.id,ids=account.orders.map(o=>o.id);
@@ -47,7 +49,7 @@ export async function enrichPortalMedia(admin:SupabaseClient,accounts:PortalAcco
       const cache=new Map<string,Promise<string|null>>();
       const sign=(bucket:string,path:string|null)=>{
         if(!path)return Promise.resolve(null);const key=`${bucket}/${path}`;
-        if(!cache.has(key))cache.set(key,(async()=>{const {data,error}=await admin.storage.from(bucket).createSignedUrl(path,3600);return !error?data?.signedUrl||null:null;})());return cache.get(key)!;
+        if(!cache.has(key))cache.set(key,link(bucket,path,account));return cache.get(key)!;
       };
       for(const order of orders){
         const portal=account.orders.find(o=>o.id===order.id);if(!portal)continue;

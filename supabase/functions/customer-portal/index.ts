@@ -5,9 +5,10 @@ import { includeCustomerQuotes } from './quotes.ts';
 import { verifiedPortalEmail, portalReportArgs } from './access.ts';
 import { signLinkToken, verifyLinkToken, safeOrigin, isEnglishCompany, esc, loginAlertRecipient, createMailToken, hashMailToken } from './links.ts';
 import { sendSmtp } from '../_shared/smtp.ts';
+import { fileLinks, readFileTicket, ticketStillAllowed } from './files.ts';
 import { attachComments, hideInternalNumbers, activityEmail, onDashboard, type Activity } from './activity.ts';
 
-const cors={ 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version', 'Access-Control-Allow-Methods':'POST, OPTIONS' };
+const cors={ 'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version', 'Access-Control-Allow-Methods':'GET, POST, OPTIONS' };
 const json=(value:unknown,status=200)=>new Response(JSON.stringify(value),{status,headers:{...cors,'Content-Type':'application/json'}});
 
 const uuid=z.string().uuid(), token=z.string().min(40).max(200), code=z.string().min(40).max(100), email=z.string().trim().toLowerCase().email().max(254), origin=z.string().max(300).optional(), password=z.string().min(8).max(72);
@@ -136,21 +137,33 @@ async function report(admin:Admin,req:Request,url:string,login:boolean){
   const {data,error}=await admin.rpc('customer_portal_report',portalReportArgs(userEmail));
   if(error) { console.error('Customer report unavailable',error.code); return json({error:'Unable to load orders. Please try again.'},500); }
   const accounts=(data || []) as PortalAccount[];
-  try { await enrichPortalMedia(admin,accounts,url); }
+  const link=fileLinks(secret(),url,{m:userEmail});
+  try { await enrichPortalMedia(admin,accounts,url,link); }
   catch { for(const account of accounts)account.media_unavailable=true; console.error('Customer portal media unavailable'); }
   try { await attachComments(admin,accounts); } catch { console.error('Customer portal comments unavailable'); }
-  await includeCustomerQuotes(admin,accounts,url);
+  await includeCustomerQuotes(admin,accounts,url,link);
   hideInternalNumbers(accounts);
   if(login&&accounts.length) await background(notifyLogins(admin,accounts,userEmail).catch(()=>{}));
   return json({accounts});
 }
 
+/** Opens one dashboard file: access is checked again on every request, then the browser is sent to a one-minute storage link. */
+async function openFile(admin:Admin,req:Request){
+  const denied=()=>new Response('This file is no longer available.',{status:403,headers:{...cors,'Content-Type':'text/plain','Cache-Control':'no-store'}});
+  const ticket=await readFileTicket(secret(),new URL(req.url).searchParams.get('f'));
+  if(!ticket||!(await ticketStillAllowed(admin,ticket))) return denied();
+  const {data,error}=await admin.storage.from(ticket.b).createSignedUrl(ticket.p,60);
+  if(error||!data?.signedUrl) return new Response('File not found.',{status:404,headers:{...cors,'Content-Type':'text/plain','Cache-Control':'no-store'}});
+  return new Response(null,{status:302,headers:{...cors,Location:data.signedUrl,'Cache-Control':'no-store'}});
+}
+
 Deno.serve(async req=>{
   if(req.method==='OPTIONS') return new Response(null,{headers:cors});
-  if(req.method!=='POST') return json({error:'Method not allowed'},405);
+  if(req.method!=='POST'&&req.method!=='GET') return json({error:'Method not allowed'},405);
   try {
     const url=env('SUPABASE_URL');
     const admin=createClient(url,secret(),{auth:{persistSession:false}});
+    if(req.method==='GET') return await openFile(admin,req);
     const raw=await req.json().catch(()=>({})) as Record<string,unknown>;
     if(typeof raw?.action!=='string') return await report(admin,req,url,raw?.login===true);
     const parsed=Body.safeParse(raw);
@@ -164,9 +177,10 @@ Deno.serve(async req=>{
         const {data,error}=await admin.rpc('customer_portal_report_for_customer',{p_empresa_id:body.empresa_id,p_cliente_id:body.cliente_id});
         if(error) return json({error:'Unable to load the dashboard.'},500);
         const accounts=(data||[]) as PortalAccount[];
-        try { await enrichPortalMedia(admin,accounts,url); } catch { for(const a of accounts)a.media_unavailable=true; }
+        const link=fileLinks(secret(),url,{s:staff.userId});
+        try { await enrichPortalMedia(admin,accounts,url,link); } catch { for(const a of accounts)a.media_unavailable=true; }
         try { await attachComments(admin,accounts); } catch { console.error('Customer portal comments unavailable'); }
-        await includeCustomerQuotes(admin,accounts,url);
+        await includeCustomerQuotes(admin,accounts,url,link);
         hideInternalNumbers(accounts);
         return json({accounts});
       }

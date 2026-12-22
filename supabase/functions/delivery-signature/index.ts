@@ -2,6 +2,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { sendSmtp } from '../_shared/smtp.ts';
 import { safeOrigin } from '../_shared/origin.ts';
+import { customerContacts, unsavedRecipients } from '../_shared/contacts.ts';
 import { createSigningToken, hashSigningToken, normalizePhone, phonesMatch, validFullName, signatureUrlLifetime } from './validation.ts';
 
 const corsHeaders = {
@@ -15,7 +16,6 @@ const SendSchema = z.object({
   orcamentoId: z.string().uuid().optional(),
   emails: z.array(z.string().email()).min(1).max(5),
   origin: z.string().url().max(300),
-  mensagem: z.string().max(2000).optional(),
 });
 const AccessSchema = z.object({
   action: z.literal('access'),
@@ -153,26 +153,30 @@ async function sendLink(req: Request, body: z.infer<typeof SendSchema>) {
 
   if (Boolean(body.ordemId) === Boolean(body.orcamentoId)) return json({ error: 'Informe a ordem ou o orçamento.' }, 400);
   // The caller's own session reads the record, so company membership decides what can be sent.
-  let order: { id: string; empresa_id: string; numero_ordem: string; cliente_nome: string | null; equipamento: string | null; assinatura_entrega_path: string | null } | null = null;
+  let order: { id: string; empresa_id: string; cliente_id: string | null; numero_ordem: string; cliente_nome: string | null; equipamento: string | null; assinatura_entrega_path: string | null } | null = null;
   if (body.ordemId) {
     const { data } = await userClient.from('ordens_servico')
-      .select('id, empresa_id, numero_ordem, cliente_nome, equipamento, assinatura_entrega_path')
+      .select('id, empresa_id, cliente_id, numero_ordem, cliente_nome, equipamento, assinatura_entrega_path')
       .eq('id', body.ordemId).maybeSingle();
     order = data;
   } else {
     const { data } = await userClient.from('orcamentos')
-      .select('id, empresa_id, numero, cliente_nome, equipamento, assunto_proposta, assinatura_entrega_path')
+      .select('id, empresa_id, cliente_id, numero, cliente_nome, equipamento, assunto_proposta, assinatura_entrega_path')
       .eq('id', body.orcamentoId).maybeSingle();
     if (data) {
       // A quote that has service orders is signed through them, so its invoice never gets two records.
       const { data: linked } = await userClient.from('ordens_servico').select('id').eq('empresa_id', data.empresa_id).eq('orcamento_id', data.id).limit(1);
       if (linked?.length) return json({ error: 'Este orçamento tem ordem de serviço; envie a assinatura pela ordem.' }, 409);
-      order = { id: data.id, empresa_id: data.empresa_id, numero_ordem: `Quote ${data.numero}`, cliente_nome: data.cliente_nome,
+      order = { id: data.id, empresa_id: data.empresa_id, cliente_id: data.cliente_id, numero_ordem: `Quote ${data.numero}`, cliente_nome: data.cliente_nome,
         equipamento: data.assunto_proposta || data.equipamento, assinatura_entrega_path: data.assinatura_entrega_path };
     }
   }
   if (!order) return json({ error: 'Ordem ou orçamento não encontrado ou sem permissão.' }, 403);
   if (order.assinatura_entrega_path) return json({ error: 'Esta entrega já foi assinada.' }, 409);
+  // A signing link is sent only to contacts saved on this delivery's customer, never to an address picked by the request.
+  const recipients = [...new Set(body.emails.map(e => e.trim().toLowerCase()))];
+  const outside = unsavedRecipients(recipients, await customerContacts(userClient, order.empresa_id, order.cliente_id, order.cliente_nome));
+  if (outside.length) return json({ error: `Save ${outside.join(', ')} on the customer's record before sending the signature link to it.` }, 400);
   const target = body.ordemId ? { ordem_id: order.id } : { orcamento_id: order.id };
   const targetColumn = body.ordemId ? 'ordem_id' : 'orcamento_id';
 
@@ -198,25 +202,24 @@ async function sendLink(req: Request, body: z.infer<typeof SendSchema>) {
     empresa_id: order.empresa_id,
     ...target,
     token_hash: tokenHash,
-    recipient_email: body.emails.join(', '),
+    recipient_email: recipients.join(', '),
     expires_at: expiresAt,
     created_by: auth.user.id,
   });
   if (insertError) return json({ error: 'Não foi possível criar o link de assinatura.' }, 500);
 
   const link = `${origin}/assinatura-entrega/${token}`;
-  const customMessage = body.mensagem?.trim();
   const html = `<div style="font-family:Arial,sans-serif;max-width:600px;color:#222;line-height:1.5">
     <h2 style="color:#111">Delivery signature — ${esc(order.numero_ordem)}</h2>
     <p>Hello${order.cliente_nome ? ` ${esc(order.cliente_nome)}` : ''},</p>
-    <p>${esc(customMessage || `Please confirm receipt of ${order.equipamento || 'your equipment'} by signing the delivery receipt.`)}</p>
+    <p>${esc(`Please confirm receipt of ${order.equipamento || 'your equipment'} by signing the delivery receipt.`)}</p>
     <p style="margin:28px 0"><a href="${esc(link)}" style="background:#d92b2b;color:#fff;padding:13px 22px;border-radius:6px;text-decoration:none;font-weight:bold">Sign delivery receipt</a></p>
     <p>You can sign on your phone or computer. You may also download or print the PDF. Enter your phone number to continue; if it is not recognized, enter your full name.</p>
     <p style="font-size:12px;color:#666">This secure link expires in 7 days and can be used for one signature.</p>
     <p>Best regards,<br><strong>${esc(companyName)}</strong></p>
   </div>`;
   try {
-    await sendSmtp(gmailUser, gmailPassword, `${companyName} <${gmailUser}>`, body.emails,
+    await sendSmtp(gmailUser, gmailPassword, `${companyName} <${gmailUser}>`, recipients,
       `Delivery signature required - ${order.numero_ordem}`, html, []);
   } catch (error) {
     console.error('Delivery signature email failed', error instanceof Error ? error.message : String(error));

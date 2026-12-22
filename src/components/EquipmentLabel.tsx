@@ -6,6 +6,8 @@ import { Printer, Download, FileCode, Send } from "lucide-react";
 import { toast } from "sonner";
 import QRCode from "qrcode";
 import { useEmpresa } from "@/contexts/EmpresaContext";
+import { followUpKey, publicOrderQuery } from "@/lib/follow-up";
+import { supportsFollowUp } from "@/lib/company-features";
 import { DxfWriter, point3d } from "@tarikjabiri/dxf";
 import engrenagemLogo from "@/assets/engrenagem-logo-preto.png";
 
@@ -24,9 +26,19 @@ const GRAVACAO_WEBHOOK_URL = import.meta.env.VITE_N8N_GRAVACAO_WEBHOOK_URL || ''
 export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
   const { empresaAtual } = useEmpresa();
   // Inclui a empresa no link do QR: o mesmo número de ordem pode existir em empresas diferentes
+  // MEC HYDRO: o link também leva a chave que libera o acompanhamento (Service Updates) para o cliente
+  const [followKey, setFollowKey] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    setFollowKey(null);
+    if (empresaAtual?.id && supportsFollowUp(empresaAtual.nome)) {
+      followUpKey(empresaAtual.id, equipment.numeroOrdem).then((key) => { if (active) setFollowKey(key); });
+    }
+    return () => { active = false; };
+  }, [empresaAtual?.id, empresaAtual?.nome, equipment.numeroOrdem]);
   const buildQrUrl = () =>
     `${window.location.origin}/ordem/${encodeURIComponent(equipment.numeroOrdem)}` +
-    (empresaAtual?.id ? `?e=${empresaAtual.id}` : "");
+    publicOrderQuery(empresaAtual?.id, followKey);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [logoDataUrl, setLogoDataUrl] = useState<string>("");
   const [sendingToLaser, setSendingToLaser] = useState(false);
@@ -51,7 +63,7 @@ export function EquipmentLabel({ equipment, onClose }: EquipmentLabelProps) {
     };
 
     generateQRCode();
-  }, [equipment]);
+  }, [equipment, followKey, empresaAtual?.id]);
 
   useEffect(() => {
     const img = new Image();
