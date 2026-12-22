@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { emailAlreadyRegistered, joinWithExistingAccount } from '@/lib/accept-invite';
 import fixzysLogo from '@/assets/hydrofix-logo.png';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Building2, Loader2, CheckCircle2, Ticket, ArrowLeft, Mail } from 'lucide-react';
@@ -182,12 +183,23 @@ export default function Auth() {
         }
       });
 
-      if (authError) {
-        if (authError.message.includes('already registered')) {
-          toast.error(companyUiText("Este email já está cadastrado. Faça login na sua conta."));
-        } else {
-          toast.error(authError.message);
+      if (emailAlreadyRegistered(authError, authData?.user)) {
+        // The email already has an account (for example from the customer dashboard): its own password joins the company.
+        const joined = await joinWithExistingAccount(conviteForm.email, conviteForm.senha, tokenInput);
+        if (joined.ok === false) {
+          toast.error(joined.reason === 'wrong-password'
+            ? companyUiText("Este email já tem uma conta. Digite a senha dessa conta para entrar na empresa, ou use Esqueci minha senha.")
+            : joined.message || companyUiText("Erro ao vincular conta. Entre em contato com o administrador."));
+          return;
         }
+        toast.success(companyUiText("Acesso à empresa liberado!"));
+        await refetchUserRole();
+        window.location.assign('/');
+        return;
+      }
+
+      if (authError) {
+        toast.error(authError.message);
         return;
       }
 

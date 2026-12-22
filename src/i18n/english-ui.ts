@@ -683,6 +683,8 @@ export const englishUi: Record<string, string> = {
   "Conta criada com sucesso!": "Account created successfully!",
   "Erro ao criar conta. Tente novamente.": "Error creating account. Please try again.",
   "Email ou senha incorretos": "Incorrect email or password",
+  "Este email já tem uma conta. Digite a senha dessa conta para entrar na empresa, ou use Esqueci minha senha.": "This email already has an account. Enter that account's password to join the company, or use Forgot my password.",
+  "Acesso à empresa liberado!": "Company access granted!",
   "Login realizado com sucesso!": "Signed in successfully!",
   "Por favor, insira seu email": "Please enter your email",
   "Email de recuperação enviado!": "Password reset email sent!",
