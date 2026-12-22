@@ -1,5 +1,9 @@
 # Current tasks
 
+## MEC HYDRO employee invitation — 22 Dec
+- [ ] Create an email-bound invitation for Leonardo with the requested Gestor role (blocked: no authenticated authorized issuer session; no MEC HYDRO owner membership found). Use the existing invitation screen rather than inventing created_by attribution.
+- [ ] Leonardo accepts the invitation and sets his own password (awaits employee).
+
 ## Customer dashboard navigation
 - [x] Document, photo and signature previews and linked service details stay inside the customer dashboard with Home and Back to service details.
 - [x] 24 focused tests passed; running portal exercised on desktop/mobile with sample account data, Home without reauthentication, and unknown order rejection.
