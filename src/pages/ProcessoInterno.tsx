@@ -2,6 +2,7 @@ import { CompanyText } from "@/components/CompanyText";
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,7 @@ type StatusInfo = {
 
 export default function ProcessoInterno() {
   const { numeroOrdem } = useParams<{ numeroOrdem: string }>();
+  const { canSeePrices } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [naoEncontrado, setNaoEncontrado] = useState(false);
@@ -126,8 +128,8 @@ export default function ProcessoInterno() {
           list.push({
             area: "Orçamento",
             status: o.status,
-            detalhes: `Nº ${o.numero} • $ ${valorFinal.toFixed(2)}`,
-            link: `/orcamentos`,
+            detalhes: canSeePrices === false ? `Nº ${o.numero}` : `Nº ${o.numero} • $ ${valorFinal.toFixed(2)}`,
+            link: canSeePrices === false ? undefined : `/orcamentos`,
             icon: FileText,
             variant: o.status === "aprovado" ? "default" : "secondary",
           });
@@ -154,7 +156,7 @@ export default function ProcessoInterno() {
       }
     };
     carregar();
-  }, [numeroOrdem]);
+  }, [numeroOrdem, canSeePrices]);
 
   const statusIcon = (s: string) => {
     const lower = s.toLowerCase();

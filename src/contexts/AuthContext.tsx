@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, ReactNode, useCallback } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
+import { canSeePrices as pricesAllowed, resolvePermission, userOverrides, type UserPermissionRow } from '@/lib/user-permissions';
 
 type AppRole = 'admin' | 'gestor' | 'operador';
 
@@ -14,6 +15,9 @@ interface AuthContextType {
   signUp: (email: string, password: string, nome: string) => Promise<{ error: any }>;
   signOut: () => Promise<void>;
   hasPermission: (menuItem: string) => boolean;
+  /** False only for a user whose own permissions deny prices in the active company. */
+  canSeePrices: boolean;
+  setPermissionCompany: (empresaId: string | null) => void;
   refetchUserRole: () => Promise<void>;
 }
 
@@ -25,6 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [userRole, setUserRole] = useState<AppRole | null>(null);
   const [loading, setLoading] = useState(true);
   const [menuPermissions, setMenuPermissions] = useState<Record<string, boolean>>({});
+  const [userPermissionRows, setUserPermissionRows] = useState<UserPermissionRow[]>([]);
+  const [permissionsFailed, setPermissionsFailed] = useState(false);
+  const [permissionCompany, setPermissionCompany] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const fetchUserRoleAndPermissions = useCallback(async (userId: string) => {
@@ -78,6 +85,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       console.log('[AuthContext] ✅ Role validado e definido:', role);
+
+      // The user's own permissions come before the role is published, so no screen opens on role rules alone.
+      const { data: ownPermissions, error: ownError } = await supabase
+        .from('user_permissions')
+        .select('empresa_id, menu_item, can_access')
+        .eq('user_id', userId);
+      setPermissionsFailed(Boolean(ownError));
+      setUserPermissionRows((ownPermissions || []) as UserPermissionRow[]);
       setUserRole(role);
 
       // Admin sempre tem todas as permissões - não precisa buscar
@@ -227,6 +242,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    setUserPermissionRows([]);
+    setPermissionsFailed(false);
     setUser(null);
     setSession(null);
     setUserRole(null);
@@ -234,22 +251,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate('/auth');
   };
 
+  const overrides = useMemo(() => userOverrides(userPermissionRows, permissionCompany), [userPermissionRows, permissionCompany]);
+  // When the user's own permissions could not be read, nothing opens: a restricted user must never fall back to role rules.
+  const canSeePrices = !permissionsFailed && pricesAllowed(overrides);
+
   const hasPermission = useCallback((menuItem: string): boolean => {
-    if (!userRole) {
-      console.log('[AuthContext] 🚫 hasPermission negado: usuário sem role para item:', menuItem);
-      return false;
-    }
-    
-    if (userRole === 'admin') {
-      console.log('[AuthContext] ✅ hasPermission concedido: ADMIN tem acesso total ao item:', menuItem);
-      return true;
-    }
-    
-    const hasAccess = menuPermissions[menuItem] === true;
-    console.log('[AuthContext]', hasAccess ? '✅' : '🚫', 'hasPermission para', menuItem, '- Role:', userRole, '- Tem acesso:', hasAccess);
-    
-    return hasAccess;
-  }, [userRole, menuPermissions]);
+    if (permissionsFailed) return false;
+    return resolvePermission({ role: userRole, rolePermissions: menuPermissions, overrides, item: menuItem });
+  }, [userRole, menuPermissions, overrides, permissionsFailed]);
 
   const refetchUserRole = useCallback(async () => {
     if (user) {
@@ -269,6 +278,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signUp,
         signOut,
         hasPermission,
+        canSeePrices,
+        setPermissionCompany,
         refetchUserRole,
       }}
     >

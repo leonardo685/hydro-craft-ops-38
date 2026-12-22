@@ -572,6 +572,7 @@ export type Database = {
           empresa_id: string
           expires_at: string
           id: string
+          permissoes: Json | null
           role: Database["public"]["Enums"]["app_role"]
           token: string
           used: boolean
@@ -586,6 +587,7 @@ export type Database = {
           empresa_id: string
           expires_at?: string
           id?: string
+          permissoes?: Json | null
           role?: Database["public"]["Enums"]["app_role"]
           token?: string
           used?: boolean
@@ -599,6 +601,7 @@ export type Database = {
           empresa_id?: string
           expires_at?: string
           id?: string
+          permissoes?: Json | null
           role?: Database["public"]["Enums"]["app_role"]
           token?: string
           used?: boolean
@@ -3745,6 +3748,55 @@ export type Database = {
           },
         ]
       }
+      user_permissions: {
+        Row: {
+          can_access: boolean
+          created_at: string
+          empresa_id: string
+          id: string
+          menu_item: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          can_access: boolean
+          created_at?: string
+          empresa_id: string
+          id?: string
+          menu_item: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          can_access?: boolean
+          created_at?: string
+          empresa_id?: string
+          id?: string
+          menu_item?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_permissions_empresa_id_fkey"
+            columns: ["empresa_id"]
+            isOneToOne: false
+            referencedRelation: "empresas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_permissions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -3851,6 +3903,15 @@ export type Database = {
         Args: { p_cliente_id: string; p_empresa_id: string }
         Returns: Json
       }
+      definir_permissoes_usuario: {
+        Args: { p_empresa_id: string; p_permissoes: Json; p_user_id: string }
+        Returns: number
+      }
+      empresa_sem_membros: { Args: { _empresa_id: string }; Returns: boolean }
+      empresas_sem_precos: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       excluir_orcamento_rejeitado: {
         Args: { p_empresa_id: string; p_orcamento_id: string }
         Returns: string
@@ -3906,6 +3967,7 @@ export type Database = {
         Args: { p_empresa_id: string; p_ids: string[]; p_ignorar: boolean }
         Returns: number
       }
+      is_empresa_owner: { Args: { _empresa_id: string }; Returns: boolean }
       limpar_itens_duplicados: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3918,6 +3980,8 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      permissoes_validas: { Args: { p: Json }; Returns: boolean }
+      pode_gerenciar_usuario: { Args: { _user_id: string }; Returns: boolean }
       publicar_follow_up: {
         Args: { p_update_id: string; p_user_id: string }
         Returns: string

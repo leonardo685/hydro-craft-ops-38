@@ -17,6 +17,10 @@ import { toast } from 'sonner';
 import { Shield, Users, FileText, ClipboardCheck, DollarSign, Plus, Pencil, X, Check, Building2, ChevronDown, ChevronRight, UserPlus, Trash2, Crown } from 'lucide-react';
 import { ConvidarUsuarioModal } from '@/components/ConvidarUsuarioModal';
 import { CriarEmpresaModal } from '@/components/CriarEmpresaModal';
+import { UserPermissionsDialog } from '@/components/permissions/UserPermissionsDialog';
+import { useEmpresa } from '@/contexts/EmpresaContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { supportsUserPermissions } from '@/lib/company-features';
 import { useEmpresaId } from '@/hooks/use-empresa-id';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 
@@ -86,6 +90,10 @@ const menuItems = [
 
 export default function AdminPermissions() {
   const { empresaId } = useEmpresaId();
+  const { empresaAtual, isOwner: donoDaEmpresa } = useEmpresa();
+  const { user: usuarioAtual } = useAuth();
+  const podeDefinirPermissoes = donoDaEmpresa && supportsUserPermissions(empresaAtual?.nome);
+  const [usuarioPermissoes, setUsuarioPermissoes] = useState<{ id: string; nome: string; email: string } | null>(null);
   const [users, setUsers] = useState<UserData[]>([]);
   const [usersEmpresaAtual, setUsersEmpresaAtual] = useState<(UserData & { userEmpresaId: string; isOwner: boolean })[]>([]);
   const [permissions, setPermissions] = useState<MenuPermission[]>([]);
@@ -529,6 +537,12 @@ export default function AdminPermissions() {
                             </Select>
                           </TableCell>
                           <TableCell className="text-right">
+                            {podeDefinirPermissoes && !user.isOwner && user.id !== usuarioAtual?.id && (
+                              <Button variant="outline" size="sm" className="mr-2" onClick={() => setUsuarioPermissoes({ id: user.id, nome: user.nome, email: user.email })}>
+                                <Shield className="h-4 w-4 mr-1" />
+                                Permissions
+                              </Button>
+                            )}
                             <AlertDialog>
                               <AlertDialogTrigger asChild>
                                 <Button 
@@ -1059,6 +1073,14 @@ export default function AdminPermissions() {
         </Dialog>
 
         {/* Modal de Convidar Usuário */}
+        {empresaId && (
+          <UserPermissionsDialog
+            open={!!usuarioPermissoes}
+            onOpenChange={(aberto) => { if (!aberto) setUsuarioPermissoes(null); }}
+            empresaId={empresaId}
+            user={usuarioPermissoes}
+          />
+        )}
         <ConvidarUsuarioModal 
           open={convidarModalOpen}
           onOpenChange={setConvidarModalOpen}

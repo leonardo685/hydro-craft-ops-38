@@ -59,7 +59,7 @@ import { hasFiscalBilling } from "@/lib/company-features";
 export function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { hasPermission, signOut, userRole } = useAuth();
+  const { hasPermission, signOut, userRole, canSeePrices } = useAuth();
   const { t, language } = useLanguage();
   const { empresaAtual, empresas } = useEmpresa();
 
@@ -274,10 +274,12 @@ export function AppSidebar() {
                 <span>{t('menu.permissoes')}</span>
               </DropdownMenuItem>
               )}
+              {canSeePrices !== false && (
               <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/historico-lancamentos')}>
                 <History className="mr-2 h-4 w-4" />
                 <span>{language === 'en' ? 'Transaction History' : companyUiText("Histórico de Lançamentos")}</span>
               </DropdownMenuItem>
+              )}
               <DropdownMenuItem className="cursor-pointer" onClick={() => navigate('/configuracoes')}>
                 <Settings className="mr-2 h-4 w-4" />
                 <span>{t('menu.configuracoes')}</span>

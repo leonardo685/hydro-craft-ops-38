@@ -85,3 +85,8 @@ export function supportsCustomerDocuments(companyName: string | null | undefined
 export function supportsQuoteDelivery(companyName: string | null | undefined): boolean {
   return !hasFiscalBilling(companyName);
 }
+
+/** Per-user permissions and price-free employee access, managed by the company owner, are a MEC HYDRO (US) workflow. */
+export function supportsUserPermissions(companyName: string | null | undefined): boolean {
+  return !hasFiscalBilling(companyName);
+}

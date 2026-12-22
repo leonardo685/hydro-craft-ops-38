@@ -121,7 +121,7 @@ Deno.test({
       route = async (r) => {
         const auth = verified(r); if (auth) return auth;
         const table = new URL(r.url).pathname.split('/').pop()!;
-        if (table === 'convites_empresa' && r.method === 'GET') return Response.json({ id: TARGET, empresa_id: OWN, email: 'person@example.com', role: 'operador', expires_at: '2099-01-01T00:00:00Z', used: false });
+        if (table === 'convites_empresa' && r.method === 'GET') return Response.json({ id: TARGET, empresa_id: OWN, email: 'person@example.com', role: 'operador', expires_at: '2099-01-01T00:00:00Z', used: false, permissoes: { recebimentos: true, precos: false } });
         writes.push({ table, body: await r.json() });
         return Response.json(table === 'convites_empresa' ? [{ id: TARGET }] : []);
       };
@@ -129,6 +129,11 @@ Deno.test({
       assertEquals(accepted.status, 200);
       assertEquals(writes.find(w => w.table === 'user_empresas')!.body, { user_id: USER, empresa_id: OWN, is_owner: false });
       assertEquals(writes.find(w => w.table === 'user_roles')!.body, { user_id: USER, role: 'operador' });
+      // Starting permissions come only from the saved invitation, for its own company and the signed-in user.
+      assertEquals(writes.find(w => w.table === 'user_permissions')!.body, [
+        { empresa_id: OWN, user_id: USER, menu_item: 'recebimentos', can_access: true },
+        { empresa_id: OWN, user_id: USER, menu_item: 'precos', can_access: false },
+      ]);
     } finally {
       serve.restore(); fetchMock.restore();
       names.forEach((n, i) => before[i] === undefined ? Deno.env.delete(n) : Deno.env.set(n, before[i]!));

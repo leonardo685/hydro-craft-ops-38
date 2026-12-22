@@ -7,10 +7,12 @@ import { hasFiscalBilling } from '@/lib/company-features';
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requiredPermission?: string;
+  /** Screens that show money without a menu permission of their own. */
+  requiresPrices?: boolean;
 }
 
-export function ProtectedRoute({ children, requiredPermission }: ProtectedRouteProps) {
-  const { user, loading, hasPermission } = useAuth();
+export function ProtectedRoute({ children, requiredPermission, requiresPrices }: ProtectedRouteProps) {
+  const { user, loading, hasPermission, canSeePrices } = useAuth();
   const { empresaAtual, loading: empresaLoading } = useEmpresa();
 
   if (loading || (requiredPermission === 'faturamento' && empresaLoading)) {
@@ -32,7 +34,7 @@ export function ProtectedRoute({ children, requiredPermission }: ProtectedRouteP
     return <Navigate to="/" replace />;
   }
 
-  if (requiredPermission && !hasPermission(requiredPermission)) {
+  if ((requiredPermission && !hasPermission(requiredPermission)) || (requiresPrices && canSeePrices === false)) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="text-center max-w-md">

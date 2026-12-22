@@ -171,3 +171,9 @@
 - [x] Protect backend actions, invitation roles, payment records, reconciliation, document downloads and application links.
 - [x] Test and deploy the safe changes; 52 selected findings marked fixed. 13 app tests, 14 backend tests, thirteen function typechecks, ten database checks, stranger role-probe check, invitation browser check and four live denied requests passed.
 - [ ] (awaits owner approval) Resolve sharing-policy findings: public QR follow-ups, saved-only email recipients/messages, instant file-link revocation, public company contact information, public visit history and trust of undo history. Eleven selected findings stay active; do not restrict these user-facing features without approval.
+
+## Employee access without prices and per-user permissions — 22 Dec
+- [x] Per-user permissions saved per company, changed only by the company owner (support@mechydro.com for MEC HYDRO); roles and membership limited to the same company.
+- [x] Employee access (receiving and orders, no prices) in the permissions screen and in invitations; price screens closed for users without prices.
+- [ ] Quote totals and the ledger remain readable through the data service for a technical user without prices, because order and delivery screens read those records; closing it needs those screens reworked (awaits owner decision).
+- [ ] Real sign-in as an invited employee awaits the owner; no account was created for tests.

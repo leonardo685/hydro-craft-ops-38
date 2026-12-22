@@ -11,6 +11,9 @@ import { Link2, Copy, Trash2, UserPlus, Clock, Mail } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useEmpresa } from '@/contexts/EmpresaContext';
+import { supportsUserPermissions } from '@/lib/company-features';
+import { EMPLOYEE_ACCESS } from '@/lib/user-permissions';
 
 interface Convite {
   id: string;
@@ -19,6 +22,7 @@ interface Convite {
   role: 'admin' | 'gestor' | 'operador';
   expires_at: string;
   created_at: string;
+  permissoes?: Record<string, boolean> | null;
 }
 
 interface ConvidarUsuarioModalProps {
@@ -30,6 +34,10 @@ interface ConvidarUsuarioModalProps {
 
 export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess }: ConvidarUsuarioModalProps) {
   const { user } = useAuth();
+  const { empresas } = useEmpresa();
+  // Employee access is offered only when the invitation is for a company that uses per-user permissions.
+  const ofereceAcessoFuncionario = supportsUserPermissions(empresas.find((empresa) => empresa.id === empresaId)?.nome);
+  const [acessoFuncionario, setAcessoFuncionario] = useState(false);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<'admin' | 'gestor' | 'operador'>('operador');
@@ -43,6 +51,7 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
       setGeneratedLink('');
       setEmail('');
       setRole('operador');
+      setAcessoFuncionario(false);
     }
   }, [open, empresaId]);
 
@@ -51,14 +60,14 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
     try {
       const { data, error } = await supabase
         .from('convites_empresa')
-        .select('id, token, email, role, expires_at, created_at')
+        .select('id, token, email, role, expires_at, created_at, permissoes')
         .eq('empresa_id', empresaId)
         .eq('used', false)
         .gt('expires_at', new Date().toISOString())
         .order('created_at', { ascending: false });
 
       if (error) throw error;
-      setConvites(data || []);
+      setConvites((data || []) as Convite[]);
     } catch (error) {
       console.error('Erro ao buscar convites:', error);
     } finally {
@@ -79,7 +88,8 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
         .insert({
           empresa_id: empresaId,
           email: email.trim() || null,
-          role: role,
+          role: ofereceAcessoFuncionario && acessoFuncionario ? 'operador' : role,
+          permissoes: ofereceAcessoFuncionario && acessoFuncionario ? EMPLOYEE_ACCESS : null,
           created_by: user.id
         })
         .select('token')
@@ -174,7 +184,23 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
               </p>
             </div>
 
-            <div className="space-y-2">
+            {ofereceAcessoFuncionario && (
+              <div className="space-y-2">
+                <Label>Access</Label>
+                <Select value={acessoFuncionario ? 'employee' : 'role'} onValueChange={(value) => setAcessoFuncionario(value === 'employee')}>
+                  <SelectTrigger aria-label="Access">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="role">Follow the user role below</SelectItem>
+                    <SelectItem value="employee">Employee: receiving and orders, no prices</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">You can change each user's permissions later in Users and Roles.</p>
+              </div>
+            )}
+
+            <div className={ofereceAcessoFuncionario && acessoFuncionario ? 'hidden' : 'space-y-2'}>
               <Label><CompanyText text={"Função do usuário"} /></Label>
               <Select value={role} onValueChange={(value: 'admin' | 'gestor' | 'operador') => setRole(value)}>
                 <SelectTrigger>
@@ -248,6 +274,9 @@ export function ConvidarUsuarioModal({ open, onOpenChange, empresaId, onSuccess 
                         <span className="text-xs px-2 py-0.5 rounded bg-muted">
                           {getRoleLabel(convite.role)}
                         </span>
+                        {convite.permissoes && convite.permissoes.precos === false && (
+                          <span className="text-xs px-2 py-0.5 rounded bg-muted">No prices</span>
+                        )}
                       </div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
                         <Clock className="h-3 w-3" />

@@ -1,1 +1,2 @@
 - Quote-only deliveries: `supportsQuoteDelivery`; `quoteDeliveryTarget` sends quotes with orders to the order so invoices get one record.
+- Per-user access lives in `user_permissions` (rules in `src/lib/user-permissions.ts`, gated by `supportsUserPermissions`): written only by the owner-checked `definir_permissoes_usuario` or by `aceitar-convite` from the saved invitation; a denied `precos` entry closes price screens in `hasPermission` and price tables through restrictive policies, so new price screens/tables must join both.

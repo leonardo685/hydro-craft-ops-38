@@ -17,7 +17,7 @@ Deno.serve(async (req) => {
     const admin = serviceClient();
 
     const { data: convite } = await admin.from('convites_empresa')
-      .select('id, empresa_id, role, email, expires_at, used')
+      .select('id, empresa_id, role, email, expires_at, used, permissoes')
       .eq('token', parsed.data.token).eq('used', false).gt('expires_at', new Date().toISOString()).maybeSingle();
     if (!convite) return json({ error: 'Convite inválido, expirado ou já utilizado' }, 400);
 
@@ -60,6 +60,23 @@ Deno.serve(async (req) => {
       console.error('Erro ao atribuir role:', roleError.message);
       await release();
       return json({ error: 'Erro ao atribuir role' }, 500);
+    }
+    // Starting permissions chosen by the company owner on the invitation; the caller never supplies them.
+    const permissoes = convite.permissoes && typeof convite.permissoes === 'object' && !Array.isArray(convite.permissoes)
+      ? Object.entries(convite.permissoes as Record<string, unknown>).filter(([, value]) => typeof value === 'boolean')
+      : [];
+    if (permissoes.length) {
+      const { error: permissaoError } = await admin.from('user_permissions').upsert(
+        permissoes.map(([menu_item, can_access]) => ({ empresa_id: convite.empresa_id, user_id: userId, menu_item, can_access })),
+        { onConflict: 'empresa_id,user_id,menu_item' },
+      );
+      if (permissaoError) {
+        // Without the restrictions the account would open with wider access than the owner chose, so it is not linked.
+        console.error('Erro ao aplicar permissões do convite:', permissaoError.message);
+        await admin.from('user_empresas').delete().eq('user_id', userId).eq('empresa_id', convite.empresa_id).eq('is_owner', false);
+        await release();
+        return json({ error: 'Erro ao aplicar permissões do convite' }, 500);
+      }
     }
     return json({ success: true, message: 'Convite aceito com sucesso' });
   } catch (error) {

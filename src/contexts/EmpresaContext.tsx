@@ -49,13 +49,17 @@ const EmpresaContext = createContext<EmpresaContextType | undefined>(undefined);
 const EMPRESA_STORAGE_KEY = 'empresa_atual_id';
 
 export function EmpresaProvider({ children }: { children: ReactNode }) {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, setPermissionCompany } = useAuth();
   const { setCompanyLanguage } = useLanguage();
   const [empresaAtual, setEmpresaAtual] = useState<Empresa | null>(null);
   const [empresas, setEmpresas] = useState<Empresa[]>([]);
   const [userEmpresas, setUserEmpresas] = useState<UserEmpresa[]>([]);
   const [loading, setLoading] = useState(true);
   const [isOwner, setIsOwner] = useState(false);
+
+  useEffect(() => {
+    setPermissionCompany?.(empresaAtual?.id ?? null);
+  }, [empresaAtual?.id, setPermissionCompany]);
 
   useEffect(() => {
     if (empresaAtual) setCompanyLanguage(empresaAtual.nome);
