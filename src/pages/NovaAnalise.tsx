@@ -13,6 +13,8 @@ import { QuantityInput } from "@/components/QuantityInput";
 import { useNavigate, useParams } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { useRecebimentos } from "@/hooks/use-recebimentos";
+import { PasteOrderTextDialog } from "@/components/orders/PasteOrderTextDialog";
+import { mergeMachining, mergeNotes, mergeParts, type OrderText } from "@/lib/order-text";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useSupplierRequest } from "@/hooks/use-supplier-request";
@@ -141,6 +143,15 @@ const NovaOrdemServico = () => {
   // Arrays para múltiplos serviços e usinagens adicionais
   const [servicosAdicionais, setServicosAdicionais] = useState<Array<{ quantidade: number; nome: string; codigo?: string }>>([]);
   const [usinagemAdicional, setUsinagemAdicional] = useState<Array<{ quantidade: number; nome: string; codigo?: string }>>([]);
+
+  // Pasted technical text: only fields found in the text change; existing parts and notes are kept.
+  const aplicarTextoColado = (r: OrderText) => {
+    setDadosTecnicos(prev => ({ ...prev, camisa: r.camisa || prev.camisa, hasteComprimento: r.haste || prev.hasteComprimento, curso: r.curso || prev.curso }));
+    setPecasUtilizadas(prev => mergeParts(prev, r.pecas));
+    setUsinagemAdicional(prev => mergeMachining(prev, r.usinagem));
+    setFormData(prev => ({ ...prev, observacoes: mergeNotes(prev.observacoes, r.observacoes) }));
+  };
+
   
   // Campos temporários para novos itens
   const [novoServicoAdicional, setNovoServicoAdicional] = useState({ quantidade: 1, nome: "", codigo: "" });
@@ -2049,6 +2060,7 @@ const NovaOrdemServico = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+              <PasteOrderTextDialog onApply={aplicarTextoColado} />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <Label className="text-sm font-medium text-muted-foreground">{t('novaAnalise.client')}</Label>

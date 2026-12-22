@@ -22,6 +22,8 @@ import { cn } from "@/lib/utils";
 import { hasFiscalBilling, supportsFollowUp } from "@/lib/company-features";
 import { FollowUpActivationDialog } from "@/components/followup/FollowUpActivationDialog";
 import { useSupplierRequest } from "@/hooks/use-supplier-request";
+import { PasteOrderTextDialog } from "@/components/orders/PasteOrderTextDialog";
+import { mergeMachining, mergeNotes, mergeParts, type OrderText } from "@/lib/order-text";
 
 const NovaOrdemDireta = () => {
   const navigate = useNavigate();
@@ -750,6 +752,14 @@ const NovaOrdemDireta = () => {
     }
   };
 
+  // Pasted technical text: only fields found in the text change; existing parts and notes are kept.
+  const aplicarTextoColado = (r: OrderText) => {
+    setDadosTecnicos(prev => ({ ...prev, camisa: r.camisa || prev.camisa, hasteComprimento: r.haste || prev.hasteComprimento, curso: r.curso || prev.curso }));
+    setPecasUtilizadas(prev => mergeParts(prev, r.pecas));
+    setUsinagemAdicional(prev => mergeMachining(prev, r.usinagem));
+    setFormData(prev => ({ ...prev, observacoes: mergeNotes(prev.observacoes, r.observacoes) }));
+  };
+
   const handleSave = async () => {
     // Proteção contra múltiplos cliques
     if (submittingRef.current || isSaving) return;
@@ -883,6 +893,7 @@ const NovaOrdemDireta = () => {
             <CardDescription><CompanyText text={"Dados principais da ordem de serviço"} /></CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <PasteOrderTextDialog onApply={aplicarTextoColado} />
             {/* Copiar Ordem Existente */}
             <div className="p-3 border border-dashed border-primary/30 rounded-lg bg-primary/5">
               <Label className="text-sm font-medium flex items-center gap-2 mb-2">
