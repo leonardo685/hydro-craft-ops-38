@@ -183,3 +183,7 @@
 ## Preencher ordem com texto colado
 - [x] Colar e conferir texto em Nova Ordem Direta e Nova Análise, preservando informações e idioma da empresa.
 - [x] Nove testes passaram; conferência nas duas telas com sessão e tradução simuladas, sem criar ordem real. O exemplo preenche medidas, quatro vedações, usinagem e observações. Tradução real e salvamento em conta real não foram exercitados.
+
+## Texto colado na ordem — documento em seções
+- [x] Reconhecer seções numeradas, peças com ×, medidas em polegadas/mm, serviços, usinagem e notas
+- [x] Preços do texto como "preço sugerido" nas observações

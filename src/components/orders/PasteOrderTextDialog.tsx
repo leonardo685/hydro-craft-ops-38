@@ -21,14 +21,29 @@ async function toEnglish(result: OrderText): Promise<OrderText> {
     if (error || typeof data?.text !== "string" || !data.text.trim()) throw new Error("Translation failed");
     return data.text as string;
   };
-  const [pecas, usinagem, observacoes, ignoradas] = await Promise.all([
-    Promise.all(result.pecas.map(async p => ({ ...p, peca: await one(p.peca, "part description") }))),
-    Promise.all(result.usinagem.map(async u => ({ ...u, nome: await one(u.nome, "machining service description") }))),
+  // One request per list keeps a long document from firing dozens of calls; fall back to one per line if the lines do not come back one-to-one.
+  const many = async (texts: string[], field: string) => {
+    if (texts.length < 2) return Promise.all(texts.map(t => one(t, field)));
+    const joined = texts.join("\n");
+    if (joined.length <= MAX && !texts.some(t => t.includes("\n"))) {
+      const lines = (await one(joined, `${field} (one item per line, keep the same number of lines)`)).split("\n").map(l => l.trim()).filter(Boolean);
+      if (lines.length === texts.length) return lines;
+    }
+    return Promise.all(texts.map(t => one(t, field)));
+  };
+  const [pecaTexts, usinagemTexts, servicoTexts, observacoes, ignoradas, tipoEquipamento] = await Promise.all([
+    many(result.pecas.map(p => p.peca), "part description"),
+    many(result.usinagem.map(u => u.nome), "machining service description"),
+    many(result.servicos.map(u => u.nome), "service description"),
     one(result.observacoes, "observations notes"),
-    Promise.all(result.ignoradas.map(text => one(text, "observations notes"))),
+    many(result.ignoradas, "observations notes"),
+    one(result.tipoEquipamento, "equipment type"),
   ]);
+  const pecas = result.pecas.map((p, i) => ({ ...p, peca: pecaTexts[i] }));
+  const usinagem = result.usinagem.map((u, i) => ({ ...u, nome: usinagemTexts[i] }));
+  const servicos = result.servicos.map((u, i) => ({ ...u, nome: servicoTexts[i] }));
   if (localStorage.getItem("empresa_atual_id") !== empresaId) throw new Error("Company changed");
-  return { ...result, pecas, usinagem, observacoes, ignoradas };
+  return { ...result, tipoEquipamento, pecas, usinagem, servicos, observacoes, ignoradas };
 }
 
 export function PasteOrderTextDialog({ onApply }: { onApply: (result: OrderText) => void }) {
@@ -45,7 +60,10 @@ export function PasteOrderTextDialog({ onApply }: { onApply: (result: OrderText)
     setBusy(true);
     setError("");
     try {
-      onApply(en ? await toEnglish(parsed) : parsed);
+      const result = en ? await toEnglish(parsed) : parsed;
+      // Prices go to the order's observations as suggested prices, never into the part descriptions.
+      const prices = result.precos.length ? `${en ? "Suggested prices" : "Preços sugeridos"}:\n${result.precos.map(p => `- ${p}`).join("\n")}` : "";
+      onApply({ ...result, observacoes: [result.observacoes, prices].filter(Boolean).join("\n") });
       toast.success(en ? "Order filled from the pasted text. Review before saving." : "Ordem preenchida com o texto colado. Confira antes de salvar.");
       setText("");
       setOpen(false);
@@ -57,6 +75,8 @@ export function PasteOrderTextDialog({ onApply }: { onApply: (result: OrderText)
   };
 
   const dims = [
+    [en ? "Equipment type" : "Tipo de equipamento", parsed.tipoEquipamento],
+    [en ? "Working pressure" : "Pressão de trabalho", parsed.pressao],
     [en ? "Bore" : "Camisa", parsed.camisa],
     [en ? "Rod" : "Haste", parsed.haste],
     [en ? "Stroke" : "Curso", parsed.curso],
@@ -109,13 +129,19 @@ export function PasteOrderTextDialog({ onApply }: { onApply: (result: OrderText)
               {parsed.usinagem.length > 0 && (
                 <div>
                   <p className="font-semibold">{en ? "Machining" : "Usinagem"}</p>
-                  <ul className="mt-1 space-y-1">{parsed.usinagem.map((u, i) => <li key={i} className="break-words">{u.nome}</li>)}</ul>
+                  <ul className="mt-1 space-y-1">{parsed.usinagem.map((u, i) => <li key={i} className="break-words"><span className="font-medium">{u.quantidade}×</span> {u.nome}</li>)}</ul>
+                </div>
+              )}
+              {parsed.servicos.length > 0 && (
+                <div>
+                  <p className="font-semibold">{en ? `Services (${parsed.servicos.length})` : `Serviços (${parsed.servicos.length})`}</p>
+                  <ul className="mt-1 space-y-1">{parsed.servicos.map((u, i) => <li key={i} className="break-words">{u.nome}</li>)}</ul>
                 </div>
               )}
               {parsed.observacoes && (
                 <div>
                   <p className="font-semibold">{en ? "Observations" : "Observações"}</p>
-                  <p className="mt-1 break-words">{parsed.observacoes}</p>
+                  <p className="mt-1 whitespace-pre-line break-words">{parsed.observacoes}</p>
                 </div>
               )}
               {parsed.ignoradas.length > 0 && (
@@ -124,7 +150,13 @@ export function PasteOrderTextDialog({ onApply }: { onApply: (result: OrderText)
                   <ul className="mt-1 space-y-1">{parsed.ignoradas.map((l, i) => <li key={i} className="break-words">{l}</li>)}</ul>
                 </div>
               )}
-              <p className="text-xs text-muted-foreground">{en ? "Found dimensions replace the corresponding fields. Parts and machining are added; existing items are kept. Check quantities before saving. Descriptions are translated to English; codes and measures stay as written." : "As medidas encontradas substituem os campos correspondentes. Peças e usinagem são adicionadas, mantendo os itens existentes. Confira as quantidades antes de salvar."}</p>
+              {parsed.precos.length > 0 && (
+                <div>
+                  <p className="font-semibold">{en ? "Suggested prices (added to observations)" : "Preços sugeridos (vão para as observações)"}</p>
+                  <ul className="mt-1 space-y-1">{parsed.precos.map((l, i) => <li key={i} className="break-words">{l}</li>)}</ul>
+                </div>
+              )}
+              <p className="text-xs text-muted-foreground">{en ? "Found dimensions replace the corresponding fields. Parts, services and machining are added; existing items are kept. Check quantities before saving. Descriptions are translated to English; codes and measures stay as written." : "As medidas encontradas substituem os campos correspondentes. Peças, serviços e usinagem são adicionados, mantendo os itens existentes. Confira as quantidades antes de salvar."}</p>
             </div>
           )}
 

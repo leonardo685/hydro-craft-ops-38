@@ -754,9 +754,10 @@ const NovaOrdemDireta = () => {
 
   // Pasted technical text: only fields found in the text change; existing parts and notes are kept.
   const aplicarTextoColado = (r: OrderText) => {
-    setDadosTecnicos(prev => ({ ...prev, camisa: r.camisa || prev.camisa, hasteComprimento: r.haste || prev.hasteComprimento, curso: r.curso || prev.curso }));
+    setDadosTecnicos(prev => ({ ...prev, tipoEquipamento: prev.tipoEquipamento || r.tipoEquipamento, pressaoTrabalho: r.pressao || prev.pressaoTrabalho, camisa: r.camisa || prev.camisa, hasteComprimento: r.haste || prev.hasteComprimento, curso: r.curso || prev.curso }));
     setPecasUtilizadas(prev => mergeParts(prev, r.pecas));
     setUsinagemAdicional(prev => mergeMachining(prev, r.usinagem));
+    setServicosAdicionais(prev => mergeMachining(prev, r.servicos));
     setFormData(prev => ({ ...prev, observacoes: mergeNotes(prev.observacoes, [...r.ignoradas, r.observacoes].filter(Boolean).join('\n')) }));
   };
 

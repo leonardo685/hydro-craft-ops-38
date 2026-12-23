@@ -26,6 +26,20 @@ describe("PasteOrderTextDialog", () => {
     expect(invoke).not.toHaveBeenCalled();
   });
 
+  it("fills services and puts the prices in the observations as suggested prices, not in the part", async () => {
+    const onApply = vi.fn();
+    render(<PasteOrderTextDialog onApply={onApply} />);
+    fireEvent.click(screen.getByRole("button", { name: "Colar texto" }));
+    fireEvent.change(screen.getByLabelText("Texto"), { target: { value: "1. SEAL KIT\n4 × SPR-7005 – Piston Ring – Unit price: $53.75\n2. SCOPE OF SERVICES\nHoning.\n3. ENGINEERING NOTES\nCheck bore." } });
+    fireEvent.click(screen.getByRole("button", { name: "Preencher ordem" }));
+    await waitFor(() => expect(onApply).toHaveBeenCalledTimes(1));
+    expect(onApply.mock.calls[0][0]).toMatchObject({
+      pecas: [{ quantidade: 4, peca: "SPR-7005 – Piston Ring" }],
+      servicos: [{ quantidade: 1, nome: "Honing" }],
+      observacoes: "Check bore.\nPreços sugeridos:\n- SPR-7005 – Unit price: $53.75",
+    });
+  });
+
   it("translates descriptions for the English company and keeps measures", async () => {
     language = "en";
     invoke.mockResolvedValue({ data: { text: "MOR-96X3 – Nitrile O-ring" }, error: null });
