@@ -200,3 +200,7 @@
 ## Texto colado na ordem — relatório com títulos simples e peças em blocos — 24 Dec
 - [x] Ler títulos sem número, medidas em polegadas/mm fora de seção, uma peça por bloco (Part Number, Quantity, List Price), resumo de custos como preços sugeridos e Technical Requirements nas observações.
 - [x] Testes do leitor e da janela passaram; o relatório enviado preenche 10 peças, 16 serviços, 1 usinagem. Não foi conferido na tela nem com tradução real.
+
+## Texto colado na ordem — títulos numerados e "1x" na frente das peças — 24 Dec
+- [x] Ler relatórios com títulos numerados em escrita normal, quantidade na frente da peça ("1xPart Number", "4x Part Number", "1x O-Ring:") e vários detalhes na mesma linha.
+- [x] 24 testes do leitor passaram; as duas versões do relatório enviado foram coladas na tela de nova ordem (sessão e tradução simuladas): camisa, haste, curso, 10 vedações, 16 serviços, usinagem e observações preenchidos. Tradução real e salvamento em conta real não foram exercitados.

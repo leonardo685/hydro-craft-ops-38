@@ -87,6 +87,15 @@ const PRICE_LABEL = /price|pre[çc]o|total|cost|custo|valor/i;
 const PART_NO_LABEL = /^(part\s*(number|no\.?|#)|p\/n|pn|c[oó]digo|code|refer[eê]nc\w*|ref\.?)$/i;
 /** "568-446V" or "575-449T (proposed part number)": a value that is a part code, not a measure or a material. */
 const CODE = /^[A-Z0-9][A-Z0-9./-]*\d[A-Z0-9./-]*(\s*\(.*\))?$/i;
+/** "1. Scope of Work": the number in front of a title or a list line. */
+const NUMBERED = /^\d{1,3}\s*[.)]\s+(?=\p{L})/u;
+/** "4x Part Number: …" or "1xPart Number: …": the amount written in front of a labelled part. */
+const LEADING_COUNT = /^(\d{1,4})\s*[x×]\s*(\p{L}.*)$/iu;
+const ASSEMBLY = /\b(assembly|conjunto|montagem)\b/i;
+const LABEL_LEAD = 'Nominal|Inside|Outside|Overall|Bore|Rod|Seal|Spigot|Cross|Supply|Unit|List|Part|Groove|Piston|Inner|Outer|Shaft';
+/** Where a second "Label: value" starts on the same line ("Material: Bronze Nominal Inside Diameter: 6.000”"). */
+const LABEL_START = new RegExp(`(?<!\\b(?:${LABEL_LEAD}))\\s+(?=(?:(?:${LABEL_LEAD})\\s+){0,3}(?:Diameter|Height|Width|Thickness|Section|Length|Material|Quantity|Qty|Price|Number|Dimensions|Configuration|Total|Hardness|Size|Depth)\\s*:\\s)`, 'g');
+const splitLabels = (row: string): string[] => PAIR.test(row) ? row.split(LABEL_START).map(tidy).filter(Boolean) : [row];
 const titleCase = (text: string) => tidy(text).toLowerCase().replace(/(^|[\s-])\p{L}/gu, m => m.toUpperCase());
 const word = (label: string, words: string) => new RegExp(`(^|[^\\p{L}])(${words})([^\\p{L}]|$)`, 'u').test(label);
 const noDot = (text: string) => text.replace(/[.;]$/, '');
@@ -155,7 +164,17 @@ export function parseOrderText(raw: string): OrderText {
 
   // Reports with plain titles and blank lines between blocks ("Scope of Work", then one part per block of "Label: value" lines).
   const numberedTitle = (l: string) => { const m = l.match(/^\d{1,3}\s*[.)]\s*(\S.*)$/); return !!m && isSectionTitle(tidy(m[1])); };
-  const plainTitles = lines.filter((l, i) => isPlainTitle(l, lines[i - 1]) && sectionKind(l.toUpperCase()) !== 'other').length;
+  // "1. Scope of Work": the same report with numbers in front of its titles; a numbered list of parts alone is not one.
+  const numberedHeading = (i: number): string | null => {
+    if (!NUMBERED.test(lines[i]) || lines[i - 1]) return null;
+    const t = tidy(lines[i].replace(NUMBERED, ''));
+    return isPlainTitle(t, lines[i - 1]) ? t : null;
+  };
+  const numberedKinds = new Set(lines.map((_, i) => numberedHeading(i)).filter(Boolean).map(t => sectionKind(t!.toUpperCase())));
+  numberedKinds.delete('other');
+  const numberedReport = !lines.some(numberedTitle) && numberedKinds.size >= 2 && Array.from(numberedKinds).some(k => k !== 'parts');
+  const text = numberedReport ? lines.map((l, i) => numberedHeading(i) ?? l) : lines;
+  const plainTitles = text.filter((l, i) => isPlainTitle(l, text[i - 1]) && sectionKind(l.toUpperCase()) !== 'other').length;
   if (!lines.some(numberedTitle) && plainTitles >= 2) {
     let kind: SectionKind = 'specs';
     let started = false;
@@ -165,19 +184,33 @@ export function parseOrderText(raw: string): OrderText {
       if (mach) out.usinagem.push({ quantidade: mach.quantidade, nome: mach.details.length ? `${mach.title}: ${mach.details.join('; ')}` : mach.title, codigo: '' });
       mach = null;
     };
+    // A part name left with nothing under it is still a part.
+    const flushHeading = () => {
+      if (partHeading) out.pecas.push({ quantidade: 1, peca: partHeading });
+      partHeading = '';
+    };
     const partBlock = (block: string[]) => {
-      let rows = block;
+      let lead = 0;
+      let rows = block.map(row => {
+        const m = row.match(LEADING_COUNT);
+        if (!m) return row;
+        if (PAIR.test(m[2])) { lead = parseInt(m[1], 10) || 1; return m[2]; }
+        return ASSEMBLY.test(m[2]) && !/\d\p{L}|\p{L}-?\d{2}/u.test(m[2]) ? m[2] : row;
+      });
       if (!PAIR.test(rows[0]) && !COUNTED.test(rows[0])) {
+        flushHeading();
         partHeading = rows[0];
         group = '';
         rows = rows.slice(1);
         if (!rows.length) return;
       }
+      rows = rows.flatMap(splitLabels);
       const pairs = rows.map(r => r.match(PAIR));
       const isItem = pairs.every(Boolean) && pairs.some(m => QTY_LABEL.test(tidy(m![1])) || PRICE_LABEL.test(m![1]) || PART_NO_LABEL.test(tidy(m![1])) || CODE.test(noDot(tidy(m![2]))));
       if (!isItem) {
         // Measures written under a heading ("Assembly No. 1" / "Spigot Outside Diameter: 226 mm") describe the parts that follow it.
         if (partHeading && pairs.every(Boolean)) { group = [partHeading, ...rows.map(noDot)].join(' – '); partHeading = ''; return; }
+        if (partHeading) { out.ignoradas.push(partHeading); partHeading = ''; }
         for (const row of rows) {
           const counted = clean(row).match(COUNTED);
           if (counted) out.pecas.push({ quantidade: parseInt(counted[1], 10) || 1, peca: noDot(tidy(counted[2])) });
@@ -185,7 +218,7 @@ export function parseOrderText(raw: string): OrderText {
         }
         return;
       }
-      let name = '', code = '', quantidade = 1;
+      let name = '', code = '', quantidade = lead || 1;
       const attrs: string[] = [], prices: string[] = [];
       pairs.forEach((m, i) => {
         const label = tidy(m![1]), value = noDot(tidy(m![2]));
@@ -194,7 +227,12 @@ export function parseOrderText(raw: string): OrderText {
           if (n) quantidade = parseInt(n[1], 10) || 1;
           if (!/^\d+$/.test(value)) attrs.push(`${label}: ${value}`);
         } else if (PRICE_LABEL.test(label) || MONEY.test(value)) prices.push(`${label}: ${value}`);
-        else if (PART_NO_LABEL.test(label) && !code) code = value;
+        else if (PART_NO_LABEL.test(label) && !code) {
+          // "Part Number: VS60008X150 6” × 7” × 1-1/2”": the code is the first word, the rest describes the part.
+          const [first, ...rest] = value.split(' ');
+          if (rest.length && CODE.test(first) && !CODE.test(value)) { code = first; attrs.push(rest.join(' ')); }
+          else code = value;
+        }
         else if (i === 0 && CODE.test(value)) { name = label; code = value; }
         else attrs.push(`${label}: ${value}`);
       });
@@ -208,7 +246,7 @@ export function parseOrderText(raw: string): OrderText {
     };
     const block = (rows: string[]) => {
       if (kind === 'parts') return partBlock(rows);
-      for (const row of rows) {
+      for (const row of kind === 'machining' ? rows.flatMap(splitLabels) : rows) {
         if (!/\p{L}{2}/u.test(row)) continue;
         if (kind === 'prices') { out.precos.push(noDot(row)); continue; }
         const text = clean(row);
@@ -226,7 +264,7 @@ export function parseOrderText(raw: string): OrderText {
     };
     const blocks: string[][] = [];
     let current: string[] = [];
-    for (const l of lines) {
+    for (const l of text) {
       if (l) current.push(tidy(l.replace(/^[•·*\-–]\s*/, '')));
       else if (current.length) { blocks.push(current); current = []; }
     }
@@ -239,6 +277,7 @@ export function parseOrderText(raw: string): OrderText {
         if (next === 'other' && !started) out.ignoradas.push(rows[0]);
         else {
           closeMach();
+          flushHeading();
           kind = next;
           started = true;
           partHeading = group = '';
@@ -251,6 +290,7 @@ export function parseOrderText(raw: string): OrderText {
       block(rows);
     }
     closeMach();
+    flushHeading();
     return finish();
   }
 

@@ -311,3 +311,96 @@ All seal grooves must be verified before purchasing.`;
     expect(d.ignoradas).toEqual([]);
   });
 });
+
+describe('report with numbered titles written in normal case', () => {
+  const DOC = `MEC-HYDRO – HYDRAULIC CYLINDER WORK ORDER
+
+1. Cylinder Specifications
+
+* Cylinder Bore: 9.000” (228.60 mm)
+* Rod Diameter: 6.000” (152.40 mm)
+* Stroke: 30.000” (762.00 mm)
+
+2. Scope of Work
+
+* Complete replacement of the sealing system.
+
+3. Bronze Guide Bushing Manufacturing
+
+Material: Bronze Nominal Inside Diameter: 6.000” (152.40 mm) Overall Height: 3.125” (79.375 mm)
+
+4. Seal and Component List – Hercules
+
+Chevron Rod Packing
+
+1xPart Number: VS60008X150 6” × 7” × 1-1/2” FA-4F-MA
+Quantity: 1 set
+List Price: $156.19
+
+Piston Segment Rings
+
+4x Part Number: SPR-9000 Bore Diameter: 9.000” Width: 3/8” (9.525 mm)
+Unit List Price: $96.70
+Total: $386.80
+
+O-Ring and Back-Up Ring Assembly No. 2
+
+Spigot Outside Diameter: 272 mm
+
+1x O-Ring: 568-449V Material: Viton (FKM) Inside Diameter: 253.365 mm
+List Price: $88.69
+
+1x Back-Up Ring: 575-449T (proposed part number) Material: Solid virgin PTFE – Uncut
+
+
+
+1x O-Ring and Back-Up Ring Assembly No. 3
+
+1x O-Ring: 568-242V Material: Viton (FKM)
+List Price: $11.41
+
+5. Material Cost Summary
+
+Chevron Packing: $156.19
+
+6. Testing and Quality Control
+
+* Verification of internal and external leakage.
+
+7. Technical Requirements
+
+All seal grooves must be verified before purchasing.`;
+  const r = parseOrderText(DOC);
+
+  it('never turns the numbered titles into parts', () => {
+    expect(r.pecas.map(p => p.peca).join('|')).not.toMatch(/Specifications|Scope of Work|Cost Summary|Quality Control|Technical Requirements/);
+  });
+
+  it('reads every seal with its amount, code, name and details', () => {
+    expect(r.pecas).toEqual([
+      { quantidade: 1, peca: 'VS60008X150 – Chevron Rod Packing – 6” × 7” × 1-1/2” FA-4F-MA – Quantity: 1 set' },
+      { quantidade: 4, peca: 'SPR-9000 – Piston Segment Rings – Bore Diameter: 9.000” – Width: 3/8” (9.525 mm)' },
+      { quantidade: 1, peca: '568-449V – O-Ring – Material: Viton (FKM) – Inside Diameter: 253.365 mm – O-Ring and Back-Up Ring Assembly No. 2 – Spigot Outside Diameter: 272 mm' },
+      { quantidade: 1, peca: '575-449T (proposed part number) – Back-Up Ring – Material: Solid virgin PTFE – Uncut – O-Ring and Back-Up Ring Assembly No. 2 – Spigot Outside Diameter: 272 mm' },
+      { quantidade: 1, peca: '568-242V – O-Ring – Material: Viton (FKM) – O-Ring and Back-Up Ring Assembly No. 3' },
+    ]);
+  });
+
+  it('keeps the cylinder bore, not a seal bore, and fills the other sections', () => {
+    expect([r.camisa, r.haste, r.curso]).toEqual(['9.000” (228.60 mm)', '6.000” (152.40 mm)', '30.000” (762.00 mm)']);
+    expect(r.servicos.map(s => s.nome)).toEqual(['Complete replacement of the sealing system', 'Verification of internal and external leakage']);
+    expect(r.usinagem).toEqual([{ quantidade: 1, codigo: '', nome: 'Bronze Guide Bushing Manufacturing: Material: Bronze; Nominal Inside Diameter: 6.000” (152.40 mm); Overall Height: 3.125” (79.375 mm)' }]);
+    expect(r.observacoes).toBe('All seal grooves must be verified before purchasing.');
+    expect(r.precos).toEqual(['VS60008X150 – List Price: $156.19', 'SPR-9000 – Unit List Price: $96.70 – Total: $386.80', '568-449V – List Price: $88.69', '568-242V – List Price: $11.41', 'Chevron Packing: $156.19']);
+    expect(r.ignoradas).toEqual(['MEC-HYDRO – HYDRAULIC CYLINDER WORK ORDER']);
+  });
+
+  it('still reads a numbered list of parts as parts', () => {
+    expect(parseOrderText('1. Piston Seal\n\n2. Rod Seal\n\n3. Wiper Ring').pecas.map(p => p.peca)).toEqual(['Piston Seal', 'Rod Seal', 'Wiper Ring']);
+  });
+
+  it('keeps a part name that has nothing under it', () => {
+    const d = parseOrderText('Scope of Work\n\nReassembly.\n\nSeal List\n\nWear Ring\n\nTechnical Requirements\n\nCheck grooves.');
+    expect(d.pecas).toEqual([{ quantidade: 1, peca: 'Wear Ring' }]);
+  });
+});
