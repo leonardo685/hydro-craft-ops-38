@@ -1,5 +1,14 @@
 # Current tasks
 
+## Service Updates link correction — 24 Dec
+- [x] Confirm missing access keys in QR emails and staff technical-report actions; legacy keyless links are intentionally restricted.
+- [x] Add server-generated keys to MEC HYDRO QR emails and authenticated report previews; preserve Brazil.
+- [x] 12 app tests and 4 service tests passed; email function deployed, invalid caller rejected, and live unkeyed updates remain locked. Running public report checked with simulated data: keyed updates visible, legacy report opens without private updates.
+- [ ] Real QR email receipt awaits a signed-in owner and mailbox; no email was sent for testing.
+
+## Supplier PDF — 24 Dec
+- [ ] Confirm whether the owner wants to download the supplier list, import a PDF, or both (awaits answer).
+
 ## MEC HYDRO employee invitation — 22 Dec
 - [ ] Create an email-bound invitation for Leonardo with the requested Gestor role (blocked: no authenticated authorized issuer session; no MEC HYDRO owner membership found). Use the existing invitation screen rather than inventing created_by attribution.
 - [ ] Leonardo accepts the invitation and sets his own password (awaits employee).

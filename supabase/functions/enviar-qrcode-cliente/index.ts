@@ -2,7 +2,7 @@ import { z } from 'npm:zod@3';
 import QRCode from 'npm:qrcode@1.5.4';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { isMember, serviceClient, signedIn } from '../_shared/auth.ts';
-import { safeOrigin } from '../_shared/origin.ts';
+import { trackingLink } from './link.ts';
 
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/resend';
 const json = (body: unknown, status = 200) =>
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
     const empresaNome = (empresa?.razao_social || empresa?.nome || 'MEC HYDRO').replace(/[<>"\r\n]/g, ' ').slice(0, 200);
     const clienteNome = (ordem?.cliente_nome || recebimento?.cliente_nome || '').slice(0, 200);
 
-    const link = `${safeOrigin(parsed.data.origin || req.headers.get('origin'))}/ordem/${encodeURIComponent(numeroOrdem)}?e=${empresaId}`;
+    const link = await trackingLink(parsed.data.origin || req.headers.get('origin'), empresaId, numeroOrdem, empresa?.nome);
     const qrBase64 = (await QRCode.toDataURL(link, { width: 440, margin: 1 })).split(',')[1];
     const numero = esc(numeroOrdem);
     const html = `

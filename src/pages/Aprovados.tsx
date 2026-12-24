@@ -2,6 +2,7 @@ import { CompanyText, companyUiText } from "@/components/CompanyText";
 import { FollowUpDialog } from "@/components/followup/FollowUpDialog";
 import { MessageSquareText } from "lucide-react";
 import { supportsFollowUp } from "@/lib/company-features";
+import { openPublicReport } from "@/lib/follow-up";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -206,7 +207,8 @@ export default function Aprovados() {
 
     if (temLaudo) {
       // Abrir laudo em nova aba - usando numeroOrdem na rota correta
-      window.open(`/laudo-publico/${encodeURIComponent(numeroOrdem)}?ordemId=${ordem.id}`, '_blank');
+      try { await openPublicReport(empresaAtual, numeroOrdem, ordem.id); }
+      catch (error) { setErroLaudo(error instanceof Error ? error.message : 'Unable to open the report.'); return; }
       setLaudoModalOpen(false);
       setBuscaNumeroOrdem("");
     } else {
@@ -225,7 +227,7 @@ export default function Aprovados() {
 
       if (ordemData) {
         const numOrdem = ordemData.recebimentos?.numero_ordem || ordemData.numero_ordem;
-        window.open(`/laudo-publico/${encodeURIComponent(numOrdem)}?ordemId=${ordemData.id}`, '_blank');
+        await openPublicReport(empresaAtual, numOrdem, ordemData.id);
         setLaudoModalOpen(false);
         setBuscaNumeroOrdem("");
       } else {

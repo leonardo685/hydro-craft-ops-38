@@ -48,6 +48,25 @@ export async function publicOrderLink(empresa: { id: string; nome?: string | nul
   return `${window.location.origin}/ordem/${encodeURIComponent(numeroOrdem)}${publicOrderQuery(empresa?.id, key)}`;
 }
 
+/** Reserve a tab before fetching the key, avoiding popup blocking after an async request. */
+export async function openPublicReport(empresa: { id: string; nome?: string | null } | null | undefined, numeroOrdem: string, ordemId?: string | null): Promise<void> {
+  const tab = window.open('about:blank', '_blank');
+  if (!tab) throw new Error('Allow pop-ups to open the technical report.');
+  tab.opener = null;
+  try {
+    if (!empresa?.id) throw new Error('Select the company before opening the technical report.');
+    const required = supportsFollowUp(empresa.nome);
+    const key = required ? await followUpKey(empresa.id, numeroOrdem) : null;
+    if (required && !key) throw new Error('Unable to open Service Updates. Please retry.');
+    const query = new URLSearchParams(publicOrderQuery(empresa.id, key));
+    if (ordemId) query.set('ordemId', ordemId);
+    tab.location.href = `${window.location.origin}/laudo-publico/${encodeURIComponent(numeroOrdem)}?${query}`;
+  } catch (error) {
+    tab.close();
+    throw error;
+  }
+}
+
 /** Notification state shown to staff; "sending" for over 10 minutes means delivery is unknown. */
 export function notificationState(n: { status: string; sending_started_at?: string | null }, now = Date.now()) {
   if (n.status === "sending" && n.sending_started_at && now - Date.parse(n.sending_started_at) > 600_000) return "uncertain";

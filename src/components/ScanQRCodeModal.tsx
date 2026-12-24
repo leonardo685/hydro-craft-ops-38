@@ -21,6 +21,7 @@ import { PenLine, Download, Mail } from 'lucide-react';
 import { loadDeliveryReceiptData, loadQuoteDeliveryReceiptData, gerarComprovanteEntregaPDF, deliveryReceiptFilename } from '@/lib/delivery-receipt-pdf';
 import { STATUS_APROVADO_INVOICE } from '@/lib/quote-filename';
 import { captureQRPhoto } from '@/lib/qr-photo-capture';
+import { openPublicReport } from '@/lib/follow-up';
 
 interface ScanQRCodeModalProps {
   open: boolean;
@@ -327,9 +328,10 @@ export function ScanQRCodeModal({ open, onOpenChange }: ScanQRCodeModalProps) {
     navigate(path);
   };
 
-  const abrirLaudo = () => {
+  const abrirLaudo = async () => {
     if (!info?.temLaudo) return toast.error(companyUiText("Laudo indisponível"));
-    window.open(`/laudo-publico/${info.numero}`, "_blank");
+    try { await openPublicReport(empresaAtual, info.numero, info.ordemId); }
+    catch (error) { toast.error(error instanceof Error ? error.message : 'Unable to open the report.'); }
   };
   const abrirOrcamento = () => {
     if (!info?.orcamentoId) return toast.error(companyUiText("Orçamento indisponível"));
