@@ -196,3 +196,7 @@
 ## Texto colado na ordem — documento em seções
 - [x] Reconhecer seções numeradas, peças com ×, medidas em polegadas/mm, serviços, usinagem e notas
 - [x] Preços do texto como "preço sugerido" nas observações
+
+## Texto colado na ordem — relatório com títulos simples e peças em blocos — 24 Dec
+- [x] Ler títulos sem número, medidas em polegadas/mm fora de seção, uma peça por bloco (Part Number, Quantity, List Price), resumo de custos como preços sugeridos e Technical Requirements nas observações.
+- [x] Testes do leitor e da janela passaram; o relatório enviado preenche 10 peças, 16 serviços, 1 usinagem. Não foi conferido na tela nem com tradução real.

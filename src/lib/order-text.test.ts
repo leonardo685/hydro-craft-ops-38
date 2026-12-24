@@ -184,3 +184,130 @@ Engineering approval is required before fabrication and pressure testing.`;
     expect(parseOrderText('1. VEDAÇÃO DA HASTE\n2. RASPADOR NITRÍLICO').pecas.map(p => p.peca)).toEqual(['VEDAÇÃO DA HASTE', 'RASPADOR NITRÍLICO']);
   });
 });
+
+describe('report with plain titles and one part per block', () => {
+  const DOC = `Cylinder Bore: 9.000” (228.60 mm)
+Rod Diameter: 6.000” (152.40 mm)
+Stroke: 30.000” (762.00 mm)
+Piston Thickness: 6.000” (152.40 mm)
+Test Pressure: 220 bar (3,191 PSI)
+
+Scope of Work
+
+Complete replacement of the sealing system.
+Complete hydraulic cylinder reassembly.
+
+Bronze Guide Bushing Manufacturing
+
+Material: Bronze
+Overall Height: 3.125” (79.375 mm)
+
+Final machining dimensions shall be verified before assembly.
+
+Seal and Component List – Hercules
+
+Chevron Rod Packing
+
+Part Number: VS60008X150
+Dimensions: 6” × 7” × 1-1/2”
+Quantity: 1 set
+List Price: $156.19
+
+Double-Acting Piston Seal
+
+Part Number: PSQ-144
+Bore Diameter: 9.000”
+Quantity: 1
+List Price: $112.85
+
+Piston Segment Rings
+
+Part Number: SPR-9000
+Quantity: 4
+Unit List Price: $96.70
+Total: $386.80
+
+O-Ring and Back-Up Ring Assembly No. 2
+
+Spigot Outside Diameter: 272 mm
+
+O-Ring: 568-449V
+Material: Viton (FKM)
+Quantity: 1
+List Price: $88.69
+
+Back-Up Ring: 575-449T (proposed part number)
+Quantity: 1
+List Price: Pending supplier quotation.
+
+O-Ring and Back-Up Ring Assembly No. 3
+
+O-Ring: 568-242V
+Quantity: 1
+List Price: $11.41
+
+Material Cost Summary
+
+Chevron Packing: $156.19
+
+Total Material List Price: $1,152.15 USD
+
+Testing and Quality Control
+
+Verification of internal and external leakage.
+
+Technical Requirements
+
+All seal grooves must be verified before purchasing.`;
+  const r = parseOrderText(DOC);
+
+  it('reads bore, rod and stroke whole, with inches and millimetres', () => {
+    expect(r.camisa).toBe('9.000” (228.60 mm)');
+    expect(r.haste).toBe('6.000” (152.40 mm)');
+    expect(r.curso).toBe('30.000” (762.00 mm)');
+  });
+
+  it('keeps the test pressure and piston thickness for the observations, not the working pressure', () => {
+    expect(r.pressao).toBe('');
+    expect(r.ignoradas).toEqual(['Piston Thickness: 6.000” (152.40 mm)', 'Test Pressure: 220 bar (3,191 PSI)']);
+  });
+
+  it('turns each block into one part with its code, name, details and quantity', () => {
+    expect(r.pecas).toEqual([
+      { quantidade: 1, peca: 'VS60008X150 – Chevron Rod Packing – Dimensions: 6” × 7” × 1-1/2” – Quantity: 1 set' },
+      { quantidade: 1, peca: 'PSQ-144 – Double-Acting Piston Seal – Bore Diameter: 9.000”' },
+      { quantidade: 4, peca: 'SPR-9000 – Piston Segment Rings' },
+      { quantidade: 1, peca: '568-449V – O-Ring – Material: Viton (FKM) – O-Ring and Back-Up Ring Assembly No. 2 – Spigot Outside Diameter: 272 mm' },
+      { quantidade: 1, peca: '575-449T (proposed part number) – Back-Up Ring – O-Ring and Back-Up Ring Assembly No. 2 – Spigot Outside Diameter: 272 mm' },
+      { quantidade: 1, peca: '568-242V – O-Ring – O-Ring and Back-Up Ring Assembly No. 3' },
+    ]);
+    // A seal's own bore is not the cylinder bore.
+    expect(r.camisa).toBe('9.000” (228.60 mm)');
+  });
+
+  it('keeps every price out of the parts, as suggested prices', () => {
+    expect(JSON.stringify([r.pecas, r.usinagem, r.servicos, r.ignoradas, r.observacoes])).not.toContain('$');
+    expect(r.precos).toEqual([
+      'VS60008X150 – List Price: $156.19',
+      'PSQ-144 – List Price: $112.85',
+      'SPR-9000 – Unit List Price: $96.70 – Total: $386.80',
+      '568-449V – List Price: $88.69',
+      '575-449T – List Price: Pending supplier quotation',
+      '568-242V – List Price: $11.41',
+      'Chevron Packing: $156.19',
+      'Total Material List Price: $1,152.15 USD',
+    ]);
+  });
+
+  it('fills services, machining and observations from their titled sections', () => {
+    expect(r.servicos.map(s => s.nome)).toEqual(['Complete replacement of the sealing system', 'Complete hydraulic cylinder reassembly', 'Verification of internal and external leakage']);
+    expect(r.usinagem).toEqual([{ quantidade: 1, codigo: '', nome: 'Bronze Guide Bushing Manufacturing: Material: Bronze; Overall Height: 3.125” (79.375 mm); Final machining dimensions shall be verified before assembly' }]);
+    expect(r.observacoes).toBe('All seal grooves must be verified before purchasing.');
+  });
+
+  it('reads labelled dimensions pasted on their own, without any title', () => {
+    const d = parseOrderText('Cylinder Bore: 9.000” (228.60 mm)\nRod Diameter: 6.000” (152.40 mm)\nStroke: 30.000” (762.00 mm)');
+    expect([d.camisa, d.haste, d.curso]).toEqual(['9.000” (228.60 mm)', '6.000” (152.40 mm)', '30.000” (762.00 mm)']);
+    expect(d.ignoradas).toEqual([]);
+  });
+});
