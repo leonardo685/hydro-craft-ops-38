@@ -251,6 +251,7 @@ export const translations = {
       exportPdf: 'Exportar PDF',
       createServiceOrder: 'Criar Ordem de Serviço',
       saveChanges: 'Salvar Alterações',
+      save: 'Salvar',
       // Toast messages
       orderUpdated: 'Ordem de serviço atualizada!',
       orderUpdatedDesc: 'A ordem de serviço foi atualizada com sucesso.',
@@ -1409,6 +1410,7 @@ export const translations = {
       exportPdf: 'Export PDF',
       createServiceOrder: 'Create Service Order',
       saveChanges: 'Save Changes',
+      save: 'Save',
       // Toast messages
       orderUpdated: 'Service order updated!',
       orderUpdatedDesc: 'The service order was updated successfully.',
