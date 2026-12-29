@@ -208,3 +208,10 @@
 ## Customer dashboard PDF redesign — 29 Dec
 - [x] Improve MEC HYDRO report with the existing logo, brand colors, larger text and clear sections; preserve Brazil and report data rules.
 - [x] Generate a two-page illustrative sample from the same report generator; visually inspect both pages, fix long quote heading overflow and singular record wording. 23 focused tests passed. Real signed-in customer download was not exercised.
+
+
+## Customer portal report styling and publication — 29 Dec
+- [x] Match the MEC HYDRO on-screen order report to the approved PDF: logo, red accents, dark quote headings and readable technical sections; preserve Brazil and all existing actions.
+- [x] 28 focused tests passed; desktop/mobile portal, service details, Home navigation and the two-page branded PDF download checked with sample customer data.
+- [ ] Publish the saved portal and PDF updates.
+- [ ] Real customer-account verification unavailable: user-managed Supabase cannot mint an agent session.

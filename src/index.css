@@ -173,3 +173,71 @@ All colors MUST be HSL.
     font-feature-settings: "kern" 1;
   }
 }
+
+@layer components {
+  /* Scoped MEC HYDRO report palette, shared by portal and staff preview. */
+  .customer-report-theme {
+    --background: 210 25% 97%;
+    --foreground: 215 40% 15%;
+    --card: 0 0% 100%;
+    --card-foreground: 215 40% 15%;
+    --primary: 356 90% 41%;
+    --primary-foreground: 0 0% 100%;
+    --muted: 210 20% 96%;
+    --muted-foreground: 213 13% 42%;
+    --secondary: 210 20% 94%;
+    --secondary-foreground: 215 40% 15%;
+    --border: 213 20% 86%;
+    --input: 213 20% 86%;
+    --ring: 356 90% 41%;
+    --report-banner: 215 40% 15%;
+    --report-paper: 0 0% 100%;
+    --report-white: 0 0% 100%;
+    font-family: Arial, Helvetica, sans-serif;
+    color: hsl(var(--foreground));
+  }
+  .customer-portal-branded .portal-header {
+    @apply border-t-8 border-t-primary bg-card;
+  }
+  .customer-portal-branded .portal-logo { @apply h-20 w-36; }
+  .customer-portal-branded .portal-header h1 { @apply text-2xl font-bold tracking-tight; }
+  @media (max-width: 639px) {
+    .customer-portal-branded .portal-header > div { @apply flex-wrap gap-3; }
+    .customer-portal-branded .portal-header > div > div:first-child { @apply w-full; }
+    .customer-portal-branded .portal-logo { @apply h-16 w-24; }
+    .customer-portal-branded .portal-header h1 { @apply text-xl; }
+  }
+  .customer-portal-branded .portal-customer-heading {
+    @apply rounded-xl border border-l-4 border-l-primary bg-card p-5 sm:p-6;
+  }
+  .customer-report-list .report-toolbar h2 { @apply text-2xl font-bold tracking-tight; }
+  .customer-report-list .report-summary { @apply border-0 p-0 gap-4; }
+  .customer-report-list .report-summary > div { @apply rounded-xl border bg-card p-5; }
+  .customer-report-list .report-summary > div > p:first-child { @apply text-3xl text-primary; }
+  .customer-report-list .report-records { @apply space-y-5 divide-y-0 border-0; }
+  .customer-report-list .report-record {
+    @apply overflow-hidden rounded-xl border bg-card p-0 shadow-sm;
+  }
+  .customer-report-list .report-record-heading {
+    @apply p-5 sm:p-6;
+    background: hsl(var(--report-banner));
+    color: hsl(var(--report-white));
+  }
+  .customer-report-list .report-title {
+    @apply whitespace-normal text-left text-xl font-bold leading-snug;
+    color: hsl(var(--report-white));
+  }
+  .customer-report-list .report-record-heading .report-meta {
+    color: hsl(var(--report-white) / .78);
+  }
+  .customer-report-list .report-record-heading .report-meta span {
+    color: hsl(var(--report-white));
+  }
+  .customer-report-list .report-detail { @apply m-0 rounded-none bg-card p-5 sm:p-6 space-y-6 text-base leading-relaxed; }
+  .customer-report-list .report-dates { @apply rounded-lg border bg-muted p-4 text-base; }
+  .customer-report-list .report-section h3 {
+    @apply mb-3 border-l-4 border-primary bg-muted px-3 py-2 text-lg font-bold;
+  }
+  .customer-report-list .report-section ul { @apply space-y-2; }
+  .customer-report-list .report-record > a { @apply m-5 mt-4 sm:mx-6; }
+}
