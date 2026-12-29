@@ -43,3 +43,14 @@ it('marks a quote delivered as soon as its invoice has a delivery date, with or 
   expect(result.find(o=>o.id==='q71')!.data_documento_entrega).toBe('2026-12-19T12:00:00');
   expect(customerOrderStatus(result.find(o=>o.id==='q3')!)).not.toBe('delivered');
 });
+
+import { customerScopeSections as scopeSections } from './customer-orders';
+it('lists the order scope under titled sections and skips empty ones', () => {
+  const sections = scopeSections({ id: 'o', numero_ordem: '', equipamento: 'Press', status: 'pendente', scope: { bore: '9.000”', rod: '', stroke: '30.000”', pressure: '', parts: [{ name: 'SPR-9000 – Piston Segment Rings', qty: 4 }], services: [], machining: [], notes: 'Verify grooves.\n\nTest at 220 bar.' } });
+  expect(sections).toEqual([
+    { title: 'Specifications', lines: ['Barrel: 9.000”', 'Stroke: 30.000”'] },
+    { title: 'Seals and Parts', lines: ['4 x SPR-9000 – Piston Segment Rings'] },
+    { title: 'Technical Notes', lines: ['Verify grooves.', 'Test at 220 bar.'] },
+  ]);
+  expect(scopeSections({ id: 'o', numero_ordem: '', equipamento: 'Press', status: 'pendente' })).toEqual([]);
+});

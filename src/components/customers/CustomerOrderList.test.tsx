@@ -52,3 +52,12 @@ it('sends a customer comment for the opened order and offers staff no comment bo
  expect(screen.getByText('Can you ship Friday?')).toBeInTheDocument();
  expect(screen.queryByLabelText('Add a comment')).toBeNull();
 });
+it('shows the order seals, services and notes when a customer opens a quote',()=>{
+ const scope={bore:'9.000”',rod:'6.000”',stroke:'30.000”',pressure:'',parts:[{name:'SPR-9000 – Piston Segment Rings',qty:4}],services:[{name:'Complete hydraulic cylinder reassembly',qty:1}],machining:[],notes:'Verify grooves before assembly.'};
+ render(<CustomerOrderList company={{nome:'MEC HYDRO'}} customerName="Non Ferrous Extrusion" orders={[{id:'s',numero_ordem:'',quote_numero:'0077/26',quote_status:'pendente',equipamento:'Press',status:'pendente',scope}]}/>);
+ fireEvent.click(screen.getByRole('button',{name:'Quote 0077/26'}));
+ expect(screen.getByText('Barrel: 9.000”')).toBeInTheDocument();
+ expect(screen.getByText('4 x SPR-9000 – Piston Segment Rings')).toBeInTheDocument();
+ expect(screen.getByText('Complete hydraulic cylinder reassembly')).toBeInTheDocument();
+ expect(screen.getByText('Verify grooves before assembly.')).toBeInTheDocument();
+});

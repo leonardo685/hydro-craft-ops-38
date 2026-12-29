@@ -24,6 +24,22 @@ export interface CustomerOrder {
   comments?: CustomerComment[];
   documents?: {id:string;name:string;type:string;size:number|null;url:string|null}[];
   delivery?: {photo_url:string|null;signature_url:string|null;signed_at:string|null;delivered_at:string|null};
+  /** Price-free work scope of the order, built server-side for the customer dashboard. */
+  scope?: {bore:string;rod:string;stroke:string;pressure:string;parts:CustomerScopeItem[];services:CustomerScopeItem[];machining:CustomerScopeItem[];notes:string};
+}
+export interface CustomerScopeItem { name:string; qty:number }
+/** The order's measurements, seals, services, machining and notes, as titled lists for the dashboard and its PDF. */
+export function customerScopeSections(o:CustomerOrder,english=true):{title:string;lines:string[]}[] {
+  const s=o.scope; if(!s)return [];
+  const list=(items:CustomerScopeItem[])=>(items||[]).map(i=>i.qty>1?`${i.qty} x ${i.name}`:i.name);
+  const specs=[[english?'Barrel':'Camisa',s.bore],[english?'Rod':'Haste',s.rod],[english?'Stroke':'Curso',s.stroke],[english?'Working pressure':'Pressão de trabalho',s.pressure]].filter(([,v])=>v).map(([k,v])=>`${k}: ${v}`);
+  return [
+    {title:english?'Specifications':'Dados técnicos',lines:specs},
+    {title:english?'Seals and Parts':'Vedações e peças',lines:list(s.parts)},
+    {title:english?'Services':'Serviços',lines:list(s.services)},
+    {title:english?'Machining':'Usinagem',lines:list(s.machining)},
+    {title:english?'Technical Notes':'Observações técnicas',lines:(s.notes||'').split('\n').map(l=>l.trim()).filter(Boolean)},
+  ].filter(section=>section.lines.length);
 }
 /** Customers know their work by the quote number; the order number is internal and shown to staff only. */
 export function customerOrderTitle(o: CustomerOrder, english = true, internal = false): string {

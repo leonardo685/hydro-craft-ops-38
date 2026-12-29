@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CheckCircle2, ChevronDown, Download, ExternalLink, Loader2, Search } from 'lucide-react';
-import { CUSTOMER_STATUSES, customerCanApprove, customerOrderStatus, customerOrderTitle, customerStatusLabels, customerStatusLabelsPt, customerDate, type CustomerOrder } from '@/lib/customer-orders';
+import { CUSTOMER_STATUSES, customerCanApprove, customerOrderStatus, customerOrderTitle, customerScopeSections, customerStatusLabels, customerStatusLabelsPt, customerDate, type CustomerOrder } from '@/lib/customer-orders';
 import { downloadCustomerReport, type ReportCompany } from '@/lib/customer-report-pdf';
 import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
@@ -39,6 +39,7 @@ export function CustomerOrderList({orders,company,customerName,english=true,onDe
       {open&&<div className="mt-4 bg-muted/40 p-4 space-y-4 rounded-md"><div className="grid sm:grid-cols-3 gap-3 text-sm"><div><p className="text-muted-foreground">{english?'Completed':companyUiText("Concluída")}</p>{customerDate(o.data_finalizacao,english)}</div><div><p className="text-muted-foreground">{english?'Delivered':companyUiText("Entregue")}</p>{customerDate(o.data_documento_entrega,english)}</div><div><p className="text-muted-foreground">Quote / P.O.</p>{o.quote_numero||'—'} / {o.numero_pedido||'—'}</div></div>
       {o.descricao_problema&&<div><h3 className="font-semibold">{english?'Findings':companyUiText("Problemas")}</h3><p className="whitespace-pre-wrap break-words">{o.descricao_problema}</p></div>}
       {o.solucao_proposta&&<div><h3 className="font-semibold">{english?'Proposed Solution':companyUiText("Solução proposta")}</h3><p className="whitespace-pre-wrap break-words">{o.solucao_proposta}</p></div>}
+      {customerScopeSections(o,english).map(section=><div key={section.title}><h3 className="font-semibold">{section.title}</h3><ul className="list-disc pl-5 space-y-1 break-words">{section.lines.map((line,i)=><li key={i}>{line}</li>)}</ul></div>)}
       <div><h3 className="font-semibold">{english?'Technical Report':companyUiText("Laudo técnico")}</h3><p className="whitespace-pre-wrap break-words">{(english?o.laudo_tecnico_en:o.laudo_tecnico)||o.laudo_tecnico||o.laudo_tecnico_en||(english?'No technical report yet.':companyUiText("Laudo ainda não disponível."))}</p></div>
       <CustomerOrderMedia order={o} english={english} onOpenFile={onOpenFile?key=>onOpenFile(o,key):undefined}/>
       {supportsCustomerDocuments(company.nome)&&<CustomerOrderDocuments order={o} onOpenFile={onOpenFile?key=>onOpenFile(o,key):undefined}/>}

@@ -799,6 +799,8 @@ const NovaOrdemDireta = () => {
       const ordemData = {
         numero_ordem: numeroOrdemFinal,
         cliente_nome: clienteSelecionado?.nome || '',
+        // The customer link is what puts this order on the customer's dashboard.
+        cliente_id: clienteSelecionado?.id || null,
         equipamento: formData.equipamento,
         tecnico: formData.tecnico,
         descricao_problema: formData.problemas,

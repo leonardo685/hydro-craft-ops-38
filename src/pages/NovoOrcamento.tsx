@@ -1003,7 +1003,7 @@ export default function NovoOrcamento() {
               ...prev,
               tipoOrdem: 'reforma', // Pode ajustar baseado no tipo_problema se necessário
               cliente: ordemServico.recebimentos?.cliente_nome || ordemServico.cliente_nome || '',
-              clienteId: ordemServico.recebimentos?.cliente_id || '',
+              clienteId: ordemServico.recebimentos?.cliente_id || ordemServico.cliente_id || '',
               solicitante: '',
               numeroNota: ordemServico.recebimentos?.nota_fiscal || '',
               numeroSerie: ordemRef, // SEMPRE usar o numero_ordem da OS (MH-XXX-YY)

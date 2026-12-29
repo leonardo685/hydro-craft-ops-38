@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { customerOrderStatus, customerOrderTitle, customerStatusLabels, customerStatusLabelsPt, customerDate, type CustomerOrder } from './customer-orders';
+import { customerOrderStatus, customerOrderTitle, customerScopeSections, customerStatusLabels, customerStatusLabelsPt, customerDate, type CustomerOrder } from './customer-orders';
 export interface ReportCompany { nome: string; logo_url?: string | null; email?: string | null; telefone?: string | null }
 export async function buildCustomerReport(company: ReportCompany, customerName: string, orders: CustomerOrder[], english = true): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -53,6 +53,7 @@ export async function buildCustomerReport(company: ReportCompany, customerName: 
     if (o.tempo_estimado) text(`${english ? 'Expected completion' : 'Previsão'}: ${o.tempo_estimado}`);
     if(o.descricao_problema) { text(english ? 'Findings' : 'Problemas apresentados',10,true); text(o.descricao_problema); }
     if(o.solucao_proposta) { text(english ? 'Work performed / Proposed solution' : 'Solução proposta',10,true); text(o.solucao_proposta); }
+    for(const section of customerScopeSections(o,english)) { text(section.title,10,true); for(const line of section.lines) text(`- ${line}`); }
     const report=(english ? o.laudo_tecnico_en : o.laudo_tecnico) || o.laudo_tecnico || o.laudo_tecnico_en;
     if(report) { text(english ? 'Technical Report' : 'Laudo técnico',10,true); text(report); }
     y-=15;

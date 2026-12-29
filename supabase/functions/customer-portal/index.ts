@@ -2,6 +2,7 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
 import { enrichPortalMedia, type PortalAccount } from './media.ts';
 import { includeCustomerQuotes } from './quotes.ts';
+import { attachScope } from './scope.ts';
 import { verifiedPortalEmail, portalReportArgs } from './access.ts';
 import { signLinkToken, verifyLinkToken, safeOrigin, isEnglishCompany, esc, loginAlertRecipient, createMailToken, hashMailToken } from './links.ts';
 import { sendSmtp } from '../_shared/smtp.ts';
@@ -136,7 +137,7 @@ async function report(admin:Admin,req:Request,url:string,login:boolean){
   // Caller-supplied customer/company/user IDs are never accepted.
   const {data,error}=await admin.rpc('customer_portal_report',portalReportArgs(userEmail));
   if(error) { console.error('Customer report unavailable',error.code); return json({error:'Unable to load orders. Please try again.'},500); }
-  const accounts=(data || []) as PortalAccount[];
+  const accounts=attachScope((data || []) as PortalAccount[]);
   const link=fileLinks(secret(),url,{m:userEmail});
   try { await enrichPortalMedia(admin,accounts,url,link); }
   catch { for(const account of accounts)account.media_unavailable=true; console.error('Customer portal media unavailable'); }
@@ -176,7 +177,7 @@ Deno.serve(async req=>{
       if(body.action==='preview'){
         const {data,error}=await admin.rpc('customer_portal_report_for_customer',{p_empresa_id:body.empresa_id,p_cliente_id:body.cliente_id});
         if(error) return json({error:'Unable to load the dashboard.'},500);
-        const accounts=(data||[]) as PortalAccount[];
+        const accounts=attachScope((data||[]) as PortalAccount[]);
         const link=fileLinks(secret(),url,{s:staff.userId});
         try { await enrichPortalMedia(admin,accounts,url,link); } catch { for(const a of accounts)a.media_unavailable=true; }
         try { await attachComments(admin,accounts); } catch { console.error('Customer portal comments unavailable'); }
