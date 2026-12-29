@@ -471,4 +471,13 @@ describe('parseOrderText with a seal kit of bulleted parts', () => {
     expect([r.camisa, r.haste, r.curso]).toEqual(['45 mm (1.7717”)', '30 mm (1.1811”) x 635 mm (25.0000”)', '510 mm (20.0787”)']);
     expect(r.observacoes).toBe('Hydraulic test pressure to be confirmed.');
   });
+
+  it('reads the same seal kit under titles in capitals, on its own, and with no title at all', () => {
+    const names = (text: string) => parseOrderText(text).pecas.map(p => p.peca.split(' – ').slice(0, 2).join(' – '));
+    const all = ['MSWE-30X38X5 – Rod Wiper', 'MPS-45X4X2.9-B5 – Piston Seal', 'O-Ring No. 1 – Dimensions: 38 mm ID × 3.53 mm CS'];
+    expect(names(SEAL_KIT.replace(/^(\d\..*)$/gm, m => m.toUpperCase()))).toEqual(all);
+    const kit = SEAL_KIT.slice(SEAL_KIT.indexOf('3.'), SEAL_KIT.indexOf('4.\u2060'));
+    expect(names(kit)).toEqual(all);
+    expect(names(kit.replace(/^.*\n\n/, ''))).toEqual(all);
+  });
 });

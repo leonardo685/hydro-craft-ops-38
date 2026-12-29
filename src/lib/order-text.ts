@@ -180,12 +180,21 @@ export function parseOrderText(raw: string): OrderText {
     const t = tidy(lines[i].replace(NUMBERED, ''));
     return isPlainTitle(t, lines[i - 1]) ? t : null;
   };
+  const partLabel = (l: string) => { const m = tidy(l.replace(/^[•·*\-–]\s*/, '')).match(PAIR); return !!m && (PART_NO_LABEL.test(tidy(m[1])) || QTY_LABEL.test(tidy(m[1]))); };
   const numberedKinds = new Set(lines.map((_, i) => numberedHeading(i)).filter(Boolean).map(t => sectionKind(t!.toUpperCase())));
   numberedKinds.delete('other');
-  const numberedReport = !lines.some(numberedTitle) && numberedKinds.size >= 2 && Array.from(numberedKinds).some(k => k !== 'parts');
-  const text = numberedReport ? lines.map((l, i) => numberedHeading(i) ?? l) : lines;
+  // A lone "3. Seal Kit – Hercules" over "Part Number: …" blocks is a title too.
+  const numberedReport = !lines.some(numberedTitle) && ((numberedKinds.size >= 2 && Array.from(numberedKinds).some(k => k !== 'parts')) || (numberedKinds.has('parts') && lines.some(partLabel)));
+  // "3. SEAL KIT" in capitals over parts written as "Part Number: …" / "Quantity: …" lines: the same block report, read the same way.
+  let capsKind: SectionKind | null = null;
+  const capsReport = lines.some(l => {
+    if (numberedTitle(l)) capsKind = sectionKind(l.toUpperCase());
+    return capsKind === 'parts' && partLabel(l);
+  });
+  const text = capsReport ? lines.map((l, i) => numberedTitle(l) && !lines[i - 1] ? tidy(l.replace(/^\d{1,3}\s*[.)]\s*/, '')) : l)
+    : numberedReport ? lines.map((l, i) => numberedHeading(i) ?? l) : lines;
   const plainTitles = text.filter((l, i) => isPlainTitle(l, text[i - 1]) && sectionKind(l.toUpperCase()) !== 'other').length;
-  if (!lines.some(numberedTitle) && plainTitles >= 2) {
+  if ((capsReport || !lines.some(numberedTitle)) && (plainTitles >= 2 || (plainTitles >= 1 && lines.some(partLabel)))) {
     let kind: SectionKind = 'specs';
     let started = false;
     let mach: { title: string; details: string[]; quantidade: number } | null = null;
@@ -285,8 +294,16 @@ export function parseOrderText(raw: string): OrderText {
       else if (current.length) { blocks.push(current); current = []; }
     }
     if (current.length) blocks.push(current);
-    for (const rows of blocks) {
+    for (let b = 0; b < blocks.length; b++) {
+      const rows = blocks[b];
       const next = isPlainTitle(rows[0], '') ? sectionKind(rows[0].toUpperCase()) : null;
+      // A text that opens straight with a part ("Rod Wiper", then its "Part Number: …" lines) has no list title above it.
+      if (!started && rows.length === 1 && (next === 'other' || next === 'parts') && !/LIST|KIT/.test(rows[0].toUpperCase()) && (blocks[b + 1] || []).some(partLabel)) {
+        kind = 'parts';
+        started = true;
+        block(rows);
+        continue;
+      }
       // Inside a part list a line on its own is a part name, unless it opens another kind of section or another list.
       const partName = kind === 'parts' && started && (next === 'other' || (next === 'parts' && !/LIST|KIT/.test(rows[0].toUpperCase())));
       if (next && !partName) {
