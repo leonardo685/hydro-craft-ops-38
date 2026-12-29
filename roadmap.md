@@ -213,5 +213,5 @@
 ## Customer portal report styling and publication — 29 Dec
 - [x] Match the MEC HYDRO on-screen order report to the approved PDF: logo, red accents, dark quote headings and readable technical sections; preserve Brazil and all existing actions.
 - [x] 28 focused tests passed; desktop/mobile portal, service details, Home navigation and the two-page branded PDF download checked with sample customer data.
-- [ ] Publish the saved portal and PDF updates.
+- [x] Publication requested for the saved portal and PDF updates at https://fixzys.lovable.app; deployment completion not verified.
 - [ ] Real customer-account verification unavailable: user-managed Supabase cannot mint an agent session.
