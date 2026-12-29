@@ -92,7 +92,7 @@ const NUMBERED = /^\d{1,3}\s*[.)]\s+(?=\p{L})/u;
 /** "4x Part Number: …" or "1xPart Number: …": the amount written in front of a labelled part. */
 const LEADING_COUNT = /^(\d{1,4})\s*[x×]\s*(\p{L}.*)$/iu;
 const ASSEMBLY = /\b(assembly|conjunto|montagem)\b/i;
-const LABEL_LEAD = 'Nominal|Inside|Outside|Overall|Bore|Rod|Seal|Spigot|Cross|Supply|Unit|List|Part|Groove|Piston|Inner|Outer|Shaft';
+const LABEL_LEAD = 'Required|Recommended|Original|Minimum|Maximum|Min|Max|Nominal|Inside|Outside|Overall|Bore|Rod|Seal|Spigot|Cross|Supply|Unit|List|Part|Groove|Piston|Inner|Outer|Shaft';
 /** Where a second "Label: value" starts on the same line ("Material: Bronze Nominal Inside Diameter: 6.000”"). */
 const LABEL_START = new RegExp(`(?<!\\b(?:${LABEL_LEAD}))\\s+(?=(?:(?:${LABEL_LEAD})\\s+){0,3}(?:Diameter|Height|Width|Thickness|Section|Length|Material|Quantity|Qty|Price|Number|Dimensions|Configuration|Total|Hardness|Size|Depth)\\s*:\\s)`, 'g');
 const splitLabels = (row: string): string[] => PAIR.test(row) ? row.split(LABEL_START).map(tidy).filter(Boolean) : [row];
@@ -105,6 +105,16 @@ function heading(text: string): string {
   if (t !== t.toUpperCase()) return t;
   const lower = t.toLowerCase();
   return (lower.charAt(0).toUpperCase() + lower.slice(1)).replace(/\bo-ring/g, 'O-ring');
+}
+
+/** The company signature under a closing rule ("⸻", then name, activity and city) is not order data. */
+function withoutFooter(lines: string[]): string[] {
+  let rule = -1;
+  lines.forEach((l, i) => { if (/^[⸻—–_=*-]{1,}$/.test(l.replace(/\s/g, ''))) rule = i; });
+  if (rule < 0) return lines;
+  const after = lines.slice(rule + 1).filter(Boolean);
+  const signature = after.length <= 6 && after.every(l => !/[:\d]/.test(l) && !/^[•·*\-–]/.test(l) && l.length <= 80);
+  return signature ? lines.slice(0, rule) : lines;
 }
 
 export function parseOrderText(raw: string): OrderText {
@@ -206,7 +216,11 @@ export function parseOrderText(raw: string): OrderText {
       }
       rows = rows.flatMap(splitLabels);
       const pairs = rows.map(r => r.match(PAIR));
-      const isItem = pairs.every(Boolean) && pairs.some(m => QTY_LABEL.test(tidy(m![1])) || PRICE_LABEL.test(m![1]) || PART_NO_LABEL.test(tidy(m![1])) || CODE.test(noDot(tidy(m![2]))));
+      // Under a part name, a line without a label ("Closest standard ID below 38 mm") is one more detail of that part.
+      const counted = pairs.some(m => m && (QTY_LABEL.test(tidy(m[1])) || PART_NO_LABEL.test(tidy(m[1]))));
+      const isItem = pairs.every(Boolean)
+        ? pairs.some(m => QTY_LABEL.test(tidy(m![1])) || PRICE_LABEL.test(m![1]) || PART_NO_LABEL.test(tidy(m![1])) || CODE.test(noDot(tidy(m![2]))))
+        : !!partHeading && counted && rows.every(r => !COUNTED.test(r));
       if (!isItem) {
         // Measures written under a heading ("Assembly No. 1" / "Spigot Outside Diameter: 226 mm") describe the parts that follow it.
         if (partHeading && pairs.every(Boolean)) { group = [partHeading, ...rows.map(noDot)].join(' – '); partHeading = ''; return; }
@@ -221,7 +235,8 @@ export function parseOrderText(raw: string): OrderText {
       let name = '', code = '', quantidade = lead || 1;
       const attrs: string[] = [], prices: string[] = [];
       pairs.forEach((m, i) => {
-        const label = tidy(m![1]), value = noDot(tidy(m![2]));
+        if (!m) { attrs.push(noDot(rows[i])); return; }
+        const label = tidy(m[1]), value = noDot(tidy(m[2]));
         if (QTY_LABEL.test(label)) {
           const n = value.match(/^(\d{1,4})\b/);
           if (n) quantidade = parseInt(n[1], 10) || 1;
@@ -240,7 +255,8 @@ export function parseOrderText(raw: string): OrderText {
       else name = partHeading;
       partHeading = '';
       const peca = [code, name, ...attrs, group].filter(Boolean).join(' – ');
-      if (!code && !name) { out.ignoradas.push(...attrs); return; }
+      // "Total Seal Kit: 6 pieces" names no part: it is kept as a remark instead of being dropped.
+      if (!code && !name) { out.ignoradas.push(...rows.map(clean).filter(r => /\p{L}{2}/u.test(r))); return; }
       out.pecas.push({ quantidade, peca });
       if (prices.length) out.precos.push(`${code.replace(/\s*\(.*\)$/, '') || name} – ${prices.join(' – ')}`);
     };
@@ -264,7 +280,7 @@ export function parseOrderText(raw: string): OrderText {
     };
     const blocks: string[][] = [];
     let current: string[] = [];
-    for (const l of text) {
+    for (const l of withoutFooter(text)) {
       if (l) current.push(tidy(l.replace(/^[•·*\-–]\s*/, '')));
       else if (current.length) { blocks.push(current); current = []; }
     }

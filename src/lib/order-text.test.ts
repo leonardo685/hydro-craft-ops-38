@@ -404,3 +404,71 @@ All seal grooves must be verified before purchasing.`;
     expect(d.pecas).toEqual([{ quantidade: 1, peca: 'Wear Ring' }]);
   });
 });
+
+const SEAL_KIT = `MEC-HYDRO – HYDRAULIC CYLINDER WORK ORDER
+
+1.\u2060 \u2060Cylinder Specifications
+
+•\u2060  \u2060Bore Diameter: 45 mm (1.7717”)
+•\u2060  \u2060Rod Diameter: 30 mm (1.1811”)
+•\u2060  \u2060Rod Overall Length: 635 mm (25.0000”)
+•\u2060  \u2060Stroke: 510 mm (20.0787”)
+
+2.\u2060 \u2060Scope of Services
+
+•\u2060  \u2060Complete seal kit replacement.
+
+3.\u2060 \u2060Seal Kit – Hercules
+
+Rod Wiper
+
+•\u2060  \u2060Part Number: MSWE-30X38X5
+•\u2060  \u2060Dimensions: 30 × 38 × 5 mm
+•\u2060  \u2060Quantity: 1
+
+Piston Seal
+
+•\u2060  \u2060Part Number: MPS-45X4X2.9-B5
+•\u2060  \u2060Dimensions: 34 × 45 × 4 mm
+•\u2060  \u2060Required Material: Bronze-filled PTFE with NBR energizer
+•\u2060  \u2060Quantity: 1
+
+O-Ring No. 1
+
+•\u2060  \u2060Dimensions: 38 mm ID × 3.53 mm CS
+•\u2060  \u2060Closest standard ID below 38 mm
+•\u2060  \u2060Material: NBR 90 Shore A
+•\u2060  \u2060Quantity: 2
+
+Total Seal Kit: 4 pieces.
+
+4.\u2060 \u2060Technical Notes
+
+•\u2060  \u2060Hydraulic test pressure to be confirmed.
+
+⸻
+
+MEC-HYDRO
+
+Hydraulic Cylinder Repair, Manufacturing & Engineering
+
+Waco, Texas – USA`;
+
+describe('parseOrderText with a seal kit of bulleted parts', () => {
+  const r = parseOrderText(SEAL_KIT);
+
+  it('reads every seal, including ones with a description line or no part number', () => {
+    expect(r.pecas).toEqual([
+      { quantidade: 1, peca: 'MSWE-30X38X5 – Rod Wiper – Dimensions: 30 × 38 × 5 mm' },
+      { quantidade: 1, peca: 'MPS-45X4X2.9-B5 – Piston Seal – Dimensions: 34 × 45 × 4 mm – Required Material: Bronze-filled PTFE with NBR energizer' },
+      { quantidade: 2, peca: 'O-Ring No. 1 – Dimensions: 38 mm ID × 3.53 mm CS – Closest standard ID below 38 mm – Material: NBR 90 Shore A' },
+    ]);
+  });
+
+  it('leaves the company signature out and keeps the kit total as a remark', () => {
+    expect(r.usinagem).toEqual([]);
+    expect(r.ignoradas).toEqual(['MEC-HYDRO – HYDRAULIC CYLINDER WORK ORDER', 'Total Seal Kit: 4 pieces.']);
+    expect([r.camisa, r.haste, r.curso]).toEqual(['45 mm (1.7717”)', '30 mm (1.1811”) x 635 mm (25.0000”)', '510 mm (20.0787”)']);
+    expect(r.observacoes).toBe('Hydraulic test pressure to be confirmed.');
+  });
+});
